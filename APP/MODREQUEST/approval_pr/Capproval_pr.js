@@ -1,0 +1,320 @@
+Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
+    extend: "Ext.app.ViewController",
+    alias: "controller.Capproval_pr",
+    init: function (view) {
+      this.control({
+        "GRIDapproval_pr button[pid=btrefresh]": { click: this.btrefresh_click },
+      });
+      this.listen({
+        store: {},
+      });
+      this.var_global = {
+        jwt: localStorage.getItem("TDK_JWT"),
+        vprofile: Ext.decode(localStorage.getItem("TDK_PROFILE"))[0],
+      };
+      this.var_definition = {};
+      this.renderpage();
+    },
+    formatamount: function (value) {
+      var text = Ext.util.Format.number(value, "0,000.00/i");
+      return text;
+    },
+    formatqty: function (value) {
+      var text = Ext.util.Format.number(value, "0,000/i");
+      return text;
+    },
+    renderpage: function () {
+      try {
+      } catch (ex) {
+        COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+      }
+    },
+    btrefresh_click: function () {
+        try {
+          var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_pr grid[pid=GRIDapproval_pr]")[0];
+          GRIDmain.getStore().load();
+          GRIDmain.updateLayout();
+        } catch (ex) {
+          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+        }
+      },
+      GRIDapproval_pr_itemclick: function (xgrid, rowIndex) {
+        try {
+          xgrid.getSelectionModel().select(rowIndex);
+          var me = this;
+          var vdt = xgrid.getStore().getAt(rowIndex).data;
+          var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+    
+          var GRIDitem = Ext.ComponentQuery.query("FRMapproval_pr grid[pid=GRIDapproval_pr_item]")[0];
+          GRIDitem.getStore().removeAll();
+          GRIDitem.getStore().commitChanges();
+          var PR_TERBILANG = Ext.ComponentQuery.query("FRMapproval_pr [name=PR_TERBILANG]")[0];
+          PR_TERBILANG.setValue("");
+    
+          var FRM = Ext.ComponentQuery.query("FRMapproval_pr form")[0];
+          FRM.getForm().reset();
+    
+          var params = Ext.encode({
+            method: "process_data",
+            module: "show_data",
+            vdata: Ext.encode(vdt),
+            vitem: "{}",
+          });
+          var hasil = COMP.run.getservice(vconfig.service_api + "pettycash/pettycash", params, "POST", me.var_global.jwt);
+          hasil.then(function (content) {
+            var val = Ext.decode(content, true)[0];
+            if (val.success === "true") {
+              var vheader = Ext.decode(val.vheader, true)[0];
+    
+              FRM.getForm().setValues({
+                PRNUMBER: vheader.PRNUMBER,
+                PRID: vheader.PRID,
+                PRDEPTNAME: vheader.PRDEPTNAME,
+                PRDEPTCODE: vheader.PRDEPTCODE,
+                PRSTATUS: vheader.PRSTATUS,
+                PRSUPCODE: vheader.PRSUPCODE,
+                PRSUPNAME: vheader.PRSUPNAME,
+                PRDATE: vheader.PRDATE,
+                PRSUPDUEDATE: vheader.PRSUPDUEDATE,
+                PRCURR: vheader.PRCURR,
+                PRAMOUNT: vheader.PRAMOUNT,
+                PRPOINVOICE: vheader.PRPOINVOICE,
+                PRREMARK: vheader.PRREMARK,
+                LAMPIRAN: vheader.LAMPIRAN,
+
+              });
+              if (val.vdetail) {
+                var vdetail = Ext.decode(val.vdetail, true);
+                GRIDitem.getStore().add(vdetail);
+              }
+    
+              PR_TERBILANG.setValue(vheader.TERBILANG);
+    
+              COMP.run.getmodulepopup("FRMapproval_pr", "TDK.MODREQUEST.approval_pr.FRMapproval_pr", mainpanel);
+            } else {
+              COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
+            }
+          }, this);
+        } catch (ex) {
+          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
+        }
+      },
+      btpdf_click: function () {
+        try {
+          var me = this;
+          var FRM = Ext.ComponentQuery.query("FRMapproval_pr form")[0];
+          var dtval = FRM.getValues(false, false, false, true);
+          if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
+            return false;
+          }
+          if (dtval.PRSTATUS !== "POSTING") {
+            COMP.TipToast.msgbox("Error", "Only available for documents that have been posted", { cls: "danger", delay: 3000 });
+            return false;
+          }
+          var params = Ext.encode({
+            method: "view_pdf",
+            module: "pdf",
+            vdata: Ext.encode(dtval),
+          });
+          var hasil = COMP.run.getservice(vconfig.service_api + "pettycash/pettycash", params, "POST", me.var_global.jwt);
+          hasil.then(function (content) {
+            var val = Ext.decode(content, true);
+            try {
+              var base64Data = val.pdf;
+    
+              // Buat blob dari base64 data
+              var byteCharacters = atob(base64Data);
+              var byteArrays = [];
+    
+              for (var offset = 0; offset < byteCharacters.length; offset += 512) {
+                var slice = byteCharacters.slice(offset, offset + 512);
+    
+                var byteNumbers = new Array(slice.length);
+                for (var i = 0; i < slice.length; i++) {
+                  byteNumbers[i] = slice.charCodeAt(i);
+                }
+    
+                var byteArray = new Uint8Array(byteNumbers);
+                byteArrays.push(byteArray);
+              }
+    
+              var blob = new Blob(byteArrays, { type: "application/pdf" });
+    
+              // Buat URL objek untuk blob PDF
+              var url = URL.createObjectURL(blob);
+    
+              COMP.run.getviewpdf("Document " + dtval.PRNUMBER, url);
+            } catch (ex) {
+              COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
+            }
+          }, this);
+        } catch (ex) {
+          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
+        }
+      },
+        FRMapproval_pr_approve_click: function () {
+        try {
+          var me = this;
+          var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_pr grid[pid=GRIDapproval_pr]")[0];
+          var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
+    
+          var popup = Ext.ComponentQuery.query("FRMapproval_pr")[0];
+    
+          var params = Ext.encode({
+            method: "process_data",
+            module: "approve_PR",
+            vdata: Ext.encode(vdt),
+            vitem: "{}",
+          });
+          Ext.MessageBox.confirm(
+            "Confirmation",
+            "Confirm Approval PR Document No: " + vdt.PRNUMBER,
+            function (button) {
+              if (button === "yes") {
+                var hasil = COMP.run.getservice(vconfig.service_api + "approval_pr/approval_pr", params, "POST", me.var_global.jwt);
+                hasil.then(function (content) {
+                  var val = Ext.decode(content, true)[0];
+                  if (val.success === "true") {
+                    //
+                    COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
+                    GRIDmain.getStore().load();
+                    popup.close();
+                  } else {
+                    COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
+                  }
+                }, this);
+              }
+            },
+            this
+          );
+        } catch (ex) {
+          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+        }
+      },
+      FRMbtunposting_click: function () {
+        try {
+          var me = this;
+          var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_pr grid[pid=GRIDapproval_pr]")[0];
+          var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
+          var popup = Ext.ComponentQuery.query("FRMapproval_pr")[0];
+          var popup_revise = Ext.ComponentQuery.query("FRMpopup_revise")[0];
+          var FRM = Ext.ComponentQuery.query("FRMpopup_revise form")[0];
+          
+          var dtval = FRM.getValues(false, false, false, true);
+          dtval.PRNUMBER = vdt.PRNUMBER;
+          
+          var params = Ext.encode({
+            method: "process_data",
+            module: "unposting-pr",
+            vdata: Ext.encode(dtval),
+            vitem: "{}",
+          });
+          Ext.MessageBox.confirm(
+            "Confirmation",
+            "Confirm Revise PR Document No: " + vdt.PRNUMBER,
+            function (button) {
+              if (button === "yes") {
+                var hasil = COMP.run.getservice(vconfig.service_api + "approval_pr/approval_pr", params, "POST", me.var_global.jwt);
+                hasil.then(function (content) {
+                  var val = Ext.decode(content, true)[0];
+                  if (val.success === "true") {
+                    //
+                    COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
+                    GRIDmain.getStore().load();
+                    FRM.getForm().reset();
+                    popup_revise.close();
+                    popup.close();
+                  } else {
+                    COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
+                  }
+                }, this);
+              }
+            },
+            this
+          );
+        } catch (ex) {
+          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+        }
+      },
+      approval_pr_processdata: function (bstatus) {
+        try {
+          var me = this;
+          var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_pr grid[pid=GRIDapproval_pr]")[0];
+          var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
+    
+          var popup = Ext.ComponentQuery.query("FRMapproval_pr")[0];
+    
+          var params = Ext.encode({
+            method: "process_data",
+            module: bstatus,
+            vdata: Ext.encode(vdt),
+            vitem: "{}",
+          });
+          var hasil = COMP.run.getservice(vconfig.service_api + "approval_pr/approval_pr", params, "POST", me.var_global.jwt);
+          hasil.then(function (content) {
+            var val = Ext.decode(content, true);
+            if (val.success === "true") {
+              //
+              COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
+              GRIDmain.getStore().load();
+              popup.close();
+            } else {
+              COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
+            }
+          }, this);
+        } catch (ex) {
+          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+        }
+      },
+      FRMapproval_pr_popup_btunposting_click: function (btn){
+        try{
+          
+            var popup = Ext.define("TDK.MODREQUEST.approval_pr.FRMpopup_revise", {
+              extend: "Ext.window.Window",
+              alias:"widget.FRMpopup_revise",
+              reference:"FRMpopup_revise",
+              title: "Confirmation Revise",
+              modal: true,
+              closeAction: "hide",
+              centered: true,
+              controller: "Capproval_pr",
+              width: mainpanel.getWidth() * 0.40,
+              height: mainpanel.getHeight() * 0.25,
+              layout: { type: "vbox", pack: "start", align: "stretch" },
+              bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
+              bodyBorder: false,
+              items:[
+                {
+                  xtype: "form",
+                  frame: false,
+                  border: false,
+                  bodyPadding: "5 5 5 5",
+                  fieldDefaults: {
+                    labelAlign: "left",
+                    labelWidth: 85,
+                  },
+                  items:[
+                    {
+                      xtype: "container",
+                      layout: "hbox",
+                      margin: "5 5 5 0",
+                      items: [
+                        { xtype: "textarea", name: "REVISI", fieldLabel: "NOTE", width: 500, labelWidth: 50, fieldCls: "fieldinput", readOnly: false },
+                      ],
+                    },
+                  ],
+                },
+              ],
+              tbar: [
+                //
+                "-",
+                { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise PR", handler: "FRMbtunposting_click" },
+              ],     
+            }); 
+          COMP.run.getmodulepopup("FRMpopup_revise",popup,this.getView());
+        } catch (ex) {
+          COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+        }
+      },
+  });
+  

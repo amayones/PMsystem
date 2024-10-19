@@ -1,0 +1,117 @@
+Ext.define("TDK.MODREQUEST.settlement.GRIDsettlement", {
+  extend: "Ext.form.Panel",
+  alias: "widget.GRIDsettlement",
+  reference: "GRIDsettlement",
+  frame: false,
+  border: true,
+  layout: { type: "vbox", pack: "start", align: "stretch" },
+  requires: [],
+  fieldDefaults: {
+    labelAlign: "left",
+    labelWidth: 90,
+    margin: "0 10 5 0",
+  },
+  items: [
+    {
+      xtype: "grid",
+      pid: "GRIDsettlement",
+      emptyText: "No Matching Records",
+      plugins: ["filterfield"],
+      viewConfig: {
+        enableTextSelection: true,
+      },
+      autoScroll: true,
+      flex: 1,
+      store: {
+        autoLoad: true,
+        remoteSort: true,
+        remoteFilter: true,
+        pageSize: 20,
+        proxy: {
+          type: "ajax",
+          disableCaching: false,
+          noCache: false,
+          headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
+          actionMethods: { read: "POST" },
+          url: vconfig.service_api + "settlement/settlements",
+          extraParams: {
+            method: "read_data",
+          },
+          reader: {
+            type: "json",
+            rootProperty: "Rows",
+            totalProperty: "TotalRows",
+            successProperty: "success",
+          },
+        },
+      },
+      columns: [
+        { xtype: "rownumberer", width: 40 },
+        {
+          xtype: "actioncolumn",
+          width: 35,
+          align: "center",
+          menuDisabled: true,
+          sortable: false,
+          items: [
+            {
+              icon: vconfig.getstyle + "icon/grid.png",
+              handler: "GRIDsettlement_itemclick",
+              tooltip: "Document Details",
+            },
+          ],
+        },
+        {
+          xtype: "actioncolumn",
+          width: 35,
+          align: "center",
+          menuDisabled: true,
+          sortable: false,
+          items: [
+            {
+              icon: vconfig.getstyle + "icon/paperclip.ico",
+              handler: "GRIDsettlement_historyclick",
+              tooltip: "Document History",
+            },
+          ],
+        },
+        { header: "STATUS", dataIndex: "PRSTATUS", sortable: true, width: 65, filter: { xtype: "textfield" } },
+        { header: "APPROVAL STATUS", dataIndex: "STDOKUMEN", sortable: true, width: 250, filter: { xtype: "textfield" } },
+        { header: "INFORMATION", dataIndex: "SETLE_STATUS", sortable: true, width: 90, filter: { xtype: "textfield" } },
+        { header: "PR NO", dataIndex: "PRNUMBER", sortable: true, width: 90, filter: { xtype: "textfield" } },
+        { header: "PR DATE", dataIndex: "PRDATE", sortable: true, width: 80, filter: { xtype: "textfield" } },
+        { header: "SETTLE NO", dataIndex: "SETLE_NUMBER", sortable: true, width: 95, filter: { xtype: "textfield" } },
+        { header: "SETTLE DATE", dataIndex: "SETLE_DATE", sortable: true, width: 80, filter: { xtype: "textfield" } },
+        { header: "REMARK", dataIndex: "PRREMARK", sortable: true, width: 200, filter: { xtype: "textfield" } },
+        { header: "CURR", dataIndex: "PRCURR", sortable: true, width: 50, filter: { xtype: "textfield" } },
+        { header: "PR", dataIndex: "AMOUNT_PR", sortable: true, align: "right", renderer: "formatamount", width: 90, filter: { xtype: "textfield" } },
+        { header: "SETLE", dataIndex: "AMOUNT_SETLE", sortable: true, align: "right", renderer: "formatamount", width: 90, filter: { xtype: "textfield" } },
+        { header: "DIFF", dataIndex: "AMOUNT_DIFF", sortable: true, align: "right", renderer: "formatamount", width: 90, filter: { xtype: "textfield" } },
+        { header: "PO/INVOICE", dataIndex: "PRPOINVOICE", sortable: true, width: 90, filter: { xtype: "textfield" } },
+        { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE", sortable: true, width: 95, filter: { xtype: "textfield" } },
+        { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", sortable: true, width: 190, filter: { xtype: "textfield" } },
+        { header: "CREATE BY", dataIndex: "SYSCREATEUSER", sortable: true, width: 95, filter: { xtype: "textfield" } },
+        { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", sortable: true, width: 180, filter: { xtype: "textfield" } },
+      ],
+      bbar: {
+        xtype: "pagingtoolbar",
+        displayInfo: true,
+        displayMsg: "Displaying topics {0} - {1} of {2}",
+        emptyMsg: "No topics to display",
+      },
+    },
+  ],
+  dockedItems: [
+    {
+      xtype: "toolbar",
+      dock: "top",
+      items: [
+        //
+        { xtype: "button", text: "Refresh", pid: "btrefresh", icon: vconfig.getstyle + "icon/update.ico", tooltip: "Refresh Data", handler: "btrefresh_click" },
+        "-",
+        { xtype: "button", text: "Input Settlement", pid: "btnew", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input Settlement" },
+      ],
+      // other options....
+    },
+  ],
+});

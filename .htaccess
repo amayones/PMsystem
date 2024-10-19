@@ -1,0 +1,17 @@
+Options -Indexes
+
+RewriteEngine on
+
+# Tambahkan header keamanan untuk melindungi dari clickjacking
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self'; frame-ancestors 'self'"
+</IfModule>
+
+# Redirect semua request yang tidak mengarah ke file atau folder yang ada ke index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule .* index.php/$0 [PT,L]
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
