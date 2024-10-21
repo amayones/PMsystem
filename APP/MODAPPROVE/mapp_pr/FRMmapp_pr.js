@@ -110,9 +110,10 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (cmp) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMmapp_pr form")[0];
+                      var FRMmain = cmp.up("window");
+                      var FRM = FRMmain.query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {

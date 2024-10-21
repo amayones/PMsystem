@@ -7,7 +7,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
   title: "Create Settlement",
   closeAction: "hide",
   centered: true,
-  controller: "Csettlement",
+  // controller: "Csettlement",
   //y: -110,
   width: mainpanel.getWidth() * 0.95,
   height: mainpanel.getHeight() * 0.95,
@@ -36,7 +36,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
               items: [
                 { xtype: "textfield", fieldLabel: "SETTLE NO", name: "SETLE_NUMBER", width: 300, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "textfield", name: "PRSTATUS", width: 80, fieldCls: "fieldlock", readOnly: true, value: "" },
-                { xtype: "button", margin: "5 0 0 0", pid: "btsearch_pr", icon: vconfig.getstyle + "icon/search.ico", tooltip: "Search PR", handler: "btsearch_pr_click" },
+                { xtype: "button", margin: "5 0 0 0", pid: "btsearch_pr", icon: vconfig.getstyle + "icon/search.ico", tooltip: "Search PR" },
                 { xtype: "numberfield", name: "PRID", width: 50, fieldCls: "fieldlock", readOnly: true, value: 0, hidden: true },
                 { xtype: "textfield", name: "POSTING_INFO", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
                 { xtype: "textfield", name: "LAMPIRAN", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
@@ -134,7 +134,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                   click: function (cmp) {
                     try {
                       var FRMmanin = cmp.up("window");
-                      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+                      var FRM = FRMmanin.query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -252,7 +252,9 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                     try {
                       var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
                       var vprofile = Ext.decode(TDK_PROFILE)[0];
-                      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+                      var FRMmain = store.grid.up("window");
+
+                      var FRM = FRMmain.query("form")[0];
                       var dtval = FRM.getValues(false, false, false, true);
                       operation.setParams({
                         method: "read_item",
@@ -266,11 +268,12 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
 
                   datachanged: function (rec) {
                     try {
+                      var FRMmain = rec.grid.up("window");
                       var VTOTAL_SETL = 0;
                       var VDIFF = 0;
-                      var PR_TERBILANG = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG]")[0];
-                      var PR_TERBILANG_DIF = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG_DIF]")[0];
-                      var FORM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+                      var PR_TERBILANG = FRMmain.query("field[name=PR_TERBILANG]")[0];
+                      var PR_TERBILANG_DIF = FRMmain.query("field[name=PR_TERBILANG_DIF]")[0];
+                      var FORM = FRMmain.query("form")[0];
                       var vdt = FORM.getValues(false, false, false, true);
 
                       Ext.each(rec.data.items, function (item) {
@@ -324,8 +327,36 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                   items: [
                     {
                       icon: vconfig.getstyle + "icon/delete.ico",
-                      handler: "GRIDsettlement_item_delete_click",
+                      // pid:"GRIDsettlement_item_delete",
                       tooltip: "Cancel item",
+                      handler: function (xgrid, rowIndex) {
+                        try {
+                          var FRMmain = xgrid.up("window");
+                          var FRM = FRMmain.query("form")[0];
+                          var vdt = FRM.getValues(false, false, false, true);
+                          if (vdt.PRSTATUS === "POSTING") {
+                            COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
+                            return false;
+                          }
+                          xgrid.getSelectionModel().select(rowIndex);
+                          var vdt = xgrid.getStore().getAt(rowIndex).data;
+
+                          Ext.MessageBox.confirm(
+                            "Cancel Data",
+                            "Confirm Cancel Item ",
+                            function (button) {
+                              if (button === "yes") {
+                                xgrid.getStore().removeAt(rowIndex);
+                                xgrid.getStore().commitChanges();
+                                COMP.TipToast.msgbox("Success", "Delete item success", { cls: "success", delay: 2000 });
+                              }
+                            },
+                            this
+                          );
+                        } catch (ex) {
+                          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+                        }
+                      },
                     },
                   ],
                 },
@@ -407,7 +438,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                     listeners: {
                       select: function (cmp, e) {
                         try {
-                          var GRIDitem = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_item]")[0];
+                          var FRMmain = cmp.up("window");
+                          var GRIDitem = FRMmain.query("grid[pid=GRIDsettlement_item]")[0];
                           var sm = GRIDitem.getSelectionModel();
                           var rs = sm.getSelection();
                           rs[0].set("GL_ACCOUNT", e.data.CCODE);
@@ -546,10 +578,13 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
               ],
               listeners: {
                 edit: "itempart_edit_qty",
+                afterrender: function (grid) {
+                  grid.getStore().grid = grid;
+                },
               },
               tbar: [
                 //
-                { xtype: "button", text: "Add Part", pid: "btadditem", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Part", handler: "btadditem_click" },
+                { xtype: "button", text: "Add Part", pid: "btadditem", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Part" },
               ],
             },
           ],
@@ -596,6 +631,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                 listeners: {
                   beforeload: function (store, operation, eOpts) {
                     try {
+                      // console.log(store.grid);
+                      // var FRMmain = store.grid.up("window");
                       var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
                       var dtval = FRM.getValues(false, false, false, true);
                       operation.setParams({
@@ -648,6 +685,12 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                 //
                 { xtype: "tbspacer", height: 22 },
               ],
+
+              listeners: {
+                afterrender: function (grid) {
+                  grid.getStore().grid = grid;
+                },
+              },
             },
           ],
         },
@@ -663,9 +706,9 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data", handler: "btnew_click" },
-        { xtype: "button", text: "Save", pid: "btsavepr", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Save data", handler: "btsavepr_click" },
-        { xtype: "button", text: "Posting", pid: "btposting", icon: vconfig.getstyle + "icon/lock.png", tooltip: "Posting data", handler: "btsaveposting_click" },
+        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data" },
+        { xtype: "button", text: "Save", pid: "btsavepr", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Save data" },
+        { xtype: "button", text: "Posting", pid: "btposting", icon: vconfig.getstyle + "icon/lock.png", tooltip: "Posting data" },
         "-",
         "->",
         {
@@ -696,7 +739,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
             }
           },
         },
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
     },
     {

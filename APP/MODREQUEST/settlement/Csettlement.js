@@ -30,39 +30,46 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btnew_click: function () {
+  btnew_click: function (cmp) {
     try {
       var me = this;
-      var GRIDsettlement = Ext.ComponentQuery.query("GRIDsettlement grid[pid=GRIDsettlement]")[0];
+      var GRIDmain = cmp.up().up();
+
+      var GRIDsettlement = GRIDmain.query("grid[pid=GRIDsettlement]")[0];
+
       var GRIDmain_selection = GRIDsettlement.getSelectionModel();
       GRIDmain_selection.deselectAll();
 
-      var FRMsettlement = Ext.ComponentQuery.query("FRMsettlement form")[0];
-      FRMsettlement.getForm().reset();
+      var popup = Ext.create("TDK.MODREQUEST.settlement.FRMsettlement", {});
 
-      var field_terbilang = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG]")[0];
+      var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
       field_terbilang.setValue("");
 
-      var field_terbilang_diff = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG_DIF]")[0];
+      var field_terbilang_diff = popup.query("field[name=PR_TERBILANG_DIF]")[0];
       field_terbilang_diff.setValue("");
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_item]")[0];
+      var GRIDitem = popup.query("grid[pid=GRIDsettlement_item]")[0];
       GRIDitem.getStore().removeAll();
 
-      var GRIDsettlement_pr = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_pr]")[0];
+      var GRIDsettlement_pr = popup.query("grid[pid=GRIDsettlement_pr]")[0];
       GRIDsettlement_pr.getStore().removeAll();
 
-      var tabpanel_FRMsettlement = Ext.ComponentQuery.query("FRMsettlement tabpanel[pid=tabpanel_FRMsettlement]")[0];
+      var tabpanel_FRMsettlement = popup.query("tabpanel[pid=tabpanel_FRMsettlement]")[0];
       tabpanel_FRMsettlement.setActiveItem(0);
 
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+      popup.query("button[pid=btsearch_pr]")[0].on("click", this.btsearch_pr_click, this, { cmp: popup.query("button[pid=btsearch_pr]")[0] });
+      popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this, { cmp: popup.query("button[pid=btadditem]")[0] });
+      popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_click_click, this, { cmp: popup.query("button[pid=btnew_input]")[0] });
+      popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this, { cmp: popup.query("button[pid=btsavepr]")[0] });
+      popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this, { cmp: popup.query("button[pid=btposting]")[0] });
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this, { cmp: popup.query("button[pid=btviewpdf]")[0] });
 
-      COMP.run.getmodulepopup("FRMsettlement", "TDK.MODREQUEST.settlement.FRMsettlement", mainpanel);
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btsearch_pr_click: function () {
+  btsearch_pr_click: function (cmp) {
     try {
       var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
       var popup = Ext.define("TDK.MODREQUEST.settlement.popup_selectpr", {
@@ -160,13 +167,20 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
               displayMsg: "Displaying topics {0} - {1} of {2}",
               emptyMsg: "No topics to display",
             },
-            listeners: {
-              itemdblClick: "GRIDpopup_selectpr_itemdblclick",
-            },
+            // listeners: {
+            //   itemdblClick: "GRIDpopup_selectpr_itemdblclick",
+            // },
           },
         ],
       });
-      COMP.run.getmodulepopup("popup_selectpr", popup, this.getView());
+      var createPopup = Ext.create(popup);
+      var GRID = createPopup.query("grid")[0];
+      // grid.on("itemdblclick", function (view, record, item, index, e, eOpts) {
+      // });
+      // console.log(cmp.up("window"));
+
+      GRID.on("itemdblclick", this.GRIDpopup_selectpr_itemdblclick, this, { cmp: GRID, cmpparent: cmp.up("window") });
+      createPopup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -176,9 +190,11 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      console.log(vdt);
-      var FRMsettlement = Ext.ComponentQuery.query("FRMsettlement form")[0];
-      FRMsettlement.getForm().reset();
+
+      var popup = Ext.create("TDK.MODREQUEST.settlement.FRMsettlement", {});
+      var FRMsettlement = popup.query("form")[0];
+      // FRMsettlement.getForm().reset();
+
       var params = Ext.encode({
         method: "process_data",
         module: "show_data",
@@ -191,59 +207,70 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
         LAMPIRAN: vdt.LAMPIRAN,
       });
 
-      var tabpanel_FRMsettlement = Ext.ComponentQuery.query("FRMsettlement tabpanel[pid=tabpanel_FRMsettlement]")[0];
+      var tabpanel_FRMsettlement = popup.query("tabpanel[pid=tabpanel_FRMsettlement]")[0];
       tabpanel_FRMsettlement.setActiveItem(0);
 
-      var field_terbilang = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG]")[0];
+      var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
       field_terbilang.setValue("");
 
-      var field_terbilang_diff = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG_DIF]")[0];
+      var field_terbilang_diff = popup.query("field[name=PR_TERBILANG_DIF]")[0];
       field_terbilang_diff.setValue("");
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_item]")[0];
+      var GRIDitem = popup.query("grid[pid=GRIDsettlement_item]")[0];
       GRIDitem.getStore().load();
 
-      var GRIDsettlement_pr = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_pr]")[0];
+      var GRIDsettlement_pr = popup.query("grid[pid=GRIDsettlement_pr]")[0];
       GRIDsettlement_pr.getStore().load();
 
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      COMP.run.getmodulepopup("FRMsettlement", "TDK.MODREQUEST.settlement.FRMsettlement", mainpanel);
+      // COMP.run.getmodulepopup("FRMsettlement", "TDK.MODREQUEST.settlement.FRMsettlement", mainpanel);
+      popup.query("button[pid=btsearch_pr]")[0].on("click", this.btsearch_pr_click, this, { cmp: popup.query("button[pid=btsearch_pr]")[0] });
+      popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this, { cmp: popup.query("button[pid=btadditem]")[0] });
+      popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_click_click, this, { cmp: popup.query("button[pid=btnew_input]")[0] });
+      popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this, { cmp: popup.query("button[pid=btsavepr]")[0] });
+      popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this, { cmp: popup.query("button[pid=btposting]")[0] });
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this, { cmp: popup.query("button[pid=btviewpdf]")[0] });
+
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  GRIDpopup_selectpr_itemdblclick: function (cmp, rec) {
+  GRIDpopup_selectpr_itemdblclick: function (grid, rec, item, index, e, eOpts) {
     try {
-      //
-      var FRMsettlement = Ext.ComponentQuery.query("FRMsettlement form")[0];
+      var cmp = eOpts.cmp; 
+      var cmpparent = eOpts.cmpparent; 
+      var popupselector = cmp.up("window");
+
+      var FRMsettlement = cmpparent.query("form")[0];
       FRMsettlement.getForm().reset();
       FRMsettlement.getForm().setValues(rec.data);
 
-      var GRIDsettlement_item = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_item]")[0];
+      var GRIDsettlement_item = cmpparent.query("grid[pid=GRIDsettlement_item]")[0];
       GRIDsettlement_item.getStore().load();
 
-      var GRIDsettlement_pr = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_pr]")[0];
+      var GRIDsettlement_pr = cmpparent.query("grid[pid=GRIDsettlement_pr]")[0];
       GRIDsettlement_pr.getStore().load();
 
-      var tabpanel_FRMsettlement = Ext.ComponentQuery.query("FRMsettlement tabpanel[pid=tabpanel_FRMsettlement]")[0];
+      var tabpanel_FRMsettlement = cmpparent.query("tabpanel[pid=tabpanel_FRMsettlement]")[0];
       tabpanel_FRMsettlement.setActiveItem(0);
 
-      var popup = Ext.ComponentQuery.query("popup_selectpr")[0];
+      var popup = popupselector;
       popup.close();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btadditem_click: function () {
+  btadditem_click: function (cmp) {
     try {
       //
-      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var vdt = FRM.getValues(false, false, false, true);
       if (vdt.PRSTATUS === "POSTING") {
         COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
         return false;
       }
-      var GRIDitem = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_item]")[0];
+      var GRIDitem = FRMmain.query("grid[pid=GRIDsettlement_item]")[0];
       GRIDitem.getStore().add({
         ITEM_DESCRIPTION: "",
       });
@@ -251,38 +278,12 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  GRIDsettlement_item_delete_click: function (xgrid, rowIndex) {
-    try {
-      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
-      var vdt = FRM.getValues(false, false, false, true);
-      if (vdt.PRSTATUS === "POSTING") {
-        COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
-        return false;
-      }
-      xgrid.getSelectionModel().select(rowIndex);
-      var me = this;
-      var vdt = xgrid.getStore().getAt(rowIndex).data;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-
-      Ext.MessageBox.confirm(
-        "Cancel Data",
-        "Confirm Cancel Item ",
-        function (button) {
-          if (button === "yes") {
-            xgrid.getStore().removeAt(rowIndex);
-            xgrid.getStore().commitChanges();
-        COMP.TipToast.msgbox("Success", "Delete item success", { cls: "success", delay: 2000 });
-          }
-        },
-        this
-      );
-    } catch (ex) {
-      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-    }
-  },
+  // GRIDsettlement_item_delete_click:
   itempart_edit_qty: function (cmp, e) {
     try {
-      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+      var me = this;
+      var FRMmain = me.getView();
+      var FRM = FRMmain.query("form")[0];
       var dtval = FRM.getValues(false, false, false, true);
 
       if (dtval.PRSTATUS === "POSTING") {
@@ -307,13 +308,16 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btsavepr_click: function () {
+  btsavepr_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
-      var GRIDsettlement = Ext.ComponentQuery.query("GRIDsettlement grid[pid=GRIDsettlement]")[0];
-      var PR_TERBILANG = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG]")[0];
-      var PR_TERBILANG_DIF = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG_DIF]")[0];
+      var MODmain = me.getView();
+      var FRMmain = cmp.up("window");
+
+      var FRM = FRMmain.query("form")[0];
+      var GRIDsettlement = MODmain.down("GRIDsettlement").query("grid[pid=GRIDsettlement]")[0];
+      var PR_TERBILANG = FRMmain.query("field[name=PR_TERBILANG]")[0];
+      var PR_TERBILANG_DIF = FRMmain.query("field[name=PR_TERBILANG_DIF]")[0];
 
       var vdt = FRM.getValues(false, false, false, true);
 
@@ -340,7 +344,7 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       var check_desc = [];
       var check_amount = [];
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_item]")[0];
+      var GRIDitem = FRMmain.query("grid[pid=GRIDsettlement_item]")[0];
       GRIDitem.getStore()
         .getDataSource()
         .each(function (record) {
@@ -361,7 +365,7 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
         });
 
       if (vitem.length === 0) {
-        COMP.TipToast.msgbox("Error", "Input Data does not exist", { cls: "danger", delay: 2000 });
+        COMP.TipToast.msgbox("Error", "Input Data does not exist, please add a Part", { cls: "danger", delay: 2000 });
         return false;
       }
 
@@ -396,7 +400,6 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
         var val = Ext.decode(content, true)[0];
         console.log(val);
         if (val.success === "true") {
-          
           var vheader = Ext.decode(val.header, true)[0];
           FRM.getForm().setValues({
             SETLE_NUMBER: vheader.SETLE_NUMBER,
@@ -413,10 +416,11 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btsaveposting_click: function () {
+  btsaveposting_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var vdt = FRM.getValues(false, false, false, true);
       if (vdt.SETLE_NUMBER === "" || vdt.SETLE_NUMBER === null) {
         return false;
@@ -433,7 +437,7 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
             FRM.getForm().setValues({
               POSTING_INFO: "POSTING",
             });
-            this.btsavepr_click();
+            this.btsavepr_click(cmp);
           }
         },
         this
@@ -443,10 +447,11 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       return false;
     }
   },
-  btpdf_click: function () {
+  btpdf_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var dtval = FRM.getValues(false, false, false, true);
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;
@@ -496,9 +501,11 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       COMP.TipToast.msgbox("Error", ex.massage, { cls: "danger", delay: 2000 });
     }
   },
-  btrefresh_click: function () {
+  btrefresh_click: function (cmp) {
     try {
-      var GRID = Ext.ComponentQuery.query("GRIDsettlement grid[pid=GRIDsettlement]")[0];
+      var me = this;
+      var FRMmain = cmp.up("panel");
+      var GRID = FRMmain.query("grid[pid=GRIDsettlement]")[0];
       GRID.getStore().load();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -584,7 +591,9 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
           },
         ],
       });
-      COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
+      var createPopup = Ext.create(popup);
+      createPopup.show();
+      // COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }

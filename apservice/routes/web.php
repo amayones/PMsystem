@@ -21,6 +21,7 @@ $router->post('/check_token', 'C_home@check_token');
 $router->get('/check_db', 'C_home@check_db');
 
 $router->group(['middleware' => 'jwt'], function () use ($router) {
+    $router->post('/uploadfile', 'C_home@uploadfile');
     $router->post('/reload', 'C_home@reload');
     $router->post('/{A}/{B}', 'C_home@general');
 });
