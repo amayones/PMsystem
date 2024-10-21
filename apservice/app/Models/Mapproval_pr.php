@@ -21,56 +21,56 @@ class Mapproval_pr extends Model
     public static function read_data($param)
     {
         $query = DB::table('PAYMENT_REQUEST as A')
-        ->select([
-            'A.PRID',
-            'A.PRNUMBER',
-            'A.PRDEPTCODE',
-            'A.PRDEPTNAME',
-            'A.PRDATE',
-            'A.PRSUPDUEDATE',
-            'A.PRSUPCODE',
-            'A.PRSUPNAME',
-            'A.PRPOINVOICE',
-            'A.PRPOINVOICE_DATE',
-            'A.PRAMOUNT',
-            'A.PRCURR',
-            'A.PRREMARK',
-            'A.PRSTATUS',
-            'A.PRPOSTING_USER',
-            'A.PRPOSTING_DATE',
-            'A.PRCANCEL_USER',
-            'A.PRCANCEL_DATE',
-            'A.PRAPPROVAL1_USER',
-            'A.PRAPPROVAL1_DATE',
-            'A.PRAPPROVAL2_USER',
-            'A.PRAPPROVAL2_DATE',
-            'A.PRAPPROVAL3_USER',
-            'A.PRAPPROVAL3_DATE',
-            'A.PRAPPROVAL4_USER',
-            'A.PRAPPROVAL4_DATE',
-            'A.PRAPPROVAL5_USER',
-            'A.PRAPPROVAL5_DATE',
-            'A.PRAPPROVAL6_USER',
-            'A.PRAPPROVAL6_DATE',
-            'A.PRAPPROVAL7_USER',
-            'A.PRAPPROVAL7_DATE',
-            'A.PRAPPROVAL8_USER',
-            'A.PRAPPROVAL8_DATE',
-            'A.SYSCREATEUSER',
-            DB::raw("FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
-            'A.SYSUPDATEUSER',
-            DB::raw("FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE")
-        ])
-        ->leftJoin('CPUSER as B', function($join) use ($param) {
-            $join->on('A.PRDEPTCODE', '=', 'B.USERDEPT')
-                ->where('B.USERLOGIN', '=', $param['VUSERLOGIN']);
-        })
-        ->where([
-            ['A.PRDEPTCODE', '=', DB::raw('B.USERDEPT')],
-            ['A.PRSTATUS', '=', 'POSTING'],
-            ['A.PRAPPROVAL1_USER', '=', null],
-            ['A.PRAPPROVAL1_DATE', '=', null]
-        ]);
+            ->select([
+                'A.PRID',
+                'A.PRNUMBER',
+                'A.PRDEPTCODE',
+                'A.PRDEPTNAME',
+                'A.PRDATE',
+                'A.PRSUPDUEDATE',
+                'A.PRSUPCODE',
+                'A.PRSUPNAME',
+                'A.PRPOINVOICE',
+                'A.PRPOINVOICE_DATE',
+                'A.PRAMOUNT',
+                'A.PRCURR',
+                'A.PRREMARK',
+                'A.PRSTATUS',
+                'A.PRPOSTING_USER',
+                'A.PRPOSTING_DATE',
+                'A.PRCANCEL_USER',
+                'A.PRCANCEL_DATE',
+                'A.PRAPPROVAL1_USER',
+                'A.PRAPPROVAL1_DATE',
+                'A.PRAPPROVAL2_USER',
+                'A.PRAPPROVAL2_DATE',
+                'A.PRAPPROVAL3_USER',
+                'A.PRAPPROVAL3_DATE',
+                'A.PRAPPROVAL4_USER',
+                'A.PRAPPROVAL4_DATE',
+                'A.PRAPPROVAL5_USER',
+                'A.PRAPPROVAL5_DATE',
+                'A.PRAPPROVAL6_USER',
+                'A.PRAPPROVAL6_DATE',
+                'A.PRAPPROVAL7_USER',
+                'A.PRAPPROVAL7_DATE',
+                'A.PRAPPROVAL8_USER',
+                'A.PRAPPROVAL8_DATE',
+                'A.SYSCREATEUSER',
+                DB::raw("FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
+                'A.SYSUPDATEUSER',
+                DB::raw("FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE")
+            ])
+            ->leftJoin('CPUSER as B', function ($join) use ($param) {
+                $join->on('A.PRDEPTCODE', '=', 'B.USERDEPT')
+                    ->where('B.USERLOGIN', '=', $param['VUSERLOGIN']);
+            })
+            ->where([
+                ['A.PRDEPTCODE', '=', DB::raw('B.USERDEPT')],
+                ['A.PRSTATUS', '=', 'POSTING'],
+                ['A.PRAPPROVAL1_USER', '=', null],
+                ['A.PRAPPROVAL1_DATE', '=', null]
+            ]);
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $key => $val) {
@@ -101,7 +101,7 @@ class Mapproval_pr extends Model
     }
     public static function process_data($param)
     {
-        $SQL_CALLSP = "EXEC SP_PROCESS_APPROVAL_SECTION
+        $SQL_CALLSP = "EXEC SP_PROCESS_APPROVAL
         @VUSERLOGIN=?,
         @VMODULE=?,
         @VDATA=?,

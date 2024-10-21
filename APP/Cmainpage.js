@@ -19,6 +19,7 @@ Ext.define("TDK.Cmainpage", {
       console.log("renderer mainpage");
       var me = this;
       var mainpage = me.getView();
+      mainpage.check_email = true;
 
       var Vmainpage = mainpage.query("Vmainpage")[0];
       var Vuserlogin = Vmainpage.query("[pid=Vuserlogin]")[0];
@@ -33,15 +34,39 @@ Ext.define("TDK.Cmainpage", {
           var val = Ext.decode(content, true);
           if (val.success === "true") {
             var valprofile = Ext.decode(val.profile, true)[0];
+            taskemail.start({
+              run: function () {
+                if (mainpage.check_email === true) {
+                  return me.check_emailsend();
+                }
+              },
+              interval: 9000, // 9 detik
+            });
             me.SetActivepanel(1);
             Vuserlogin.setHtml(valprofile.USERNAME);
             Vusergroup.setHtml(valprofile.USERGROUP);
             var dtmenu = Ext.decode(val.dtmenu, true);
-            
+
             me.configuration_menu(dtmenu);
           }
         }, this);
       }
+    } catch (err) {
+      COMP.TipToast.msgbox("Error", err.message, { cls: "danger", delay: 2000 });
+    }
+  },
+  check_emailsend: function () {
+    try {
+      var me = this;
+      var mainpage = me.getView();
+      mainpage.check_email = false;
+      var params = Ext.encode({
+        method: "read_data",
+      });
+      var hasil = COMP.run.gethide(vconfig.service_main + "send_email", params, "POST", localStorage.getItem("TDK_JWT"));
+      hasil.then(function (content) {
+        mainpage.check_email = true;
+      }, this);
     } catch (err) {
       COMP.TipToast.msgbox("Error", err.message, { cls: "danger", delay: 2000 });
     }
@@ -192,13 +217,13 @@ Ext.define("TDK.Cmainpage", {
       var Vaccordion = Vmainpage.query("[pid=MAIN_ACCORDION]")[0];
 
       const sortedData = _.sortBy(headers, "DEFSHORT");
-      
-      const menu_group = _.groupBy(sortedData, "DEFNAME");  
+
+      const menu_group = _.groupBy(sortedData, "DEFNAME");
       Ext.iterate(menu_group, function (key, val) {
         var vmenu_header = [];
         Ext.iterate(val, function (key2, val2) {
           var vsub2 = [];
-          
+
           //======================
           sub1.filter(function (nkey) {
             if (nkey.MPARRENT === key2.MCODE && nkey.MCHILDREN == "FALSE") {
