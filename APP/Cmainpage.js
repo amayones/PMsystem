@@ -29,11 +29,12 @@ Ext.define("TDK.Cmainpage", {
       if (localStorage.getItem("TDK_JWT") === null) {
         this.SetActivepanel(0);
       } else {
-        var hasil = COMP.run.gethide(vconfig.service_main + "reload", "", "POST", localStorage.getItem("TDK_JWT"));
+        var TDK_JWT = localStorage.getItem("TDK_JWT");
+        var hasil = COMP.run.gethide(vconfig.service_main + "reload", "", "POST", TDK_JWT);
         hasil.then(function (content) {
           var val = Ext.decode(content, true);
           if (val.success === "true") {
-            var valprofile = Ext.decode(val.profile, true)[0];
+            var valprofile = Ext.decode(val.profile, true);
             taskemail.start({
               run: function () {
                 if (mainpage.check_email === true) {
