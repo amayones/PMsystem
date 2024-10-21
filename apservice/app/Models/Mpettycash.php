@@ -98,6 +98,7 @@ class Mpettycash extends Model
                         INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
                         WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'
                     ))
+                    ELSE 'Approved'
                 END as STDOKUMEN
             ")
             ->leftJoin('CPUSER_DEPARTMENT as B', function ($join) use ($param) {
