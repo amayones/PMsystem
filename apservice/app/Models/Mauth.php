@@ -1,36 +1,43 @@
 <?php
 
-class Mauth extends Model {
+namespace App\Models;
 
-    function main($param){
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB; // Import DB facade
+use App\Models\Mconfigkey; // Import Mconfigkey model
 
-        $this->load->database();
+class Mauth extends Model
+{
+    protected $table = 'your_table_name'; // Specify your table name if needed
+
+    public function main($param)
+    {
         $vform = $param["data"];
         $SQL_CALLSP = "EXEC SP_USERLOGIN
             @VUSERNAME=?,
-            @VUSERPASSWORD=?
-        ";
-        $data = array(
-            '@VUSERNAME'=>$vform["username"],
-            '@VUSERPASSWORD'=>$vform["password"]
-        );
+            @VUSERPASSWORD=?";
 
-        $result = $this->db->query($SQL_CALLSP, $data);
-        $row = $result->row_array();
+        // Use the DB facade for raw queries
+        $result = DB::select($SQL_CALLSP, [
+            $vform["username"],
+            $vform["password"]
+        ]);
 
-        if($row['success']==='true'){
+        // Assuming $result returns an array of results
+        $row = !empty($result) ? (array)$result[0] : []; // Get the first result as an associative array
 
-            $vprofile = json_decode($row['base_profile'],true);
+        if (!empty($row) && $row['success'] === 'true') {
+            $vprofile = json_decode($row['base_profile'], true);
 
-            $this->load->model('Mconfigkey');
-            $gtoken = $this->Mconfigkey->getToken($vprofile[0]);
+            // Create an instance of Mconfigkey and get the token
+            $configKeyModel = new Mconfigkey();
+            $gtoken = $configKeyModel->getToken($vprofile[0]);
 
-            $row['token']=$gtoken;
+            $row['token'] = $gtoken;
         }
 
         unset($row["base_profile"]);
 
-
-        return json_encode($row);
+        return response()->json($row); // Return JSON response directly
     }
 }

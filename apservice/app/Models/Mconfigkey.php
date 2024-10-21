@@ -1,64 +1,73 @@
 <?php
-require APPPATH . '/libraries/JWT.php';
-require APPPATH . '/libraries/Key.php';
-require APPPATH . '/libraries/ExpiredException.php';
-require APPPATH . '/libraries/BeforeValidException.php';
-require APPPATH . '/libraries/SignatureInvalidException.php';
-require APPPATH . '/libraries/JWK.php';
 
-use \Firebase\JWT\JWT;
-use Firebase\JWT\Key;
-use \Firebase\JWT\ExpiredException;
+namespace App\Models;
 
-class Mconfigkey extends Model {
+use Illuminate\Database\Eloquent\Model;
+use Tymon\JWTAuth\Facades\JWTAuth;
+use Tymon\JWTAuth\Exceptions\JWTException as ExceptionsJWTException;
 
-    public function getToken($profile){
-
-        $payload = array(
+class Mconfigkey extends Model
+{
+    public function getToken($profile)
+    {
+        $payload = [
             "iss" => "tdk",
             "aud" => "tdkapp",
-            "iat" => 1356999524,
-            "nbf" => 1357000000,
-            'VUSERLOGIN'=>$profile['USERLOGIN'],
-            'VUSERNAME'=>$profile['USERNAME'],
-            'VUSERDEPT'=>$profile['USERDEPT'],
-            'VUSERPASS'=>$profile['USERPASSWORD'],
-            "exp" => time() + (60 * 60 * 3), //60 detik * 60 menit = 1 jam
-        );
+            "iat" => time(),
+            "nbf" => time(),
+            'VUSERLOGIN' => $profile['USERLOGIN'],
+            'VUSERNAME' => $profile['USERNAME'],
+            'VUSERDEPT' => $profile['USERDEPT'],
+            'VUSERPASS' => $profile['USERPASSWORD'],
+            "exp" => time() + (60 * 60 * 3), // 60 seconds * 60 minutes = 3 hours
+        ];
 
-        $jwt = JWT::encode($payload, 'TDK$2023!','HS256');
-        return $jwt;
-    }
-    public function checktoken(){
-        $secret_key = 'TDK$2023!';
-        //$token = null;
-        $authHeader = $this->input->request_headers()['Authorization'];
-        $token = str_replace('Bearer ','',$authHeader);
-        $result= array();
-        try{
-            $decoded = JWT::decode($token, new Key($secret_key, 'HS256'));
-            if ($decoded){
-                $result = array(
-                    'success'=>'true',
-                    'message'=>'Token Ok',
-                    'data'=>$decoded
-                );
-            }else{
-                $result = array(
-                    'success'=>'false',
-                    'message'=>'Silahkan Login kembali'
-                );
-            }
-        } catch (\Exception $e) {
-            $result = array(
-                'success'=>'false',
-                'message'=>'Akses ditolak token expired'
-            );
-
-
+        // Use JWTAuth to encode the token
+        try {
+            $jwt = JWTAuth::claims($payload)->attempt($payload);
+        } catch (ExceptionsJWTException $e) {
+            // Handle token generation errors
+            return response()->json(['success' => 'false', 'message' => 'Failed to create token: ' . $e->getMessage()]);
         }
 
-        return json_encode( $result);
+        return $jwt;
     }
 
+    public function checktoken()
+    {
+        $result = [];
+        $authHeader = request()->header('Authorization');
+
+        if (!$authHeader) {
+            return response()->json(['success' => 'false', 'message' => 'Authorization header missing']);
+        }
+
+        $token = str_replace('Bearer ', '', $authHeader);
+
+        try {
+            // Decode the token using JWTAuth
+            $decoded = JWTAuth::setToken($token)->check();
+            $data = JWTAuth::setToken($token)->payload()->toArray(); // Get payload data
+
+            if ($decoded) {
+                $result = [
+                    'success' => 'true',
+                    'message' => 'Token Ok',
+                    'data' => $data,
+                ];
+            } else {
+                $result = [
+                    'success' => 'false',
+                    'message' => 'Silahkan Login kembali',
+                ];
+            }
+        } catch (ExceptionsJWTException $e) {
+            $result = [
+                'success' => 'false',
+                'message' => 'Akses ditolak token tidak valid: ' . $e->getMessage(),
+            ];
+        }
+
+        return response()->json($result); // Return a JSON response
+    }
 }
