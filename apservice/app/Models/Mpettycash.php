@@ -253,6 +253,16 @@ class Mpettycash extends Model
         return json_encode($sql);
     }
 
+    public static function send_mail($vrespon)
+    {
+        $hasil = $vrespon[0];
+
+        if ($hasil['success'] == "true") {
+            $tdkMail = new \Tdkmail();
+            $tdkMail->TdksendEmail("hoirul.ahmad@gmail.com", "Approval Payment Request", "Please Approve");
+        }
+    }
+
     public static function view_pdf($param)
     {
         $vrequest = [

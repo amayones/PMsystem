@@ -5,10 +5,8 @@ namespace App\Models;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
+use Box\Spout\Common\Entity\Style\StyleBuilder;
 
 class Mrptpr extends Model
 {
@@ -228,7 +226,7 @@ class Mrptpr extends Model
     // public static function download_file($param)
     // {
     //     $varlike = '';
-    //     $arr_field = array(
+    //     $arr_field = [
     //         'PRNUMBER' => 'PRNUMBER',
     //         'PRDATE' => 'PRDATE',
     //         'PRREMARK' => 'PRREMARK',
@@ -242,7 +240,7 @@ class Mrptpr extends Model
     //         'PAID_DATE' => 'PAID_DATE',
     //         'SYSCREATEUSER' => 'SYSCREATEUSER',
     //         'SYSCREATEDATE' => 'SYSCREATEDATE',
-    //     );
+    //     ];
 
     //     if (array_key_exists('filter', $param)) {
     //         $keyval = json_decode($param['filter'], true);
@@ -252,8 +250,8 @@ class Mrptpr extends Model
     //         }
     //     }
 
-    //     $this->load->database();
-    //     $SQL = "
+    //     $SQL =
+    //     "
     //     SELECT
     //     A.PRNUMBER,
     //     A.PRDATE,
@@ -313,47 +311,39 @@ class Mrptpr extends Model
     //     A.PRSTATUS!='REVISE'
     //     " . $varlike . "
     //     ";
-    //     $query = $this->db->query($SQL);
-    //     $rows = $query->result_array();
+    //     $query = DB::select($SQL);
 
-    //     $spreadsheet = new Spreadsheet();
-    //     $worksheet = $spreadsheet->getActiveSheet();
+    //     $writer = WriterEntityFactory::createXLSXWriter();
 
-    //     //nama kolom dari hasil Query
-    //     $header = $query->field_data();
+    //     $filename = 'download_report_by_pr_' . (new DateTime())->format('Y_m_d_H_i_s') . '.xlsx';
+    //     $filePath = storage_path('app/public/reports/' . $filename);
 
-    //     // Buat header kolom berdasarkan metadata
-    //     $columnIndex = 1;
+    //     $writer->openToFile($filePath);
+
+    //     $header = DB::getSchemaBuilder()->getColumnListing('your_table');
+    //     $headerCells = [];
     //     foreach ($header as $field) {
-    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //         $worksheet->setCellValue($columnLetter . '1', $field->name);
-    //         $columnIndex++;
+    //         $headerCells[] = WriterEntityFactory::createCell($field);
     //     }
+    //     $headerRow = WriterEntityFactory::createRow($headerCells);
+    //     $writer->addRow($headerRow);
 
-    //     // Isi data mulai dari baris ke-2
-    //     $rowIndex = 2;
-    //     foreach ($rows as $row) {
-    //         $columnIndex = 1;
+    //     foreach ($query as $row) {
+    //         $dataCells = [];
     //         foreach ($row as $cell) {
-    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //             $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
-    //             $columnIndex++;
+    //             $dataCells[] = WriterEntityFactory::createCell($cell);
     //         }
-    //         $rowIndex++;
+    //         $dataRow = WriterEntityFactory::createRow($dataCells);
+    //         $writer->addRow($dataRow);
     //     }
 
-    //     // Save the modified template as a new file
-    //     $date   = new DateTime();
-    //     $vfilename = "download_report__by_pr_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-    //     $outputFilePath = FCPATH  . '../z_download/' . $vfilename;
-    //     $writer = new Xlsx($spreadsheet);
-    //     $writer->save($outputFilePath);
+    //     $writer->close();
 
-    //     $hasil = array(
+    //     $hasil = [
     //         'success' => "true",
     //         'remark' => 'File Download',
     //         'filename' => 'z_download/' . $vfilename
-    //     );
+    //     ];
     //     $val  = json_encode($hasil);
     //     return $val;
     // }
