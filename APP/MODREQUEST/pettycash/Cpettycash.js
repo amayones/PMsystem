@@ -5,6 +5,7 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
     this.control({
       "GRIDpettycash button[pid=btnew]": { click: this.btnew_click },
       "GRIDpettycash button[pid=btrefresh]": { click: this.btrefresh_click },
+      // "grid[pid=GRIDpettycash_item]": { datachanged: this.storeListener },
     });
     this.listen({
       store: {},
@@ -26,8 +27,9 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
   },
   renderpage: function () {
     try {
-      var CBODEPARTMENT = Ext.ComponentQuery.query("FRMpettycash combobox[name=CBODEPARTMENT]")[0];
-      CBODEPARTMENT.getStore().load();
+      var me = this;
+      // var CBODEPARTMENT = Ext.ComponentQuery.query("FRMpettycash combobox[name=CBODEPARTMENT]")[0];
+      // CBODEPARTMENT.getStore().load();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -35,26 +37,10 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
   btnew_click: function () {
     try {
       var me = this;
-      var GRIDpettycash = Ext.ComponentQuery.query("GRIDpettycash grid[pid=GRIDpettycash]")[0];
+      var Mainmodule = me.getView();
+      var GRIDpettycash = Mainmodule.query("grid[pid=GRIDpettycash]")[0];
       var GRIDmain_selection = GRIDpettycash.getSelectionModel();
       GRIDmain_selection.deselectAll();
-      var FRMpettycash = Ext.ComponentQuery.query("FRMpettycash form")[0];
-      FRMpettycash.getForm().reset();
-
-      var CBO_DEPT = Ext.ComponentQuery.query("FRMpettycash combobox[name=CBODEPARTMENT]")[0];
-      var STCBO_DEPT = CBO_DEPT.getStore();
-      if (STCBO_DEPT.data.length > 0) {
-        FRMpettycash.getForm().setValues({
-          PRDEPTCODE: STCBO_DEPT.getAt(0).data.USERDEPT,
-          CBODEPARTMENT: STCBO_DEPT.getAt(0).data.DEPTNAME,
-        });
-      }
-
-      var GRIDitem = Ext.ComponentQuery.query("FRMpettycash grid[pid=GRIDpettycash_item]")[0];
-      GRIDitem.getStore().removeAll();
-
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-
       var params = Ext.encode({
         method: "process_data",
         module: "template",
@@ -64,29 +50,51 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       var hasil = COMP.run.getservice(vconfig.service_api + "pettycash/pettycash", params, "POST", me.var_global.jwt);
       hasil.then(function (content) {
         var val = Ext.decode(content, true);
+        // popup declaration
+        var popup = Ext.create("TDK.MODREQUEST.pettycash.FRMpettycash", {});
+
+        var GRIDitem = popup.query("grid[pid=GRIDpettycash_item]")[0];
+        GRIDitem.getStore().removeAll();
         GRIDitem.getStore().add(val);
-        COMP.run.getmodulepopup("FRMpettycash", "TDK.MODREQUEST.pettycash.FRMpettycash", mainpanel);
+        var FRMpettycash = popup.query("form")[0];
+        FRMpettycash.getForm().reset();
+        var CBO_DEPT = popup.query("combobox[name=CBODEPARTMENT]")[0];
+        var STCBO_DEPT = CBO_DEPT.getStore();
+        if (STCBO_DEPT.data.length > 0) {
+          FRMpettycash.getForm().setValues({
+            PRDEPTCODE: STCBO_DEPT.getAt(0).data.USERDEPT,
+            CBODEPARTMENT: STCBO_DEPT.getAt(0).data.DEPTNAME,
+          });
+        }
+        STCBO_DEPT.load();
+        // popup show
+        popup.show();
       }, this);
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btrefresh_click: function () {
+  btrefresh_click: function (cmp) {
     try {
-      var panel = Ext.ComponentQuery.query("pettycash")[0];
+      var FRMmain = cmp.up("form");
+      var panel = FRMmain.up();
       panel.setActiveItem(0);
-      var GRID = Ext.ComponentQuery.query("pettycash GRIDpettycash grid[pid=GRIDpettycash]")[0];
+      var GRID = FRMmain.query("grid[pid=GRIDpettycash]")[0];
       GRID.getStore().load();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btsavepr_click: function () {
+  btsavepr_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMpettycash form")[0];
-      var GRIDpettycash = Ext.ComponentQuery.query("GRIDpettycash grid[pid=GRIDpettycash]")[0];
-      var fiels_PR_TERBILANG = Ext.ComponentQuery.query("FRMpettycash field[name=PR_TERBILANG]")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
+
+      // ----------------
+      var GRIDpettycash = Ext.ComponentQuery.query("grid[pid=GRIDpettycash]")[0];
+
+      var fiels_PR_TERBILANG = FRMmain.query("field[name=PR_TERBILANG]")[0];
 
       var vdt = FRM.getValues(false, false, false, true);
 
@@ -118,7 +126,7 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       var check_desc = [];
       var check_amount = [];
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMpettycash grid[pid=GRIDpettycash_item]")[0];
+      var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
       GRIDitem.getStore()
         .getDataSource()
         .each(function (record) {
@@ -253,43 +261,49 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
             },
             listeners: {
               itemdblclick: function (grid, rec) {
-                var FRM = Ext.ComponentQuery.query("FRMpettycash form")[0];
-                var popup = Ext.ComponentQuery.query("popup_btsupplier")[0];
+                var FRMpettycash = btn.up("window");
+                var FRMpopup = grid.up("window");
+                var FRM = FRMpettycash.query("form")[0];
                 FRM.getForm().setValues({
                   PRSUPCODE: rec.data.SUPCODE,
                   PRSUPNAME: rec.data.SUPNAME,
                 });
-                popup.close();
+                FRMpopup.close();
               },
             },
           },
         ],
       });
-      COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
+      var createPopup = Ext.create(popup);
+      createPopup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btnew_input_click: function (btn) {
+  btnew_input_click: function (cmp) {
     try {
-      var FRMpettycash = Ext.ComponentQuery.query("FRMpettycash form")[0];
+      var FRMmain = cmp.up("window");
+      var FRMpettycash = FRMmain.query("form")[0];
       FRMpettycash.getForm().reset();
-      var GRIDpettycash_item = Ext.ComponentQuery.query("FRMpettycash grid[pid=GRIDpettycash_item]")[0];
+      var GRIDpettycash_item = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
       GRIDpettycash_item.getStore().removeAll();
+      GRIDpettycash_item.getStore().on("datachanged", this.storeListener.bind(this, cmp), this);
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btadditem_click: function () {
+  btadditem_click: function (cmp) {
     try {
       //
-      var FRM = Ext.ComponentQuery.query("FRMpettycash form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var vdt = FRM.getValues(false, false, false, true);
       if (vdt.PRSTATUS === "POSTING") {
         COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
         return false;
       }
-      var GRIDitem = Ext.ComponentQuery.query("FRMpettycash grid[pid=GRIDpettycash_item]")[0];
+      var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
+      GRIDitem.getStore().cmp = cmp;
       GRIDitem.getStore().add({
         ITEM_DESCRIPTION: "",
       });
@@ -302,17 +316,8 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-
-      var GRIDitem = Ext.ComponentQuery.query("FRMpettycash grid[pid=GRIDpettycash_item]")[0];
-      GRIDitem.getStore().removeAll();
-      GRIDitem.getStore().commitChanges();
-      var PR_TERBILANG = Ext.ComponentQuery.query("FRMpettycash [name=PR_TERBILANG]")[0];
-      PR_TERBILANG.setValue("");
-
-      var FRM = Ext.ComponentQuery.query("FRMpettycash form")[0];
-      FRM.getForm().reset();
-
+      // console.log(xgrid.up().up().up().down("FRMpettycash"));
+      
       var params = Ext.encode({
         method: "process_data",
         module: "show_data",
@@ -324,6 +329,17 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
         var val = Ext.decode(content, true)[0];
         if (val.success === "true") {
           var vheader = Ext.decode(val.vheader, true)[0];
+          // deklarasi popup
+          var popup = Ext.create("TDK.MODREQUEST.pettycash.FRMpettycash", {});
+
+          var GRIDitem = popup.query("grid[pid=GRIDpettycash_item]")[0];
+          GRIDitem.getStore().removeAll();
+          GRIDitem.getStore().commitChanges();
+          var PR_TERBILANG = popup.query("[name=PR_TERBILANG]")[0];
+          PR_TERBILANG.setValue("");
+
+          var FRM = popup.query("form")[0];
+          FRM.getForm().reset();
 
           FRM.getForm().setValues({
             PRNUMBER: vheader.PRNUMBER,
@@ -341,11 +357,14 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
             PRREMARK: vheader.PRREMARK,
             LAMPIRAN: vheader.LAMPIRAN,
           });
+
           if (val.vdetail) {
             var vdetail = Ext.decode(val.vdetail, true);
+            GRIDitem.getStore().cmp = popup.query("form")[0];
             GRIDitem.getStore().add(vdetail);
           }
-          COMP.run.getmodulepopup("FRMpettycash", "TDK.MODREQUEST.pettycash.FRMpettycash", mainpanel);
+          // popup show
+          popup.show();
         } else {
           COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 2000 });
         }
@@ -354,10 +373,11 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btsaveposting_click: function () {
+  btsaveposting_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMpettycash form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var vdt = FRM.getValues(false, false, false, true);
       if (vdt.PRNUMBER === "" || vdt.PRNUMBER === null) {
         return false;
@@ -386,7 +406,9 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
   },
   itempart_edit_qty: function (cmp, e) {
     try {
-      var FRM = Ext.ComponentQuery.query("FRMpettycash form")[0];
+      var me = this;
+      var FRMmain = me.getView();
+      var FRM = FRMmain.query("form")[0];
       var vdt = FRM.getValues(false, false, false, true);
       if (vdt.PRSTATUS === "POSTING") {
         COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
@@ -447,10 +469,11 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btpdf_click: function () {
+  btpdf_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMpettycash form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var dtval = FRM.getValues(false, false, false, true);
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;
@@ -608,9 +631,34 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
           },
         ],
       });
-      COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
+      var createPopup = Ext.create(popup);
+      createPopup.show();
+      // COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
+
+  storeListener: function (cmp, rec) {
+    try {
+      var FRMmain = cmp.up("window");
+      var VTOTAL_AMOUNT = 0;
+      var PRAMOUNT = FRMmain.query("FRMpettycash [name=PRAMOUNT]")[0];
+      var PR_TERBILANG = FRMmain.query("FRMpettycash [name=PR_TERBILANG]")[0];
+      var FORM = FRMmain.query("FRMpettycash form")[0];
+      var vdt = FORM.getValues(false, false, false, true);
+      Ext.each(rec.data.items, function (item) {
+        var dt = item.data;
+        VTOTAL_AMOUNT = VTOTAL_AMOUNT + parseFloat(dt.CURR_AMOUNT);
+      });
+      PRAMOUNT.setValue(VTOTAL_AMOUNT);
+      if (vdt.PRCURR === "IDR") {
+        PR_TERBILANG.setValue(COMP.run.getterbilang_idr_to_usd(VTOTAL_AMOUNT));
+      } else {
+        PR_TERBILANG.setValue(COMP.run.getterbilang_usd(VTOTAL_AMOUNT));
+      }
+    } catch (ex) {
+      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
 });

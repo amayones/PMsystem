@@ -131,8 +131,9 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (cmp) {
                     try {
+                      var FRMmanin = cmp.up("window");
                       var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";

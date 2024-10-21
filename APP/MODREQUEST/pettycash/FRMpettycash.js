@@ -201,9 +201,10 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (cmp) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMpettycash form")[0];
+                      var FRMmain = cmp.up("window");
+                      var FRM = FRMmain.query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -224,6 +225,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
               xtype: "fileuploadfield",
               buttonOnly: true,
               hideLabel: true,
+              width: 83,
               accept: ".pdf",
               listeners: {
                 change: function (field, value) {
@@ -231,6 +233,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
                     var npanel = field.up().up();
 
                     var FRM = npanel.up();
+
                     var dtval = FRM.getValues(false, false, false, true);
                     if (dtval.PRNUMBER === null || dtval.PRNUMBER === "") {
                       COMP.TipToast.msgbox("Error", "Document Number Not Found..", { cls: "danger", delay: 2000 });
@@ -288,10 +291,12 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
         listeners: {
           datachanged: function (rec) {
             try {
+              var FRMmain = rec.cmp.up("window");
+              if(!FRMmain) return false;
               var VTOTAL_AMOUNT = 0;
-              var PRAMOUNT = Ext.ComponentQuery.query("FRMpettycash [name=PRAMOUNT]")[0];
-              var PR_TERBILANG = Ext.ComponentQuery.query("FRMpettycash [name=PR_TERBILANG]")[0];
-              var FORM = Ext.ComponentQuery.query("FRMpettycash form")[0];
+              var PRAMOUNT = FRMmain.query("[name=PRAMOUNT]")[0];
+              var PR_TERBILANG = FRMmain.query("[name=PR_TERBILANG]")[0];
+              var FORM = FRMmain.query("form")[0];
               var vdt = FORM.getValues(false, false, false, true);
               Ext.each(rec.data.items, function (item) {
                 var dt = item.data;
@@ -411,7 +416,8 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
             listeners: {
               select: function (cmp, e) {
                 try {
-                  var GRIDitem = Ext.ComponentQuery.query("FRMpettycash grid[pid=GRIDpettycash_item]")[0];
+                  var FRMmain = cmp.up("window");
+                  var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
                   var sm = GRIDitem.getSelectionModel();
                   var rs = sm.getSelection();
                   rs[0].set("GL_ACCOUNT", e.data.CCODE);
@@ -503,7 +509,8 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
             listeners: {
               select: function (cmp, e) {
                 try {
-                  var GRIDitem = Ext.ComponentQuery.query("FRMpettycash grid[pid=GRIDpettycash_item]")[0];
+                  var FRMmain = cmp.up("window");
+                  var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
                   var sm = GRIDitem.getSelectionModel();
                   var rs = sm.getSelection();
                   rs[0].set("CC_NO", e.data.CTCODE);
@@ -573,7 +580,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data", handler: "btnew_click" },
+        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data", handler: "btnew_input_click" },
         { xtype: "button", text: "Save", pid: "btsavepr", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Save data", handler: "btsavepr_click" },
         { xtype: "button", text: "Posting", pid: "btposting", icon: vconfig.getstyle + "icon/lock.png", tooltip: "Posting data", handler: "btsaveposting_click" },
         { xtype: "button", text: "Reject", icon: vconfig.getstyle + "icon/cancel.png", pid: "btdelete", tooltip: "Reject data", handler: "btrejectdokumen_click" },

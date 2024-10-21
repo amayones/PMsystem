@@ -24,7 +24,7 @@ Ext.define("TDK.MODREQUEST.pettycash.pettycash", {
       items: [
         //
         { xtype: "GRIDpettycash" },
-        { xtype: "FRMpettycash" },
+        // { xtype: "FRMpettycash" },
       ],
     });
 
