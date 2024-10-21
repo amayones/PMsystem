@@ -17,273 +17,273 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class C_home extends Controller
 {
-  public function index()
-  {
-    return response()->json(["message" => "haloo"]);
-  }
-
-  public function module(Request $request)
-  {
-    $module = $request->segment(3);
-    $modelClass = 'App\\Models\\M' . $module;
-
-    if (!class_exists($modelClass)) {
-      return response()->json(["error" => "Model not found"], 404);
+    public function index()
+    {
+        return response()->json(["message" => "haloo"]);
     }
 
-    $model = new $modelClass;
-    $dtinput = array_merge($request->post(), $request->query());
-    $validate = json_decode($dtinput['validate'], true);
-    $xaction = $validate["xfunction"];
+    public function module(Request $request)
+    {
+        $module = $request->segment(3);
+        $modelClass = 'App\\Models\\M' . $module;
 
-    $data = $model->$xaction($dtinput);
-    return response()->json($data);
-  }
+        if (!class_exists($modelClass)) {
+            return response()->json(["error" => "Model not found"], 404);
+        }
 
-  public function api(Request $request)
-  {
-    $configKeyModel = new Mconfigkey();
-    $hasil = $configKeyModel->checktoken();
-    $vtoken = json_decode($hasil, true);
+        $model = new $modelClass;
+        $dtinput = array_merge($request->post(), $request->query());
+        $validate = json_decode($dtinput['validate'], true);
+        $xaction = $validate["xfunction"];
 
-    if ($vtoken['success'] == 'false') {
-      return response()->json($hasil, 401); // Unauthorized
+        $data = $model->$xaction($dtinput);
+        return response()->json($data);
     }
 
-    $module = $request->segment(3);
-    $moduleview = $request->segment(4);
+    public function api(Request $request)
+    {
+        $configKeyModel = new Mconfigkey();
+        $hasil = $configKeyModel->checktoken();
+        $vtoken = json_decode($hasil, true);
 
-    if ($moduleview === 'uploadfile') {
-      return $this->uploadfile($vtoken, $request);
+        if ($vtoken['success'] == 'false') {
+            return response()->json($hasil, 401); // Unauthorized
+        }
+
+        $module = $request->segment(3);
+        $moduleview = $request->segment(4);
+
+        if ($moduleview === 'uploadfile') {
+            return $this->uploadfile($vtoken, $request);
+        }
+
+        $modelClass = 'App\\Models\\M' . $module;
+
+        if (!class_exists($modelClass)) {
+            return response()->json(["error" => "Model not found"], 404);
+        }
+
+        $model = new $modelClass;
+        $xaction = $request->segment(5, 'read'); // Default to 'read'
+        $dtinput = '';
+
+        if ($xaction === 'read') {
+            $dtinput = array_merge($request->post(), $request->query(), [
+                'VUSERLOGIN' => $vtoken['data']['VUSERLOGIN'],
+                'VUSERNAME' => $vtoken['data']['VUSERNAME'],
+                'ID_COMPANY' => $vtoken['data']['VUSERDEPT']
+            ]);
+        } else {
+            $json = $request->getContent();
+            $dtinput = json_decode($json, true);
+            $dtinput = array_merge($dtinput, [
+                'VUSERLOGIN' => $vtoken['data']['VUSERLOGIN'],
+                'VUSERNAME' => $vtoken['data']['VUSERNAME'],
+                'ID_COMPANY' => $vtoken['data']['VUSERDEPT']
+            ]);
+        }
+
+        $data = $model->$xaction($dtinput);
+        return response()->json($data);
     }
 
-    $modelClass = 'App\\Models\\M' . $module;
+    public function uploadfile($vtoken, Request $request)
+    {
+        $vjson = $request->post();
+        $vparam = json_decode($vjson['params'], true);
 
-    if (!class_exists($modelClass)) {
-      return response()->json(["error" => "Model not found"], 404);
+        $path = '../z_upload/' . $vparam['npath'] . "/";
+        $filename = 'upload_' . $vparam['nfile'] . '.xlsx';
+
+        if (Storage::exists($path . $filename)) {
+            Storage::delete($path . $filename); // Delete the existing file
+        }
+
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx|max:20480' // Validate file
+        ]);
+
+        $request->file('file')->storeAs($path, $filename);
+
+        $modelClass = 'App\\Models\\M' . $vparam['module'];
+
+        if (!class_exists($modelClass)) {
+            return response()->json(["error" => "Model not found"], 404);
+        }
+
+        $model = new $modelClass;
+        $dtinput = array_merge($vparam, [
+            'VUSERLOGIN' => $vtoken['data']['VUSERLOGIN'],
+            'VUSERNAME' => $vtoken['data']['VUSERNAME'],
+            'ID_COMPANY' => $vtoken['data']['VUSERDEPT'],
+            'vmodule' => 'read_file',
+        ]);
+
+        $data = $model->uploadfile($dtinput);
+        return response()->json($data);
     }
 
-    $model = new $modelClass;
-    $xaction = $request->segment(5, 'read'); // Default to 'read'
-    $dtinput = '';
+    public function auth(Request $request)
+    {
+        $payload = $request->json()->all();
+        $method = $payload['method'];
 
-    if ($xaction === 'read') {
-      $dtinput = array_merge($request->post(), $request->query(), [
-        'VUSERLOGIN' => $vtoken['data']['VUSERLOGIN'],
-        'VUSERNAME' => $vtoken['data']['VUSERNAME'],
-        'ID_COMPANY' => $vtoken['data']['VUSERDEPT']
-      ]);
-    } else {
-      $json = $request->getContent();
-      $dtinput = json_decode($json, true);
-      $dtinput = array_merge($dtinput, [
-        'VUSERLOGIN' => $vtoken['data']['VUSERLOGIN'],
-        'VUSERNAME' => $vtoken['data']['VUSERNAME'],
-        'ID_COMPANY' => $vtoken['data']['VUSERDEPT']
-      ]);
+        $result = \App\Models\Mlogin::handleAction($method, $payload['data']);
+
+        print($result);
     }
 
-    $data = $model->$xaction($dtinput);
-    return response()->json($data);
-  }
+    public function reload(Request $request)
+    {
+        $payload = JWTAuth::parseToken()->getPayload()->toArray();
+        $method = 'reload';
+        $data = array(
+            'username' => $payload['sub']
+        );
+        $result = \App\Models\Mlogin::handleAction($method, $data);
 
-  public function uploadfile($vtoken, Request $request)
-  {
-    $vjson = $request->post();
-    $vparam = json_decode($vjson['params'], true);
-
-    $path = '../z_upload/' . $vparam['npath'] . "/";
-    $filename = 'upload_' . $vparam['nfile'] . '.xlsx';
-
-    if (Storage::exists($path . $filename)) {
-      Storage::delete($path . $filename); // Delete the existing file
+        print($result);
     }
 
-    $request->validate([
-      'file' => 'required|file|mimes:xlsx|max:20480' // Validate file
-    ]);
+    public function general($A, $B, Request $request)
+    {
+        $jwt_data = JWTAuth::parseToken()->getPayload()->toArray();
+        $payload = $request->all();
+        $payload['VUSERLOGIN'] = $jwt_data['sub'];
+        $modelClass = "\\App\\Models\\" . ucfirst('M' . $A);
+        // check Class Model
+        if (!class_exists($modelClass)) {
+            return response()->json([
+                'success' => 'false',
+                'message' => 'Model not found'
+            ], 404);
+        }
+        $method = 'read';
+        if ($A !== $B) {
+            $method = 'read';
+        } else {
+            $method = $payload['method'];
+        }
+        // check Method
+        if (!method_exists($modelClass, $method)) {
+            return response()->json([
+                'success' => 'false',
+                'message' => "Method '$method' not found in model M'$A'"
+            ], 404);
+        }
 
-    $request->file('file')->storeAs($path, $filename);
 
-    $modelClass = 'App\\Models\\M' . $vparam['module'];
+        try {
+            $result = $modelClass::$method($payload);
+            print($result);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => 'false',
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    // Method for sending a test email
+    public function test_email()
+    {
+        $mail = new PHPMailer(true);
 
-    if (!class_exists($modelClass)) {
-      return response()->json(["error" => "Model not found"], 404);
+        try {
+            $mail->isSMTP();
+            $mail->Host = 'smtp.gmail.com';
+            $mail->SMTPAuth = true;
+            $mail->Username = 'support@tdkreasi.com';
+            $mail->Password = 'Tdkreasi1122!';
+            $mail->SMTPSecure = 'ssl';
+            $mail->Port = 465;
+
+            // Set sender and receiver details
+            $mail->setFrom('support@tdkreasi.com', 'Tdkreasi System');
+            $mail->addAddress('hoirul.ahmad@gmail.com', 'Development');
+
+            $mail->isHTML(true);
+            $mail->Subject = 'Test email';
+            $mail->Body = '<b>Test email</b>';
+
+            $mail->send();
+            return response()->json(['message' => 'Email has been sent']);
+        } catch (Exception $e) {
+            return response()->json(['error' => 'Mailer Error: ' . $mail->ErrorInfo]);
+        }
     }
 
-    $model = new $modelClass;
-    $dtinput = array_merge($vparam, [
-      'VUSERLOGIN' => $vtoken['data']['VUSERLOGIN'],
-      'VUSERNAME' => $vtoken['data']['VUSERNAME'],
-      'ID_COMPANY' => $vtoken['data']['VUSERDEPT'],
-      'vmodule' => 'read_file',
-    ]);
+    // Method for sending actual emails
+    public function send_email()
+    {
+        // Assuming you have a model for this check
+        $cron = new Mcron();
+        $hasil = $cron->check_email();
+        Log::info('Email Check Result: ', ['hasil' => $hasil]);
 
-    $data = $model->uploadfile($dtinput);
-    return response()->json($data);
-  }
+        $mainData = json_decode($hasil, true);
+        if ($mainData[0]['success'] == 'false') {
+            return response()->json(['error' => 'No email data available']);
+        }
+        $dtEmail = json_decode($mainData[0]['pemail'], true);
+        $dtHeader = json_decode($mainData[0]['pheader'], true)[0];
+        $dtDetail = json_decode($mainData[0]['pdetail'], true);
 
-  public function auth(Request $request)
-  {
-    $payload = $request->json()->all();
-    $method = $payload['method'];
+        // Create the HTML template based on MODULNAME
+        if ($dtEmail[0]['MODULNAME'] === 'PAYMENT REQUEST') {
+            $tempHtml = $this->temp_pr($dtEmail, $dtHeader, $dtDetail);
+        } elseif ($dtEmail[0]['MODULNAME'] === 'SETTLEMENT') {
+            $tempHtml = $this->temp_settlement($dtEmail, $dtHeader, $dtDetail);
+        } elseif ($dtEmail[0]['MODULNAME'] === 'SHORTAGE') {
+            $tempHtml = $this->temp_shortage($dtEmail, $dtHeader, $dtDetail);
+        } elseif ($dtEmail[0]['MODULNAME'] === 'CLOSING') {
+            $tempHtml = $this->temp_closing($dtEmail, $dtHeader, $dtDetail);
+        } elseif ($dtEmail[0]['MODULNAME'] === 'REVISE') {
+            $tempHtml = $this->temp_revise($dtEmail, $dtHeader, $dtDetail);
+        }
 
-    $result = \App\Models\Mlogin::handleAction($method, $payload['data']);
+        $mail = new PHPMailer(true);
 
-    print($result);
-  }
+        try {
+            $mail->isSMTP();
+            $mail->Host = 'smtp.gmail.com';
+            $mail->SMTPAuth = true;
+            $mail->Username = 'support@tdkreasi.com';
+            $mail->Password = 'Tdkreasi1122!';
+            $mail->SMTPSecure = 'ssl';
+            $mail->Port = 465;
 
-  public function reload(Request $request)
-  {
-    $payload = JWTAuth::parseToken()->getPayload()->toArray();
-    $method = 'reload';
-    $data = array(
-      'username' => $payload['sub']
-    );
-    $result = \App\Models\Mlogin::handleAction($method, $data);
+            $mail->setFrom('support@tdkreasi.com', 'Tdkreasi System');
 
-    print($result);
-  }
+            // Add recipients
+            foreach ($dtEmail as $item) {
+                $mail->addAddress($item['EMAILTO'], $item['USERNAME']);
+            }
 
-  public function general($A, $B, Request $request)
-  {
-    $jwt_data = JWTAuth::parseToken()->getPayload()->toArray();
-    $payload = $request->all();
-    $payload['VUSERLOGIN'] = $jwt_data['sub'];
-    $modelClass = "\\App\\Models\\" . ucfirst('M' . $A);
-    // check Class Model
-    if (!class_exists($modelClass)) {
-      return response()->json([
-        'success' => 'false',
-        'message' => 'Model not found'
-      ], 404);
-    }
-    $method = 'read';
-    if ($A !== $B) {
-      $method = 'read';
-    } else {
-      $method = $payload['method'];
-    }
-    // check Method
-    if (!method_exists($modelClass, $method)) {
-      return response()->json([
-        'success' => 'false',
-        'message' => "Method '$method' not found in model M'$A'"
-      ], 404);
-    }
+            $mail->addAddress('hris.devel2@gmail.com', 'Development');
 
+            // Set email content
+            $mail->isHTML(true);
+            if ($dtEmail[0]['MODULNAME'] === 'CLOSING') {
+                $mail->Subject = 'PAYMENT REQUEST RELEASE NO: ' . $dtHeader['PRNUMBER'];
+            } elseif ($dtEmail[0]['MODULNAME'] === 'REVISE') {
+                $mail->Subject = 'PETTY CASH REVISE NO: ' . $dtHeader['PRNUMBER'];
+            } else {
+                $mail->Subject = 'APPROVAL PETTY CASH ' . $dtEmail[0]['MODULNAME'] . ' NO: ' . $dtHeader['PRNUMBER'];
+            }
 
-    try {
-      $result = $modelClass::$method($payload);
-      print($result);
-    } catch (\Exception $e) {
-      return response()->json([
-        'success' => 'false',
-        'message' => 'Error: ' . $e->getMessage()
-      ], 500);
-    }
-  }
-  // Method for sending a test email
-  public function test_email()
-  {
-    $mail = new PHPMailer(true);
-
-    try {
-      $mail->isSMTP();
-      $mail->Host = 'smtp.gmail.com';
-      $mail->SMTPAuth = true;
-      $mail->Username = 'support@tdkreasi.com';
-      $mail->Password = 'Tdkreasi1122!';
-      $mail->SMTPSecure = 'ssl';
-      $mail->Port = 465;
-
-      // Set sender and receiver details
-      $mail->setFrom('support@tdkreasi.com', 'Tdkreasi System');
-      $mail->addAddress('hoirul.ahmad@gmail.com', 'Development');
-
-      $mail->isHTML(true);
-      $mail->Subject = 'Test email';
-      $mail->Body = '<b>Test email</b>';
-
-      $mail->send();
-      return response()->json(['message' => 'Email has been sent']);
-    } catch (Exception $e) {
-      return response()->json(['error' => 'Mailer Error: ' . $mail->ErrorInfo]);
-    }
-  }
-
-  // Method for sending actual emails
-  public function send_email()
-  {
-    // Assuming you have a model for this check
-    $cron = new Mcron();
-    $hasil = $cron->check_email();
-    $mainData = json_decode($hasil, true);
-
-    if ($mainData[0]['success'] === 'false') {
-      return response()->json(['error' => 'No email data available']);
+            $mail->Body = $tempHtml;
+            $mail->send();
+            return response()->json(['message' => 'Email sent successfully']);
+        } catch (Exception $e) {
+            return response()->json(['error' => 'Mailer Error: ' . $mail->ErrorInfo]);
+        }
     }
 
-    $dtEmail = json_decode($mainData[0]['pemail'], true);
-    $dtHeader = json_decode($mainData[0]['pheader'], true)[0];
-    $dtDetail = json_decode($mainData[0]['pdetail'], true);
+    function temp_pr($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
+    {
+        $vlink = $this->getlink($DT_EMAIL);
 
-    // Create the HTML template based on MODULNAME
-    if ($dtEmail[0]['MODULNAME'] === 'PAYMENT REQUEST') {
-      $tempHtml = $this->temp_pr($dtEmail, $dtHeader, $dtDetail);
-    } elseif ($dtEmail[0]['MODULNAME'] === 'SETTLEMENT') {
-      $tempHtml = $this->temp_settlement($dtEmail, $dtHeader, $dtDetail);
-    } elseif ($dtEmail[0]['MODULNAME'] === 'SHORTAGE') {
-      $tempHtml = $this->temp_shortage($dtEmail, $dtHeader, $dtDetail);
-    } elseif ($dtEmail[0]['MODULNAME'] === 'CLOSING') {
-      $tempHtml = $this->temp_closing($dtEmail, $dtHeader, $dtDetail);
-    } elseif ($dtEmail[0]['MODULNAME'] === 'REVISE') {
-      $tempHtml = $this->temp_revise($dtEmail, $dtHeader, $dtDetail);
-    }
-
-    $mail = new PHPMailer(true);
-
-    try {
-      $mail->isSMTP();
-      $mail->Host = 'smtp.gmail.com';
-      $mail->SMTPAuth = true;
-      $mail->Username = 'support@tdkreasi.com';
-      $mail->Password = 'Tdkreasi1122!';
-      $mail->SMTPSecure = 'ssl';
-      $mail->Port = 465;
-
-      $mail->setFrom('support@tdkreasi.com', 'Tdkreasi System');
-
-      // Add recipients
-      foreach ($dtEmail as $item) {
-        $mail->addAddress($item['EMAILTO'], $item['USERNAME']);
-      }
-
-      $mail->addAddress('hris.devel2@gmail.com', 'Development');
-
-      // Set email content
-      $mail->isHTML(true);
-      if ($dtEmail[0]['MODULNAME'] === 'CLOSING') {
-        $mail->Subject = 'PAYMENT REQUEST RELEASE NO: ' . $dtHeader['PRNUMBER'];
-      } elseif ($dtEmail[0]['MODULNAME'] === 'REVISE') {
-        $mail->Subject = 'PETTY CASH REVISE NO: ' . $dtHeader['PRNUMBER'];
-      } else {
-        $mail->Subject = 'APPROVAL PETTY CASH ' . $dtEmail[0]['MODULNAME'] . ' NO: ' . $dtHeader['PRNUMBER'];
-      }
-
-      $mail->Body = $tempHtml;
-      $mail->send();
-      return response()->json(['message' => 'Email sent successfully']);
-    } catch (Exception $e) {
-      return response()->json(['error' => 'Mailer Error: ' . $mail->ErrorInfo]);
-    }
-  }
-
-  function temp_pr($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
-  {
-    $vlink = $this->getlink($DT_EMAIL);
-
-    $temp_html = '<!DOCTYPE html>
+        $temp_html = '<!DOCTYPE html>
           <html lang="en">
           <head>
               <meta charset="UTF-8">
@@ -308,7 +308,7 @@ class C_home extends Controller
               <div style="height:10px;"></div>
               ';
 
-    $temp_html .= '
+        $temp_html .= '
               <div>&nbsp;</div>
               <div style="width: 100%;float:left">
                   <table border="1" cellpadding="3" cellspacing="0" style="width: 100%; font-size: 10pt;">
@@ -403,8 +403,8 @@ class C_home extends Controller
                       <td style="border: 2px solid; padding: 3.5px; width:20%;font-weight:bold;">Amount</td>
                       </tr>
                       ';
-    foreach ($DT_DETAIL as $item) {
-      $temp_html .= '
+        foreach ($DT_DETAIL as $item) {
+            $temp_html .= '
                               <tr>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['SEQNO'] . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['GL_ACCOUNT'] . '</td>
@@ -414,18 +414,18 @@ class C_home extends Controller
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['CURR'] . ' ' . number_format($item['CURR_AMOUNT'], 2, ',', '.') . '</td>
                                   
                               </tr>';
-    }
+        }
 
 
-    $temp_html .= '
+        $temp_html .= '
                   </table>
               </div>
       
       <div style="height:10px;"></div>
               <table cellspacing="30" cellpadding="2" border="0">
               <tr>';
-    if ($DT_EMAIL[0]['BTAPPROVE'] == 'YES') {
-      $temp_html .= '
+        if ($DT_EMAIL[0]['BTAPPROVE'] == 'YES') {
+            $temp_html .= '
                         <td align="left" bgcolor="#226cff"  width="100px" style="padding: 10px 20px; text-align: center;">
                             <a href="' . url('home/approve?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Approve</a>
                         </td>
@@ -435,23 +435,23 @@ class C_home extends Controller
                         <td align="left" bgcolor="#b8adad" width="100px" style="padding: 10px 20px; text-align: center;">
                             <a href="' . env('APP_URL') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black;">See Details</a>
                         </td>';
-    } else {
-      $temp_html .= '
+        } else {
+            $temp_html .= '
                         <td align="left" bgcolor="#226cff" width="100px" style="padding: 10px 20px; text-align: center;">
                             <a href="' . env('APP_URL') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Approve</a>
                         </td>';
-    }
-    $temp_html .= '
+        }
+        $temp_html .= '
       </tr>
               </table>';
 
-    return $temp_html;
-  }
+        return $temp_html;
+    }
 
-  function temp_settlement($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
-  {
-    $vlink = $this->getlink($DT_EMAIL);
-    $temp_html = '
+    function temp_settlement($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
+    {
+        $vlink = $this->getlink($DT_EMAIL);
+        $temp_html = '
         <!DOCTYPE html>
             <html lang="en">
             <head>
@@ -477,7 +477,7 @@ class C_home extends Controller
                 <div style="height:10px;"></div>
                 ';
 
-    $temp_html .= '             
+        $temp_html .= '             
 				<div>&nbsp;</div>
                 <div style="width: 100%;float:left">
                     <table border="1" cellpadding="3" cellspacing="0" style="width: 100%; font-size: 10pt;">
@@ -590,8 +590,8 @@ class C_home extends Controller
                         <td style="border: 2px solid; padding: 3.5px; width:20%;font-weight:bold;">Amount</td>
                         </tr>
                         ';
-    foreach ($DT_DETAIL as $item) {
-      $temp_html .= '
+        foreach ($DT_DETAIL as $item) {
+            $temp_html .= '
                                 <tr>
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['SEQNO'] . '</td>
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['GL_ACCOUNT'] . '</td>
@@ -601,18 +601,18 @@ class C_home extends Controller
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['CURR'] . ' ' . number_format($item['CURR_AMOUNT'], 2, ',', '.') . '</td>
                                     
                                 </tr>';
-    }
+        }
 
 
-    $temp_html .= '
+        $temp_html .= '
                     </table>
                 </div>
 		
 				<div style="height:10px;"></div>
                 <table cellspacing="10" cellpadding="2" border="0">
                 <tr>';
-    if ($DT_EMAIL[0]['BTAPPROVE'] == 'YES') {
-      $temp_html .= '
+        if ($DT_EMAIL[0]['BTAPPROVE'] == 'YES') {
+            $temp_html .= '
                       <td align="left" bgcolor="#226cff"  width="100px" style="padding: 10px 20px; text-align: center;">
                           <a href="' . url('home/approve?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Approve</a>
                       </td>
@@ -622,22 +622,22 @@ class C_home extends Controller
                       <td align="left" bgcolor="#b8adad"  width="100px" style="padding: 10px 20px; text-align: center;">
                           <a href="' . config('app.url') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black; ">See Details</a>
                       </td>';
-    } else {
-      $temp_html .= '
+        } else {
+            $temp_html .= '
                       <td align="left" bgcolor="#226cff"  width="100px" style="padding: 10px 20px; text-align: center;">
                           <a href="' . config('app.url') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Approve</a>
                       </td>';
-    }
-    $temp_html .= '
+        }
+        $temp_html .= '
 				</tr>
 				</table> ';
-    return $temp_html;
-  }
+        return $temp_html;
+    }
 
-  function temp_shortage($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
-  {
-    $vlink = $this->getlink($DT_EMAIL);
-    $temp_html = '<!DOCTYPE html>
+    function temp_shortage($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
+    {
+        $vlink = $this->getlink($DT_EMAIL);
+        $temp_html = '<!DOCTYPE html>
           <html lang="en">
           <head>
               <meta charset="UTF-8">
@@ -662,7 +662,7 @@ class C_home extends Controller
               <div style="height:10px;"></div>
               ';
 
-    $temp_html .= '
+        $temp_html .= '
               <div>&nbsp;</div>
       <div style="width: 100%;float:left">
                   <table border="1" cellpadding="3" cellspacing="0" style="width: 100%; font-size: 10pt;">
@@ -775,8 +775,8 @@ class C_home extends Controller
                       <td style="border: 2px solid; padding: 3.5px; width:20%;font-weight:bold;">Amount</td>
                       </tr>
                       ';
-    foreach ($DT_DETAIL as $item) {
-      $temp_html .= '
+        foreach ($DT_DETAIL as $item) {
+            $temp_html .= '
                               <tr>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['SEQNO'] . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['GL_ACCOUNT'] . '</td>
@@ -786,18 +786,18 @@ class C_home extends Controller
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['CURR'] . ' ' . number_format($item['CURR_AMOUNT'], 2, ',', '.') . '</td>
                                   
                               </tr>';
-    }
+        }
 
 
-    $temp_html .= '
+        $temp_html .= '
                   </table>
               </div>
   
       <div style="height:10px;"></div>
               <table cellspacing="10" cellpadding="2" border="0">
               <tr>';
-    if ($DT_EMAIL[0]['BTAPPROVE'] == 'YES') {
-      $temp_html .= '
+        if ($DT_EMAIL[0]['BTAPPROVE'] == 'YES') {
+            $temp_html .= '
                     <td align="left" bgcolor="#226cff" width="100px" style="padding: 10px 20px; text-align: center;">
                         <a href="' . url('home/approve?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Approve</a>
                     </td>
@@ -807,25 +807,25 @@ class C_home extends Controller
                     <td align="left" bgcolor="#b8adad" width="100px" style="padding: 10px 20px; text-align: center;">
                         <a href="' . config('app.url') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black;">See Details</a>
                     </td>';
-    } else {
-      $temp_html .= '
+        } else {
+            $temp_html .= '
                     <td align="left" bgcolor="#226cff" width="100px" style="padding: 10px 20px; text-align: center;">
                         <a href="' . config('app.url') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Approve</a>
                     </td>';
-    }
+        }
 
-    $temp_html .= '
+        $temp_html .= '
       </tr>
               </table>';
 
-    return $temp_html;
-  }
+        return $temp_html;
+    }
 
-  function temp_closing($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
-  {
-    $vlink = $this->getlink($DT_EMAIL);
+    function temp_closing($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
+    {
+        $vlink = $this->getlink($DT_EMAIL);
 
-    $temp_html = '<!DOCTYPE html>
+        $temp_html = '<!DOCTYPE html>
           <html lang="en">
           <head>
               <meta charset="UTF-8">
@@ -850,7 +850,7 @@ class C_home extends Controller
               <div style="height:10px;"></div>
               ';
 
-    $temp_html .= '
+        $temp_html .= '
               <div>&nbsp;</div>
               <div style="width: 100%;float:left">
                   <table border="1" cellpadding="3" cellspacing="0" style="width: 100%; font-size: 10pt;">
@@ -928,9 +928,9 @@ class C_home extends Controller
                       <td style="border: 2px solid; padding: 3.5px; width:30%;font-weight:bold;">Notes</td>
                       </tr>
                       ';
-    $count = 1;
-    foreach ($DT_DETAIL as $item) {
-      $temp_html .= '
+        $count = 1;
+        foreach ($DT_DETAIL as $item) {
+            $temp_html .= '
                               <tr>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $count . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . date('d-m-Y H:i:s', strtotime($item['TANGGAL'])) . '</td>
@@ -940,11 +940,11 @@ class C_home extends Controller
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['NOTES'] . '</td>
                                   
                               </tr>';
-      $count++;
-    }
+            $count++;
+        }
 
 
-    $temp_html .= '
+        $temp_html .= '
                   </table>
               </div>
   
@@ -952,23 +952,23 @@ class C_home extends Controller
               <table cellspacing="30" cellpadding="2" border="0">
               <tr>';
 
-    $temp_html .= '
+        $temp_html .= '
                <td align="left" bgcolor="#b8adad"  width="100px" style="padding: 10px 20px; text-align: center;">
                   <a href="' . config('app.url') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black; ">See Details</a>
               </td>';
 
-    $temp_html .= '
+        $temp_html .= '
               </tr>
               </table>';
 
-    return $temp_html;
-  }
+        return $temp_html;
+    }
 
-  function temp_revise($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
-  {
-    $vlink = $this->getlink($DT_EMAIL);
+    function temp_revise($DT_EMAIL, $DT_HEADER, $DT_DETAIL)
+    {
+        $vlink = $this->getlink($DT_EMAIL);
 
-    $temp_html = '<!DOCTYPE html>
+        $temp_html = '<!DOCTYPE html>
             <html lang="en">
             <head>
                 <meta charset="UTF-8">
@@ -993,7 +993,7 @@ class C_home extends Controller
                 <div style="height:10px;"></div>
 				';
 
-    $temp_html .= '
+        $temp_html .= '
                 <div>&nbsp;</div>
                 <div style="width: 100%;float:left">
                     <table border="1" cellpadding="3" cellspacing="0" style="width: 100%; font-size: 10pt;">
@@ -1081,49 +1081,49 @@ class C_home extends Controller
                 <table cellspacing="30" cellpadding="2" border="0">
                 <tr>';
 
-    $temp_html .= '
+        $temp_html .= '
                 <td align="left" bgcolor="#b8adad"  width="100px" style="padding: 10px 20px; text-align: center;">
                     <a href="' . config('app.url') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black; ">See Details</a>
                 </td>';
 
-    $temp_html .= '
+        $temp_html .= '
                 </tr>
                 </table>';
 
-    return $temp_html;
-  }
+        return $temp_html;
+    }
 
-  function sample_shortage()
-  {
-    $DT_EMAIL[] = array(
-      'USERNAME' => 'test',
-      'MODULNAME' => 'test',
-      'PRSUPNAME' => 'test',
-    );
-    $DT_HEADER = array(
-      'PRSUPNAME' => 'test',
-      'PRDEPTNAME' => 'test',
-      'PRPOINVOICE' => 'test',
-      'SHORTAGE_NUMBER' => 'SHORTAGE_NUMBER',
-      'PRDATE' => 'test',
-      'PRCURR' => 'test',
-      'AMOUNT_PR' => 0,
-      'AMOUNT_DIFF' => 0,
-      'AMOUNT_SETLE' => 0,
-      'TERBILANG' => '',
-      'PRREMARK' => '',
-    );
-    $DT_DETAIL[] = array(
-      'SEQNO' => '1',
-      'GL_ACCOUNT' => '1',
-      'GL_DESCRIPTION' => '1',
-      'CC_NO' => '1',
-      'ITEM_DESCRIPTION' => '1',
-      'CURR' => 'IDR',
-      'CURR_AMOUNT' => 100
-    );
-    $vlink = '';
-    $temp_html = '<!DOCTYPE html>
+    function sample_shortage()
+    {
+        $DT_EMAIL[] = array(
+            'USERNAME' => 'test',
+            'MODULNAME' => 'test',
+            'PRSUPNAME' => 'test',
+        );
+        $DT_HEADER = array(
+            'PRSUPNAME' => 'test',
+            'PRDEPTNAME' => 'test',
+            'PRPOINVOICE' => 'test',
+            'SHORTAGE_NUMBER' => 'SHORTAGE_NUMBER',
+            'PRDATE' => 'test',
+            'PRCURR' => 'test',
+            'AMOUNT_PR' => 0,
+            'AMOUNT_DIFF' => 0,
+            'AMOUNT_SETLE' => 0,
+            'TERBILANG' => '',
+            'PRREMARK' => '',
+        );
+        $DT_DETAIL[] = array(
+            'SEQNO' => '1',
+            'GL_ACCOUNT' => '1',
+            'GL_DESCRIPTION' => '1',
+            'CC_NO' => '1',
+            'ITEM_DESCRIPTION' => '1',
+            'CURR' => 'IDR',
+            'CURR_AMOUNT' => 100
+        );
+        $vlink = '';
+        $temp_html = '<!DOCTYPE html>
             <html lang="en">
             <head>
                 <meta charset="UTF-8">
@@ -1228,8 +1228,8 @@ class C_home extends Controller
                         <td style="border: 2px solid; padding: 3.5px; width:12%;font-weight:bold;">Amount</td>
                         </tr>
                         ';
-    foreach ($DT_DETAIL as $item) {
-      $temp_html .= '
+        foreach ($DT_DETAIL as $item) {
+            $temp_html .= '
                                 <tr>
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['SEQNO'] . '</td>
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['GL_ACCOUNT'] . '</td>
@@ -1238,8 +1238,8 @@ class C_home extends Controller
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['ITEM_DESCRIPTION'] . '</td>
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['CURR'] . ' ' . number_format($item['CURR_AMOUNT'], 2, ',', '.') . '</td>
                                 </tr>';
-    }
-    $temp_html .= '
+        }
+        $temp_html .= '
                     </table>
                 </div>
 
@@ -1256,91 +1256,91 @@ class C_home extends Controller
                 <div>&nbsp;</div>
                 ';
 
-    print($temp_html);
-  }
-
-  public function approve(Request $request)
-  {
-    try {
-      // Get the current URL
-      $url = $request->fullUrl();
-      $query_string = $request->getQueryString();
-
-      // Decrypt parameter
-      $param = Crypt::decrypt(urldecode($query_string));
-
-      // Approve data
-      $data = Mby_email::approveData($param); // Adjust based on your model method
-      $hasil = json_decode($data, true)[0];
-
-      // Return view with data
-      return view('view_approval', $hasil);
-    } catch (Exception $e) {
-      Log::error($e->getMessage());
-      return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);
+        print($temp_html);
     }
-  }
 
-  public function reviseProcess(Request $request)
-  {
-    try {
-      // Get the current URL
-      $url = $request->fullUrl();
-      $query_string = $request->getQueryString();
+    public function approve(Request $request)
+    {
+        try {
+            // Get the current URL
+            $url = $request->fullUrl();
+            $query_string = $request->getQueryString();
 
-      // Decrypt parameter
-      $param = Crypt::decrypt(urldecode($query_string));
-      $remark = $request->input('remark');
+            // Decrypt parameter
+            $param = Crypt::decrypt(urldecode($query_string));
 
-      $setdata = [
-        'param' => $param,
-        'remark' => $remark,
-      ];
+            // Approve data
+            $data = Mby_email::approveData($param); // Adjust based on your model method
+            $hasil = json_decode($data, true)[0];
 
-      // Revise data
-      $data = Mby_email::reviseData($setdata); // Adjust based on your model method
-      $hasil = json_decode($data, true)[0];
-
-      // Return view with data
-      return view('view_approval', $hasil);
-    } catch (Exception $e) {
-      Log::error($e->getMessage());
-      return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);
+            // Return view with data
+            return view('view_approval', $hasil);
+        } catch (Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);
+        }
     }
-  }
 
-  public function revise(Request $request)
-  {
-    // Get the current URL
-    $url = $request->fullUrl();
-    $query_string = $request->getQueryString();
+    public function reviseProcess(Request $request)
+    {
+        try {
+            // Get the current URL
+            $url = $request->fullUrl();
+            $query_string = $request->getQueryString();
 
-    // Decrypt parameter
-    $param = Crypt::decrypt(urldecode($query_string));
-    $data = [
-      'link' => $query_string,
-      'data' => json_decode($param, true)[0],
-    ];
+            // Decrypt parameter
+            $param = Crypt::decrypt(urldecode($query_string));
+            $remark = $request->input('remark');
 
-    // Return view with data
-    return view('view_revise', $data);
-  }
+            $setdata = [
+                'param' => $param,
+                'remark' => $remark,
+            ];
 
-  function getlink($data)
-  {
-    try {
-      $vdata = json_encode($data);
+            // Revise data
+            $data = Mby_email::reviseData($setdata); // Adjust based on your model method
+            $hasil = json_decode($data, true)[0];
 
-      if ($vdata !== false) {
-        $encrypted_param = Crypt::encryptString($vdata);
-        return urlencode($encrypted_param);
-      } else {
-        return null;
-      }
-    } catch (Exception $e) {
-      // Menyimpan pesan kesalahan dalam log
-      Log::error($e->getMessage());
-      echo "Terjadi kesalahan: " . $e->getMessage();
+            // Return view with data
+            return view('view_approval', $hasil);
+        } catch (Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);
+        }
     }
-  }
+
+    public function revise(Request $request)
+    {
+        // Get the current URL
+        $url = $request->fullUrl();
+        $query_string = $request->getQueryString();
+
+        // Decrypt parameter
+        $param = Crypt::decrypt(urldecode($query_string));
+        $data = [
+            'link' => $query_string,
+            'data' => json_decode($param, true)[0],
+        ];
+
+        // Return view with data
+        return view('view_revise', $data);
+    }
+
+    function getlink($data)
+    {
+        try {
+            $vdata = json_encode($data);
+
+            if ($vdata !== false) {
+                $encrypted_param = Crypt::encryptString($vdata);
+                return urlencode($encrypted_param);
+            } else {
+                return null;
+            }
+        } catch (Exception $e) {
+            // Menyimpan pesan kesalahan dalam log
+            Log::error($e->getMessage());
+            echo "Terjadi kesalahan: " . $e->getMessage();
+        }
+    }
 }

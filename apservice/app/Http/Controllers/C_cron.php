@@ -20,15 +20,12 @@ class C_cron extends BaseController
     {
         $Mcron = new Mcron();
         $hasil = $Mcron->check_email();
-
         $MAINDATA = json_decode($hasil, true);
 
         if ($MAINDATA[0]['success'] == 'false') {
             print('data tidak ada');
             return false;
         }
-
-
 
         $DT_EMAIL = json_decode($MAINDATA[0]['pemail'], true);
         $DT_HEADER = json_decode($MAINDATA[0]['pheader'], true)[0];

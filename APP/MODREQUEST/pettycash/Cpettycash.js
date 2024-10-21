@@ -317,7 +317,7 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
       // console.log(xgrid.up().up().up().down("FRMpettycash"));
-      
+
       var params = Ext.encode({
         method: "process_data",
         module: "show_data",
@@ -394,7 +394,7 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
             FRM.getForm().setValues({
               POSTING_INFO: "POSTING",
             });
-            this.btsavepr_click();
+            this.btsavepr_click(cmp);
           }
         },
         this
