@@ -639,9 +639,9 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
     try {
       var FRMmain = cmp.up("window");
       var VTOTAL_AMOUNT = 0;
-      var PRAMOUNT = FRMmain.query("FRMpettycash [name=PRAMOUNT]")[0];
-      var PR_TERBILANG = FRMmain.query("FRMpettycash [name=PR_TERBILANG]")[0];
-      var FORM = FRMmain.query("FRMpettycash form")[0];
+      var PRAMOUNT = FRMmain.query("[name=PRAMOUNT]")[0];
+      var PR_TERBILANG = FRMmain.query("[name=PR_TERBILANG]")[0];
+      var FORM = FRMmain.query("form")[0];
       var vdt = FORM.getValues(false, false, false, true);
       Ext.each(rec.data.items, function (item) {
         var dt = item.data;

@@ -134,7 +134,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                   click: function (cmp) {
                     try {
                       var FRMmanin = cmp.up("window");
-                      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+                      var FRM = FRMmanin.query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -252,7 +252,9 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                     try {
                       var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
                       var vprofile = Ext.decode(TDK_PROFILE)[0];
-                      var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+                      var FRMmain = store.grid.up("window");
+
+                      var FRM = FRMmain.query("form")[0];
                       var dtval = FRM.getValues(false, false, false, true);
                       operation.setParams({
                         method: "read_item",
@@ -266,11 +268,12 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
 
                   datachanged: function (rec) {
                     try {
+                      var FRMmain = rec.grid.up("window");
                       var VTOTAL_SETL = 0;
                       var VDIFF = 0;
-                      var PR_TERBILANG = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG]")[0];
-                      var PR_TERBILANG_DIF = Ext.ComponentQuery.query("FRMsettlement field[name=PR_TERBILANG_DIF]")[0];
-                      var FORM = Ext.ComponentQuery.query("FRMsettlement form")[0];
+                      var PR_TERBILANG = FRMmain.query("field[name=PR_TERBILANG]")[0];
+                      var PR_TERBILANG_DIF = FRMmain.query("field[name=PR_TERBILANG_DIF]")[0];
+                      var FORM = FRMmain.query("form")[0];
                       var vdt = FORM.getValues(false, false, false, true);
 
                       Ext.each(rec.data.items, function (item) {
@@ -336,10 +339,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                             return false;
                           }
                           xgrid.getSelectionModel().select(rowIndex);
-                          var me = this;
                           var vdt = xgrid.getStore().getAt(rowIndex).data;
-                          var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-                    
+
                           Ext.MessageBox.confirm(
                             "Cancel Data",
                             "Confirm Cancel Item ",
@@ -437,7 +438,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                     listeners: {
                       select: function (cmp, e) {
                         try {
-                          var GRIDitem = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_item]")[0];
+                          var FRMmain = cmp.up("window");
+                          var GRIDitem = FRMmain.query("grid[pid=GRIDsettlement_item]")[0];
                           var sm = GRIDitem.getSelectionModel();
                           var rs = sm.getSelection();
                           rs[0].set("GL_ACCOUNT", e.data.CCODE);
@@ -576,6 +578,9 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
               ],
               listeners: {
                 edit: "itempart_edit_qty",
+                afterrender: function (grid) {
+                  grid.getStore().grid = grid;
+                },
               },
               tbar: [
                 //
@@ -626,6 +631,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                 listeners: {
                   beforeload: function (store, operation, eOpts) {
                     try {
+                      // console.log(store.grid);
+                      // var FRMmain = store.grid.up("window");
                       var FRM = Ext.ComponentQuery.query("FRMsettlement form")[0];
                       var dtval = FRM.getValues(false, false, false, true);
                       operation.setParams({
@@ -678,6 +685,12 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                 //
                 { xtype: "tbspacer", height: 22 },
               ],
+
+              listeners: {
+                afterrender: function (grid) {
+                  grid.getStore().grid = grid;
+                },
+              },
             },
           ],
         },
