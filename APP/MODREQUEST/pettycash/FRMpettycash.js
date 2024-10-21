@@ -5,9 +5,9 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
   reference: "FRMpettycash",
   modal: true,
   title: "Create Payment Request",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  controller: "Cpettycash",
+  // controller: "Cpettycash",
   //y: -110,
   width: mainpanel.getWidth() * 0.95,
   height: mainpanel.getHeight() * 0.95,
@@ -169,7 +169,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
               items: [
                 { xtype: "textfield", fieldLabel: "VENDOR/SUPPLIER", labelWidth: 130, name: "PRSUPCODE", width: 230, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "textfield", name: "PRSUPNAME", width: 250, fieldCls: "fieldlock", readOnly: true, value: "" },
-                { xtype: "button", margin: "5 0 0 0", pid: "btsearch_vendor", icon: vconfig.getstyle + "icon/search.ico", tooltip: "Search Vendor/Supplier", handler: "btsearch_vendor_click" },
+                { xtype: "button", margin: "5 0 0 0", pid: "btsearch_vendor", icon: vconfig.getstyle + "icon/search.ico", tooltip: "Search Vendor/Supplier" },
               ],
             },
             {
@@ -204,7 +204,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
                   click: function (cmp) {
                     try {
                       var FRMmain = cmp.up("window");
-                      var FRM = FRMmain.query("form")[0];
+                      var FRM = FRMmain.query("form")[0];                      
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -292,7 +292,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
           datachanged: function (rec) {
             try {
               var FRMmain = rec.cmp.up("window");
-              if(!FRMmain) return false;
+              if (!FRMmain) return false;
               var VTOTAL_AMOUNT = 0;
               var PRAMOUNT = FRMmain.query("[name=PRAMOUNT]")[0];
               var PR_TERBILANG = FRMmain.query("[name=PR_TERBILANG]")[0];
@@ -333,8 +333,36 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
           items: [
             {
               icon: vconfig.getstyle + "icon/delete.ico",
-              handler: "GRIDpettycash_item_delete_click",
               tooltip: "Cancel item",
+              handler: function (xgrid, rowIndex) {
+                try {
+                  var FRMmain = xgrid.up("window");
+                  var FRM = FRMmain.query("form")[0];
+                  var vdt = FRM.getValues(false, false, false, true);
+                  if (vdt.PRSTATUS === "POSTING") {
+                    COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
+                    return false;
+                  }
+                  xgrid.getSelectionModel().select(rowIndex);
+                  var me = this;
+                  var vdt = xgrid.getStore().getAt(rowIndex).data;
+                  var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+            
+                  Ext.MessageBox.confirm(
+                    "Cancel Data",
+                    "Confirm Cancel item ",
+                    function (button) {
+                      if (button === "yes") {
+                        xgrid.getStore().removeAt(rowIndex);
+                        xgrid.getStore().commitChanges();
+                      }
+                    },
+                    this
+                  );
+                } catch (ex) {
+                  COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+                }
+              },
             },
           ],
         },
@@ -567,7 +595,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
       ],
       tbar: [
         //
-        { xtype: "button", text: "Add Part", pid: "btadditem", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Part", handler: "btadditem_click" },
+        { xtype: "button", text: "Add Part", pid: "btadditem", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Part" },
       ],
     },
   ],
@@ -580,10 +608,10 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data", handler: "btnew_input_click" },
-        { xtype: "button", text: "Save", pid: "btsavepr", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Save data", handler: "btsavepr_click" },
-        { xtype: "button", text: "Posting", pid: "btposting", icon: vconfig.getstyle + "icon/lock.png", tooltip: "Posting data", handler: "btsaveposting_click" },
-        { xtype: "button", text: "Reject", icon: vconfig.getstyle + "icon/cancel.png", pid: "btdelete", tooltip: "Reject data", handler: "btrejectdokumen_click" },
+        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data" },
+        { xtype: "button", text: "Save", pid: "btsavepr", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Save data" },
+        { xtype: "button", text: "Posting", pid: "btposting", icon: vconfig.getstyle + "icon/lock.png", tooltip: "Posting data" },
+        { xtype: "button", text: "Reject", icon: vconfig.getstyle + "icon/cancel.png", pid: "btdelete", tooltip: "Reject data" },
         "-",
         "->",
         {
@@ -614,7 +642,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
             }
           },
         },
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },

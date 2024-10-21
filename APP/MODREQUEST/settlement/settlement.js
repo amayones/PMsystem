@@ -24,7 +24,7 @@ Ext.define("TDK.MODREQUEST.settlement.settlement", {
       items: [
         //
         { xtype: "GRIDsettlement" },
-        { xtype: "FRMsettlement" },
+        // { xtype: "FRMsettlement" },
       ],
     });
 

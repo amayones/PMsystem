@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
 
 class Mpettycash extends Model
 {
@@ -185,15 +187,15 @@ class Mpettycash extends Model
     {
         $vdata = json_decode($param['vdata'], true);
         $query = DB::table("PAYMENT_REQUEST_LOG as A")
-        ->select([
-            "A.PRID",
-            "A.PRNUMBER",
-            "A.REMARK",
-            "A.CATEGORY",
-            "A.SYSCREATEUSER",
-            "A.SYSCREATEDATE"
-        ])
-        ->where("A.PRNUMBER",$vdata['PRNUMBER']);
+            ->select([
+                "A.PRID",
+                "A.PRNUMBER",
+                "A.REMARK",
+                "A.CATEGORY",
+                "A.SYSCREATEUSER",
+                "A.SYSCREATEDATE"
+            ])
+            ->where("A.PRNUMBER", $vdata['PRNUMBER']);
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -503,6 +505,7 @@ class Mpettycash extends Model
                 -->
                     <td style="border: 2px solid; text-align: center; height: 80px; width: 12%;"><div>&nbsp;</div><br/><br/></td>
                     <td style="border: 2px solid; text-align: center; height: 80px; width: 12%;"><div>&nbsp;</div><br/>Herry Bachrudin<br/>SSC - FA Lead</td>
+                    <td style="border: 2px solid; text-align: center; height: 80px; width: 12%;"><div>&nbsp;</div><br/><br/></td>
                     <td style="border: 2px solid; text-align: center; height: 80px; width: 13%;"><div>&nbsp;' . $PR_APPROVAL5_TANDA . $PR_APPROVAL5_DATE . '</div><br/>' . $header['PRAPPROVAL5_USER'] . '<br/></td>
                     <td style="border: 2px solid; text-align: center; height: 80px; width: 12%;"><div>&nbsp;' . $PR_APPROVAL4_TANDA . $PR_APPROVAL4_DATE . '</div><br/>' . $header['PRAPPROVAL4_USER'] . '<br/></td>
                     <td style="border: 2px solid; text-align: center; height: 80px; width: 12%;"><div>&nbsp;' . $PR_APPROVAL3_TANDA . $PR_APPROVAL3_DATE . '</div><br/>' . $header['PRAPPROVAL3_USER'] . '<br/></td>
@@ -573,5 +576,41 @@ class Mpettycash extends Model
             'pdf' => $base64Data
         );
         return json_encode($hasil);
+    }
+
+    public function uploadFile($param)
+    {
+        $vparam = json_decode($param, true);
+        $vdata = $vparam['vdata'];
+
+        $file = $vparam['file'];
+
+        if (!$file || $file->getClientOriginalExtension() !== 'pdf') {
+            return response()->json([
+                'success' => 'false',
+                'message' => 'Invalid file type or no file uploaded.'
+            ]);
+        }
+
+        $fileName = str_replace('.', '', $vdata['PRNUMBER']) . '.' . $file->getClientOriginalExtension();
+        $filePath = 'document/pdf_files/' . $fileName;
+
+        // Check if the file already exists
+        if (Storage::exists($filePath)) {
+            Storage::delete($filePath);
+        }
+
+        // Store the file
+        $file->storeAs('document/pdf_files', $fileName);
+
+        // Update the database
+        DB::table('PAYMENT_REQUEST')
+        ->where('PRNUMBER', $vdata['PRNUMBER'])
+        ->update(['LAMPIRAN' => $fileName]);
+
+        return response()->json([
+            'success' => 'true',
+            'message' => 'Upload successful'
+        ]);
     }
 }

@@ -7,7 +7,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
   title: "Create Settlement",
   closeAction: "hide",
   centered: true,
-  controller: "Csettlement",
+  // controller: "Csettlement",
   //y: -110,
   width: mainpanel.getWidth() * 0.95,
   height: mainpanel.getHeight() * 0.95,
@@ -36,7 +36,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
               items: [
                 { xtype: "textfield", fieldLabel: "SETTLE NO", name: "SETLE_NUMBER", width: 300, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "textfield", name: "PRSTATUS", width: 80, fieldCls: "fieldlock", readOnly: true, value: "" },
-                { xtype: "button", margin: "5 0 0 0", pid: "btsearch_pr", icon: vconfig.getstyle + "icon/search.ico", tooltip: "Search PR", handler: "btsearch_pr_click" },
+                { xtype: "button", margin: "5 0 0 0", pid: "btsearch_pr", icon: vconfig.getstyle + "icon/search.ico", tooltip: "Search PR" },
                 { xtype: "numberfield", name: "PRID", width: 50, fieldCls: "fieldlock", readOnly: true, value: 0, hidden: true },
                 { xtype: "textfield", name: "POSTING_INFO", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
                 { xtype: "textfield", name: "LAMPIRAN", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
@@ -324,8 +324,38 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                   items: [
                     {
                       icon: vconfig.getstyle + "icon/delete.ico",
-                      handler: "GRIDsettlement_item_delete_click",
+                      // pid:"GRIDsettlement_item_delete",
                       tooltip: "Cancel item",
+                      handler: function (xgrid, rowIndex) {
+                        try {
+                          var FRMmain = xgrid.up("window");
+                          var FRM = FRMmain.query("form")[0];
+                          var vdt = FRM.getValues(false, false, false, true);
+                          if (vdt.PRSTATUS === "POSTING") {
+                            COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
+                            return false;
+                          }
+                          xgrid.getSelectionModel().select(rowIndex);
+                          var me = this;
+                          var vdt = xgrid.getStore().getAt(rowIndex).data;
+                          var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+                    
+                          Ext.MessageBox.confirm(
+                            "Cancel Data",
+                            "Confirm Cancel Item ",
+                            function (button) {
+                              if (button === "yes") {
+                                xgrid.getStore().removeAt(rowIndex);
+                                xgrid.getStore().commitChanges();
+                                COMP.TipToast.msgbox("Success", "Delete item success", { cls: "success", delay: 2000 });
+                              }
+                            },
+                            this
+                          );
+                        } catch (ex) {
+                          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+                        }
+                      },
                     },
                   ],
                 },
@@ -549,7 +579,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
               },
               tbar: [
                 //
-                { xtype: "button", text: "Add Part", pid: "btadditem", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Part", handler: "btadditem_click" },
+                { xtype: "button", text: "Add Part", pid: "btadditem", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Part" },
               ],
             },
           ],
@@ -663,9 +693,9 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data", handler: "btnew_click" },
-        { xtype: "button", text: "Save", pid: "btsavepr", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Save data", handler: "btsavepr_click" },
-        { xtype: "button", text: "Posting", pid: "btposting", icon: vconfig.getstyle + "icon/lock.png", tooltip: "Posting data", handler: "btsaveposting_click" },
+        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data" },
+        { xtype: "button", text: "Save", pid: "btsavepr", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Save data" },
+        { xtype: "button", text: "Posting", pid: "btposting", icon: vconfig.getstyle + "icon/lock.png", tooltip: "Posting data" },
         "-",
         "->",
         {
@@ -696,7 +726,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
             }
           },
         },
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
     },
     {
