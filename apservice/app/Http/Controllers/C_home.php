@@ -43,10 +43,10 @@ class C_home extends BaseController
   }
   public function send_email()
   {
-    $hasil = array(
-      'success' => 'true',
-      'message' => 'reload'
-    );
+    $hasil = [
+        'success' => 'true',
+        'message' => 'reload'
+    ];
     return response()->json($hasil);
   }
   public function auth(Request $request)

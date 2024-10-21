@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+
 class Mmcostcenter extends Model
 {
     public static function read($param)
@@ -24,7 +25,7 @@ class Mmcostcenter extends Model
     public static function read_data($param)
     {
 
-       $query = DB::table("MCOSTCENTER")
+        $query = DB::table("MCOSTCENTER")
             ->select("*");
 
 
@@ -62,7 +63,8 @@ class Mmcostcenter extends Model
         ];
         return json_encode($data);
     }
-    public static function create($param){
+    public static function create($param)
+    {
         $vdata = json_decode($param['data'], true);
         $field = [
             'CCODE' => $vdata['CCODE'],
@@ -85,7 +87,8 @@ class Mmcostcenter extends Model
         }
         return json_encode($out);
     }
-    public static function updatecc($param){
+    public static function updatecc($param)
+    {
         $vdata = json_decode($param['data'], true);
         $field = [
             'CCODE' => $vdata['CCODE'],
@@ -110,9 +113,10 @@ class Mmcostcenter extends Model
 
         return json_encode($out);
     }
-    public static function edit($param){
+    public static function edit($param)
+    {
         $vdata = $param['data'];
-        $row = DB::table('MCOSTCENTER')->where('CID', $vdata['CID'])->first();
+        $row = DB::table('MCOSTCENTER')->where('CTID', $vdata['CTID'])->first();
 
         $out = [
             'success' => 'true',
@@ -122,7 +126,8 @@ class Mmcostcenter extends Model
 
         return json_encode($out);
     }
-    public static function deletecc($param){
+    public static function deletecc($param)
+    {
         $vdata = json_decode($param['data'], true);
 
         $deleted = DB::table('MCOSTCENTER')->where('CTID', $vdata['CTID'])->delete();
