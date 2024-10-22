@@ -16,7 +16,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.mdepartment", {
       layout: "card",
       frame: false,
       border: false,
-      items: [{ xtype: "GRIDmdepartment" }, { xtype: "FRMmdepartment" }],
+      items: [{ xtype: "GRIDmdepartment" }],
     });
 
     this.callParent(arguments);

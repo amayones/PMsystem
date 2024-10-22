@@ -12,6 +12,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
     });
     this.var_global = {
       jwt: localStorage.getItem("TDK_JWT"),
+      vprofile: localStorage.getItem("TDK_PROFILE"),
     };
     this.var_definition = {};
     this.renderpage();
@@ -30,48 +31,50 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btnew_click: function () {
+  btnew_click: function (cmp) {
     try {
-      var FRM = Ext.ComponentQuery.query("FRMmglaccount form")[0];
+      // console.log(cmp.up().up());
+      // var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+      var popup = Ext.create("TDK.MODFINANCE.mglaccount.FRMmglaccount", {});
+      var FRM = popup.query("form")[0];
       FRM.getForm().reset();
 
-      var me = this;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-
-      COMP.run.getmodulepopup("FRMmglaccount", "TDK.mglaccount.FRMmglaccount", mainpanel);
-    
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
+      popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btcreate_click: function () {
+  btcreate_click: function (cmp) {
     try {
       var me = this;
-      var mainpanel = Ext.ComponentQuery.query("FRMmglaccount")[0];
-      var GRID = Ext.ComponentQuery.query("GRIDmglaccount grid[pid=GRIDmglaccount]")[0];
-      var FRM = Ext.ComponentQuery.query("FRMmglaccount form")[0];
+      var MODmain = me.getView();
+      var FRMmain = cmp.up("window");
+      var GRID = MODmain.query("grid[pid=GRIDmglaccount]")[0];
+      var FRM = FRMmain.query("form")[0];
       var MAIN_dtval = FRM.getValues(false, false, false, true);
-      if (MAIN_dtval.CCODE === "") 
-      {
+      var vprofile = Ext.decode(this.var_global.vprofile)[0];
+      
+      if (MAIN_dtval.CCODE === "") {
         COMP.TipToast.msgbox("Error", "Input Account first", { cls: "danger", delay: 2000 });
         return false;
       }
-      if (MAIN_dtval.CNAME === "") 
-      {
+      if (MAIN_dtval.CNAME === "") {
         COMP.TipToast.msgbox("Error", "Input DESCRIPTION first", { cls: "danger", delay: 2000 });
         return false;
-      }
-      else if (MAIN_dtval.CID !== "")
-      {
+      } else if (MAIN_dtval.CID !== "") {
         Ext.MessageBox.confirm(
           "Confirmation",
           "Confirm Save Data",
           function (button) {
             if (button === "yes") {
               var params = Ext.encode({
-                method: "update",
+                method: "updateacc",
                 module: "mglaccount",
                 data: Ext.encode(MAIN_dtval),
+                VUSERNAME: vprofile.USERNAME
               });
               var hasil = COMP.run.getservice(vconfig.service_api + "mglaccount/mglaccount", params, "POST", me.var_global.jwt);
               hasil.then(function (content) {
@@ -79,7 +82,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
                 if (val.success === "true") {
                   COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
                   FRM.reset();
-                  mainpanel.close();
+                  FRMmain.close();
                   GRID.getStore().load();
                 } else {
                   COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
@@ -89,9 +92,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
           },
           this
         );
-      }
-      else
-      {
+      } else {
         Ext.MessageBox.confirm(
           "Confirmation",
           "Confirm Save Data",
@@ -101,6 +102,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
                 method: "create",
                 module: "mglaccount",
                 data: Ext.encode(MAIN_dtval),
+                VUSERNAME: vprofile.USERNAME
               });
               var hasil = COMP.run.getservice(vconfig.service_api + "mglaccount/mglaccount", params, "POST", me.var_global.jwt);
               hasil.then(function (content) {
@@ -108,7 +110,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
                 if (val.success === "true") {
                   COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
                   FRM.reset();
-                  mainpanel.close();
+                  FRMmain.close();
                   GRID.getStore().load();
                 } else {
                   COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
@@ -125,9 +127,11 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
   },
   btrefresh_click: function () {
     try {
-      var panel = Ext.ComponentQuery.query("mglaccount")[0];
+      var me = this;
+      var MODmain = me.getView();
+      var panel = MODmain;
       panel.setActiveItem(0);
-      var GRID = Ext.ComponentQuery.query("mglaccount GRIDmglaccount grid[pid=GRIDmglaccount]")[0];
+      var GRID = MODmain.query("grid[pid=GRIDmglaccount]")[0];
       GRID.getStore().load();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -137,10 +141,14 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
     try {
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      var load_edit = COMP.run.getmodulepopup("FRMmglaccount", "TDK.MODFINANCE.mglaccount.mglaccount", mainpanel);
+      var popup = Ext.create("TDK.MODFINANCE.mglaccount.FRMmglaccount", {});
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
+      popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      popup.show();
+      var load_edit = popup;
       if (load_edit) {
-        var FRM = Ext.ComponentQuery.query("FRMmglaccount form")[0];
+        var FRM = popup.query("form")[0];
         me.edit_header(FRM, vdt);
       }
     } catch (ex) {
@@ -179,9 +187,8 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
   btdelete_click: function (grid, rowIndex, colIndex) {
     try {
       var me = this;
-      var mainpanel = Ext.ComponentQuery.query("FRMmglaccount")[0];
-      var GRID = Ext.ComponentQuery.query("GRIDmglaccount grid[pid=GRIDmglaccount]")[0];
-      var FRM = Ext.ComponentQuery.query("FRMmglaccount form")[0];
+      var FRMmain = grid.up("window");
+      var FRM = FRMmain.query("form")[0];
       var MAIN_dtval = FRM.getValues(false, false, false, true);
       if (MAIN_dtval.CID === "") {
         COMP.TipToast.msgbox("Error", "Data to be deleted Null", { cls: "danger", delay: 2000 });
@@ -193,7 +200,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
         function (button) {
           if (button === "yes") {
             var params = Ext.encode({
-              method: "delete",
+              method: "deleteacc",
               module: "mglaccount",
               data: Ext.encode(MAIN_dtval.CID),
             });
@@ -203,8 +210,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
               if (val.success === "true") {
                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
                 FRM.reset();
-                mainpanel.close();
-                GRID.getStore().load();
+                FRMmain.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
               }

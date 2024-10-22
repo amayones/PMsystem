@@ -69,16 +69,26 @@ class Mmglaccount extends Model
             'SYSCREATEUSER' => $param['VUSERNAME'],
             'SYSCREATEDATE' => DB::raw('GETDATE()')
         ];
-
+        $isExist =  DB::table('MCOANUMBER')->where("CCODE", $vdata['CCODE'])->first();
+        if ($isExist) {
+            DB::table('MCOANUMBER')
+            ->where("CCODE", $vdata['CCODE'])
+                ->update(array_filter($field));
+            $out = [
+                'success' => 'true',
+                'message' => 'Kode sudah ada, deskripsi berhasil diubah'
+            ];
+            return json_encode($out);
+        }
         $inserted = DB::table('MCOANUMBER')->insert(array_filter($field));
         if (!$inserted) {
             $out = [
-                'success' => false,
+                'success' => 'false',
                 'message' => 'Insert Data Failed'
             ];
         } else {
             $out = [
-                'success' => true,
+                'success' => 'true',
                 'message' => 'Insert Data Success'
             ];
         }
@@ -93,18 +103,19 @@ class Mmglaccount extends Model
             'SYSCREATEUSER' => $param['VUSERNAME'],
             'SYSCREATEDATE' => DB::raw('GETDATE()')
         ];
+
         $inserted = DB::table('MCOANUMBER')
             ->where('CID', $vdata['CID'])
-            ->insert(array_filter($field));
+            ->update(array_filter($field));
         if (!$inserted) {
             $out = [
-                'success' => false,
-                'message' => 'Insert Data Failed'
+                'success' => "false",
+                'message' => 'Update Data Failed'
             ];
         } else {
             $out = [
-                'success' => true,
-                'message' => 'Insert Data Success'
+                'success' => "true",
+                'message' => 'Update Data Success'
             ];
         }
 
@@ -125,18 +136,17 @@ class Mmglaccount extends Model
     }
     public static function deleteacc($param)
     {
-        $vdata = json_decode($param['data'], true);
-
-        $deleted = DB::table('MCOANUMBER')->where('CID', $vdata['CID'])->delete();
+        $cid = json_decode($param['data'], true);
+        $deleted = DB::table('MCOANUMBER')->where('CID', $cid)->delete();
 
         if (!$deleted) {
             $out = [
-                'success' => false,
+                'success' => 'false',
                 'message' => 'Delete Data Failed'
             ];
         } else {
             $out = [
-                'success' => true,
+                'success' => 'true',
                 'message' => 'Delete Data Success'
             ];
         }

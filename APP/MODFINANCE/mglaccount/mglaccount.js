@@ -21,7 +21,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.mglaccount", {
       layout: "card",
       frame: false,
       border: false,
-      items: [{ xtype: "GRIDmglaccount" }, { xtype: "FRMmglaccount" }],
+      items: [{ xtype: "GRIDmglaccount" }],
     });
 
     this.callParent(arguments);
