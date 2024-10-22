@@ -24,7 +24,6 @@ Ext.define("TDK.MODAPPROVE.doc_outstanding.doc_outstanding", {
         items: [
           //
           { xtype: "GRIDdoc_outstanding" },
-          { xtype: "FRMdoc_outstanding" },
         ],
       });
   
