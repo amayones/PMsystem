@@ -24,7 +24,7 @@ Ext.define("TDK.MODREQUEST.approval_shortage.approval_shortage", {
         items: [
           //
           { xtype: "GRIDapproval_shortage" },
-          { xtype: "FRMapproval_shortage" },
+          // { xtype: "FRMapproval_shortage" },
         ],
       });
   

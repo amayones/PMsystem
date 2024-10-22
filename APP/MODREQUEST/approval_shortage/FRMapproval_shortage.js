@@ -5,9 +5,8 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
   reference: "FRMapproval_shortage",
   modal: true,
   title: "Approval Document Settlement",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  controller: "Capproval_shortage",
   //y: -110,
   width: mainpanel.getWidth() * 0.98,
   height: mainpanel.getHeight() * 0.98,
@@ -47,7 +46,7 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
               items: [
                 { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "tbspacer", width: 10 },
-                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200,fieldCls: "fieldlock", readOnly: true },
+                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200, fieldCls: "fieldlock", readOnly: true },
               ],
             },
             {
@@ -109,8 +108,7 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
               ],
             },
             { xtype: "textfield", name: "PRREMARK", fieldLabel: "REMARK", width: 500, fieldCls: "fieldlock", readOnly: true },
-	    { xtype: "textfield", name: "LAMPIRAN", fieldLabel: "LAMPIRAN", width: 500, fieldCls: "fieldlock", readOnly: true, hidden: true },
-
+            { xtype: "textfield", name: "LAMPIRAN", fieldLabel: "LAMPIRAN", width: 500, fieldCls: "fieldlock", readOnly: true, hidden: true },
           ],
         },
         {
@@ -149,7 +147,7 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
               },
             },
           ],
-         
+
           listeners: {
             afterlayout: function (cmp) {
               //console.log(vconfig.image_employee);
@@ -205,23 +203,6 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
                     successProperty: "success",
                   },
                 },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
-                      var vprofile = Ext.decode(TDK_PROFILE)[0];
-                      var FRM = Ext.ComponentQuery.query("FRMapproval_shortage form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                        DEPTCODE: vprofile.USERDEPT,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
-                  },
-                },
               },
               viewConfig: {},
               features: [
@@ -230,15 +211,13 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
                   dock: "bottom",
                 },
               ],
-              plugins: [
-                "filterfield"
-              ],
+              plugins: ["filterfield"],
               columns: [
                 { xtype: "rownumberer", width: 40 },
                 { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100, filter: { xtype: "textfield" } },
                 { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250, filter: { xtype: "textfield" } },
-                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 400, filter: { xtype: "textfield" } },        
-                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true},
+                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 400, filter: { xtype: "textfield" } },
+                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
                 { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1, filter: { xtype: "textfield" } },
                 {
                   header: "AMOUNT",
@@ -302,20 +281,6 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
                     successProperty: "success",
                   },
                 },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var FRM = Ext.ComponentQuery.query("FRMapproval_shortage form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
-                  },
-                },
               },
               viewConfig: {},
               features: [
@@ -324,15 +289,13 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
                   dock: "bottom",
                 },
               ],
-              plugins: [
-                "filterfield",
-              ],
+              plugins: ["filterfield"],
               columns: [
                 { xtype: "rownumberer", width: 40 },
                 { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100, filter: { xtype: "textfield" } },
                 { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250, filter: { xtype: "textfield" } },
-                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 120, filter: { xtype: "textfield" } },        
-                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true},
+                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 120, filter: { xtype: "textfield" } },
+                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
                 { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1, filter: { xtype: "textfield" } },
                 {
                   header: "AMOUNT",
@@ -366,11 +329,11 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve Settlement", handler: "FRMapproval_shortage_approve_click" },
-        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise Settlement", handler: "FRMapproval_shortage_popup_btunposting_click" },
+        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve Settlement" },
+        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise Settlement" },
         "-",
         "->",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },
@@ -382,7 +345,6 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
         //
         { xtype: "textfield", name: "PR_TERBILANG", flex: 1, fieldLabel: "TOTAL", labelWidth: 75, fieldCls: "fieldlock", readOnly: true },
         { xtype: "textfield", name: "PR_TERBILANG_DIF", flex: 1, fieldLabel: "TOTAL DIF", labelWidth: 75, fieldCls: "fieldlock", readOnly: true, hidden: true },
-
       ],
     },
   ],

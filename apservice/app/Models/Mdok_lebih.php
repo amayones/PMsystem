@@ -67,8 +67,8 @@ class Mdok_lebih extends Model{
         $SQL = DB::select("
         SELECT *
         FROM PAYMENT_REQUEST_DETAIL where
-        PRNUMBER = '".$param['PRNUMBER']."'
-        ");
+        PRNUMBER = ?
+        ",[$param['PRNUMBER']]);
 
         // Periksa jumlah baris hasil query
         return json_encode($SQL);
