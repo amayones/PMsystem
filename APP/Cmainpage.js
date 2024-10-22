@@ -34,7 +34,7 @@ Ext.define("TDK.Cmainpage", {
         hasil.then(function (content) {
           var val = Ext.decode(content, true);
           if (val.success === "true") {
-            var valprofile = Ext.decode(val.profile, true);
+            var valprofile = Ext.decode(val.profile, true)[0];
             taskemail.start({
               run: function () {
                 if (mainpage.check_email === true) {
