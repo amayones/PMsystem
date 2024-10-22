@@ -44,16 +44,17 @@ Ext.define("TDK.MODREQUEST.rptpr.Crptpr", {
     try {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
+      var popup = Ext.create("TDK.MODREQUEST.rptpr.FRMrptpr");
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+      var btviewpdf = popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMrptpr grid[pid=GRIDrptpr_item]")[0];
+      var GRIDitem = popup.query("grid[pid=GRIDrptpr_item]")[0];
       GRIDitem.getStore().removeAll();
       GRIDitem.getStore().commitChanges();
-      var PR_TERBILANG = Ext.ComponentQuery.query("FRMrptpr [name=PR_TERBILANG]")[0];
+      var PR_TERBILANG = popup.query("[name=PR_TERBILANG]")[0];
       PR_TERBILANG.setValue("");
 
-      var FRM = Ext.ComponentQuery.query("FRMrptpr form")[0];
+      var FRM = popup.query("form")[0];
       FRM.getForm().reset();
 
       var params = Ext.encode({
@@ -91,7 +92,7 @@ Ext.define("TDK.MODREQUEST.rptpr.Crptpr", {
 
           PR_TERBILANG.setValue(vheader.TERBILANG);
 
-          COMP.run.getmodulepopup("FRMrptpr", "TDK.MODREQUEST.rptpr.FRMrptpr", mainpanel);
+          return popup.show();
         } else {
           COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 2000 });
         }
