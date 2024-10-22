@@ -5,7 +5,7 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
   reference: "FRMmapp_shortage",
   modal: true,
   title: "Approval Document Settlement",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
   controller: "Cmapp_shortage",
   //y: -110,
@@ -47,7 +47,7 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
               items: [
                 { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "tbspacer", width: 10 },
-                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200,fieldCls: "fieldlock", readOnly: true },
+                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200, fieldCls: "fieldlock", readOnly: true },
               ],
             },
             {
@@ -91,7 +91,6 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
                 { xtype: "textfield", fieldLabel: "DEPARTMENT", name: "PRDEPTCODE", width: 150, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "textfield", name: "PRDEPTNAME", width: 250, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "textfield", name: "LAMPIRAN", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
-
               ],
             },
             {
@@ -149,7 +148,7 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
               },
             },
           ],
-         
+
           listeners: {
             afterlayout: function (cmp) {
               //console.log(vconfig.image_employee);
@@ -230,15 +229,13 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
                   dock: "bottom",
                 },
               ],
-              plugins: [
-                "filterfield", "gridexporter"
-              ],
+              plugins: ["filterfield", "gridexporter"],
               columns: [
                 { xtype: "rownumberer", width: 40 },
                 { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100, filter: { xtype: "textfield" } },
                 { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250, filter: { xtype: "textfield" } },
-                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 400, filter: { xtype: "textfield" } },        
-                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true},
+                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 400, filter: { xtype: "textfield" } },
+                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
                 { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1, filter: { xtype: "textfield" } },
                 {
                   header: "AMOUNT",
@@ -324,15 +321,13 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
                   dock: "bottom",
                 },
               ],
-              plugins: [
-                "filterfield", "gridexporter"
-              ],
+              plugins: ["filterfield", "gridexporter"],
               columns: [
                 { xtype: "rownumberer", width: 40 },
                 { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100, filter: { xtype: "textfield" } },
                 { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250, filter: { xtype: "textfield" } },
-                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 120, filter: { xtype: "textfield" } },        
-                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true},
+                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 120, filter: { xtype: "textfield" } },
+                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
                 { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1, filter: { xtype: "textfield" } },
                 {
                   header: "AMOUNT",
@@ -371,7 +366,6 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
         "-",
         "->",
         { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
-
       ],
       // other options....
     },
