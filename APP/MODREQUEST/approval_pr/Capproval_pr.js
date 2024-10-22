@@ -31,7 +31,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
   },
   btrefresh_click: function (cmp) {
     try {
-      var FRMmain = cmp.up("window");
+      var FRMmain = cmp.up().up();
       var GRIDmain = FRMmain.query("grid[pid=GRIDapproval_pr]")[0];
       GRIDmain.getStore().load();
       GRIDmain.updateLayout();
@@ -197,17 +197,26 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  FRMbtunposting_click: function (cmp) {
+  FRMbtunposting_click: function (cmp, e, frm) {
     try {
       var me = this;
       var MODmain = me.getView();
       var GRIDmain = MODmain.query("grid[pid=GRIDapproval_pr]")[0];
+      
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
       var popup_revise = cmp.up("window");
       var FRM = popup_revise.query("form")[0];
-      
+
       var dtval = FRM.getValues(false, false, false, true);
+
       dtval.PRNUMBER = vdt.PRNUMBER;
+      if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
+        return false;
+      }
+      if (dtval.REVISI === "" || dtval.REVISI === null) {
+        COMP.TipToast.msgbox("Error", "Note harus diisi", { cls: "danger", delay: 3000 });
+        return false;
+      }
 
       var params = Ext.encode({
         method: "process_data",
@@ -229,7 +238,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
                 GRIDmain.getStore().load();
                 FRM.getForm().reset();
                 popup_revise.close();
-                popup_approval.close();
+                frm.frmapproval.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
               }
@@ -275,7 +284,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
   FRMapproval_pr_popup_btunposting_click: function (btn) {
     try {
       var popup = Ext.create("TDK.MODREQUEST.approval_pr.FRMpopup_revise", {});
-      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this, {frmapproval:btn.up("window")});
       popup.show();
     } catch (ex) {
       COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
