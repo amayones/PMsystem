@@ -31,10 +31,11 @@ Ext.define("TDK.MODAPPROVE.doc_pr.Cdoc_pr", {
   },
   btrefresh_click: function () {
     try {
-      console.log(1);
-      var panel = Ext.ComponentQuery.query("doc_pr")[0];
+      var me = this;
+      var MODmain = me.getView();
+      var panel = MODmain;
       panel.setActiveItem(0);
-      var GRID = Ext.ComponentQuery.query("doc_pr GRIDdoc_pr grid[pid=GRIDdoc_pr]")[0];
+      var GRID = MODmain.query("grid[pid=GRIDdoc_pr]")[0];
       GRID.getStore().load();
     } catch (ex) {
       COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -45,15 +46,16 @@ Ext.define("TDK.MODAPPROVE.doc_pr.Cdoc_pr", {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+      var popup = Ext.create("TDK.MODAPPROVE.doc_pr.FRMdoc_pr", {});
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMdoc_pr grid[pid=GRIDdoc_pr_item]")[0];
+      var GRIDitem = popup.query("grid[pid=GRIDdoc_pr_item]")[0];
       GRIDitem.getStore().removeAll();
       GRIDitem.getStore().commitChanges();
-      var PR_TERBILANG = Ext.ComponentQuery.query("FRMdoc_pr [name=PR_TERBILANG]")[0];
+      var PR_TERBILANG = popup.query("[name=PR_TERBILANG]")[0];
       PR_TERBILANG.setValue("");
 
-      var FRM = Ext.ComponentQuery.query("FRMdoc_pr form")[0];
+      var FRM = popup.query("form")[0];
       FRM.getForm().reset();
 
       var params = Ext.encode({
@@ -91,7 +93,7 @@ Ext.define("TDK.MODAPPROVE.doc_pr.Cdoc_pr", {
 
           PR_TERBILANG.setValue(vheader.TERBILANG);
 
-          COMP.run.getmodulepopup("FRMdoc_pr", "TDK.MODAPPROVE.doc_pr.FRMdoc_pr", mainpanel);
+          popup.show();
         } else {
           COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
         }
@@ -105,89 +107,32 @@ Ext.define("TDK.MODAPPROVE.doc_pr.Cdoc_pr", {
       xgrid.getSelectionModel().select(rowIndex);
       var vdt = rec.data;
       var me = this;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      var popup = Ext.define("TDK.MODAPPROVE.doc_pr.popup_history", {
-        extend: "Ext.window.Window",
-        alias: "widget.popup_history",
-        reference: "popup_history",
-        title: "Document History",
-        modal: true,
-        closeAction: "destroy",
-        centered: true,
-        width: mainpanel.getWidth() * 0.8,
-        height: mainpanel.getHeight() * 0.7,
-        layout: { type: "vbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        items: [
-          {
-            xtype: "grid",
-            pid: "GRIDpopup_history",
-            emptyText: "No Matching Records",
-            flex: 1,
-            plugins: ["filterfield"],
-            viewConfig: {
-              enableTextSelection: true,
-            },
-            store: {
-              autoLoad: true,
-              remoteSort: true,
-              remoteFilter: true,
-              pageSize: 15,
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "doc_pr/doc_prs",
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
-                },
-              },
-              listeners: {
-                beforeload: function (store, operation, eOpts) {
-                  try {
-                    operation.setParams({
-                      method: "read_history",
-                      vdata: Ext.encode(vdt),
-                    });
-                  } catch (ex) {
-                    COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                  }
-                },
-              },
-            },
-            columns: [
-              { header: "PR NUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "REMARK", dataIndex: "REMARK", sortable: true, width: 300, filter: { xtype: "textfield" } },
-              { header: "CATEGORY", dataIndex: "CATEGORY", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "SYSCREATEUSER", dataIndex: "SYSCREATEUSER", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "SYSCREATEDATE", dataIndex: "SYSCREATEDATE", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-            ],
-            bbar: {
-              xtype: "pagingtoolbar",
-              displayInfo: true,
-              displayMsg: "Displaying topics {0} - {1} of {2}",
-              emptyMsg: "No topics to display",
-            },
-            listeners: {
-              //
-            },
-          },
-        ],
-      });
-      COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
+      var popup = Ext.create("TDK.MODAPPROVE.doc_pr.FRMpopup_history",{});
+      var GRIDpopup_history = popup.query("grid[pid=GRIDpopup_history]")[0];
+      GRIDpopup_history.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            operation.setParams({
+              method: "read_history",
+              vdata: Ext.encode(vdt),
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btpdf_click: function () {
+  btpdf_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMdoc_pr form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var dtval = FRM.getValues(false, false, false, true);
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;

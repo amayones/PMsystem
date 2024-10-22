@@ -23,7 +23,7 @@ Ext.define("TDK.MODAPPROVE.doc_pr.doc_pr", {
       border: false,
       items: [
         //
-        { xtype: "FRMdoc_pr" },
+        // { xtype: "FRMdoc_pr" },
         { xtype: "GRIDdoc_pr" },
       ],
     });

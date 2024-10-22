@@ -229,6 +229,13 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
 
       var dtval = FRM.getValues(false, false, false, true);
       dtval.PRNUMBER = vdt.PRNUMBER;
+      if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
+        return false;
+      }
+      if (dtval.REVISI === "" || dtval.REVISI === null) {
+        COMP.TipToast.msgbox("Error", "Note harus diisi", { cls: "danger", delay: 3000 });
+        return false;
+      }
 
       var params = Ext.encode({
         method: "process_data",
