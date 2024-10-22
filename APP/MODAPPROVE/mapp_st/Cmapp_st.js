@@ -29,11 +29,12 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
       COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btrefresh_click: function () {
+  btrefresh_click: function (cmp) {
     try {
-      var GRIDmain = Ext.ComponentQuery.query("GRIDmapp_st grid[pid=GRIDmapp_st]")[0];
-      GRIDmain.getStore().load();
-      GRIDmain.updateLayout();
+      var FRMmain = cmp.up("form");
+      var GRID = FRMmain.query("grid[pid=GRIDmapp_st]")[0];
+      GRID.getStore().load();
+      GRID.updateLayout();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -43,7 +44,12 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      var FRMmapp_st = Ext.ComponentQuery.query("FRMmapp_st form")[0];
+      var popup = Ext.create("TDK.MODAPPROVE.mapp_st.FRMmapp_st", {});
+      popup.query("button[pid=btapprove]")[0].on("click", this.FRMmapp_st_approve_click, this);
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMmapp_st_popup_btunposting_click, this);
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
+
+      var FRMmapp_st = popup.query("form")[0];
       FRMmapp_st.getForm().reset();
       FRMmapp_st.getForm().setValues(vdt);
       FRMmapp_st.getForm().setValues({
@@ -53,22 +59,57 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
         LAMPIRAN: vdt.LAMPIRAN,
       });
 
-      var tabpanel_FRMmapp_st = Ext.ComponentQuery.query("FRMmapp_st tabpanel[pid=tabpanel_FRMmapp_st]")[0];
+      var tabpanel_FRMmapp_st = popup.query("tabpanel[pid=tabpanel_FRMmapp_st]")[0];
       tabpanel_FRMmapp_st.setActiveItem(0);
 
-      var field_terbilang = Ext.ComponentQuery.query("FRMmapp_st field[name=PR_TERBILANG]")[0];
+      var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
       field_terbilang.setValue(vdt.TERBILANG);
-      var field_terbilang_diff = Ext.ComponentQuery.query("FRMmapp_st field[name=PR_TERBILANG_DIFF]")[0];
+      var field_terbilang_diff = popup.query("field[name=PR_TERBILANG_DIFF]")[0];
       field_terbilang_diff.setValue(vdt.TERBILANG_DIFF);
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMmapp_st grid[pid=GRIDmapp_st_item]")[0];
+      var GRIDitem = popup.query("grid[pid=GRIDmapp_st_item]")[0];
+      GRIDitem.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
+            var vprofile = Ext.decode(TDK_PROFILE)[0];
+            var FRM = Ext.ComponentQuery.query("FRMmapp_st form")[0];
+            var dtval = FRMmapp_st.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDitem.getStore().load();
 
-      var GRIDmapp_st_pr = Ext.ComponentQuery.query("FRMmapp_st grid[pid=GRIDmapp_st_pr]")[0];
+      var GRIDmapp_st_pr = popup.query("grid[pid=GRIDmapp_st_pr]")[0];
+      GRIDmapp_st_pr.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
+            var vprofile = Ext.decode(TDK_PROFILE)[0];
+            var dtval = FRMmapp_st.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDmapp_st_pr.getStore().load();
 
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      COMP.run.getmodulepopup("FRMmapp_st", "TDK.MODAPPROVE.mapp_st.FRMmapp_st", mainpanel);
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -126,11 +167,13 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
     }
   },
-  FRMmapp_st_approve_click: function () {
+  FRMmapp_st_approve_click: function (cmp) {
     try {
       var me = this;
-      var GRIDmain = Ext.ComponentQuery.query("GRIDmapp_st grid[pid=GRIDmapp_st]")[0];
-      var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
+      var popup = cmp.up("window");
+      var MODmain = me.getView();
+      var GRID = MODmain.query("grid[pid=GRIDmapp_st]")[0];
+      var vdt = GRID.getSelectionModel().getSelection()[0].data;
 
       var popup = Ext.ComponentQuery.query("FRMmapp_st")[0];
 
@@ -151,7 +194,7 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
               if (val.success === "true") {
                 //
                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-                GRIDmain.getStore().load();
+                GRID.getStore().load();
                 popup.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
@@ -165,14 +208,24 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  FRMbtunposting_click: function () {
+  FRMmapp_st_popup_btunposting_click: function (btn) {
+    try {
+      var popup = Ext.create("TDK.MODAPPROVE.mapp_st.FRMpopup_revise", {});
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
+      popup.show();
+    } catch (ex) {
+      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
+  FRMbtunposting_click: function (cmp) {
     try {
       var me = this;
-      var GRIDmain = Ext.ComponentQuery.query("GRIDmapp_st grid[pid=GRIDmapp_st]")[0];
-      var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-      var popup = Ext.ComponentQuery.query("FRMmapp_st")[0];
-      var popup_revise = Ext.ComponentQuery.query("FRMpopup_revise")[0];
-      var FRM = Ext.ComponentQuery.query("FRMpopup_revise form")[0];
+      var MODmain = me.getView();
+      var GRID = MODmain.query("grid[pid=GRIDmapp_st]")[0];
+      var vdt = GRID?.getSelectionModel().getSelection()[0].data;
+
+      var popup_revise = cmp.up("window");
+      var FRM = popup_revise.query("form")[0];
 
       var dtval = FRM.getValues(false, false, false, true);
       dtval.PRNUMBER = vdt.PRNUMBER;
@@ -194,10 +247,10 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
               if (val.success === "true") {
                 //
                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-                GRIDmain.getStore().load();
+                GRID.getStore().load();
                 FRM.getForm().reset();
                 popup_revise.close();
-                popup.close();
+                popup_approval.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
               }
@@ -210,82 +263,37 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  mapp_st_processdata: function (bstatus) {
-    try {
-      var me = this;
-      var GRIDmain = Ext.ComponentQuery.query("GRIDmapp_st grid[pid=GRIDmapp_st]")[0];
-      var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
 
-      var popup = Ext.ComponentQuery.query("FRMmapp_st")[0];
+  // tidak dipakai
+  // mapp_st_processdata: function (bstatus) {
+  //   try {
+  //     var me = this;
 
-      var params = Ext.encode({
-        method: "process_data",
-        module: bstatus,
-        vdata: Ext.encode(vdt),
-        vitem: "{}",
-      });
-      var hasil = COMP.run.getservice(vconfig.service_api + "mapp_st/mapp_st", params, "POST", me.var_global.jwt);
-      hasil.then(function (content) {
-        var val = Ext.decode(content, true);
-        if (val.success === "true") {
-          //
-          COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-          GRIDmain.getStore().load();
-          popup.close();
-        } else {
-          COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
-        }
-      }, this);
-    } catch (ex) {
-      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-    }
-  },
-  FRMmapp_st_popup_btunposting_click: function (btn) {
-    try {
-      var popup = Ext.define("TDK.MODAPPROVE.mapp_st.FRMpopup_revise", {
-        extend: "Ext.window.Window",
-        alias: "widget.FRMpopup_revise",
-        reference: "FRMpopup_revise",
-        title: "Confirmation Revise",
-        modal: true,
-        closeAction: "hide",
-        centered: true,
-        autoScroll: true,
-        controller: "Cmapp_st",
-        width: mainpanel.getWidth() * 0.4,
-        height: mainpanel.getHeight() * 0.25,
-        layout: { type: "vbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        bodyBorder: false,
-        items: [
-          {
-            xtype: "form",
-            frame: false,
-            border: false,
-            bodyPadding: "5 5 5 5",
-            fieldDefaults: {
-              labelAlign: "left",
-              labelWidth: 85,
-            },
-            items: [
-              {
-                xtype: "container",
-                layout: "hbox",
-                margin: "5 5 5 0",
-                items: [{ xtype: "textarea", name: "REVISI", fieldLabel: "NOTE", width: 500, labelWidth: 50, fieldCls: "fieldinput", readOnly: false }],
-              },
-            ],
-          },
-        ],
-        tbar: [
-          //
-          "-",
-          { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise Settlement", handler: "FRMbtunposting_click" },
-        ],
-      });
-      COMP.run.getmodulepopup("FRMpopup_revise", popup, this.getView());
-    } catch (ex) {
-      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-    }
-  },
+  //     var GRIDmain = Ext.ComponentQuery.query("GRIDmapp_st grid[pid=GRIDmapp_st]")[0];
+  //     var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
+
+  //     var popup = Ext.ComponentQuery.query("FRMmapp_st")[0];
+
+  //     var params = Ext.encode({
+  //       method: "process_data",
+  //       module: bstatus,
+  //       vdata: Ext.encode(vdt),
+  //       vitem: "{}",
+  //     });
+  //     var hasil = COMP.run.getservice(vconfig.service_api + "mapp_st/mapp_st", params, "POST", me.var_global.jwt);
+  //     hasil.then(function (content) {
+  //       var val = Ext.decode(content, true);
+  //       if (val.success === "true") {
+  //         //
+  //         COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
+  //         GRIDmain.getStore().load();
+  //         popup.close();
+  //       } else {
+  //         COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
+  //       }
+  //     }, this);
+  //   } catch (ex) {
+  //     COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+  //   }
+  // },
 });

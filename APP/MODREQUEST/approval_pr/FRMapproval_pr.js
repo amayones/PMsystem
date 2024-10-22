@@ -109,9 +109,10 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (cmp) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMapproval_pr form")[0];
+                      var FRMmain = cmp.up("window");
+                      var FRM = FRMmain.query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -165,11 +166,14 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
         {
           header: "AMOUNT",
           dataIndex: "CURR_AMOUNT",
-          renderer: "formatamount",
           align: "right",
           sortable: true,
           width: 150,
           summaryType: "sum",
+          renderer: function (value) {
+            var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+            return text;
+          },
           summaryRenderer: function (value, summaryData, dataIndex) {
             var val = Ext.util.Format.number(value, "0,000.00/i");
             return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
@@ -179,6 +183,9 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
       listeners: {
         datachanged: function (rec) {
           try {
+            var me = this;
+            console.log(me.getView());
+            
             var VTOTAL_AMOUNT = 0;
             var PRAMOUNT = Ext.ComponentQuery.query("FRMapproval_pr [name=PRAMOUNT]")[0];
             var PR_TERBILANG = Ext.ComponentQuery.query("FRMapproval_pr [name=PR_TERBILANG]")[0];

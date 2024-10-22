@@ -7,7 +7,6 @@ Ext.define("TDK.MODAPPROVE.mapp_st.FRMmapp_st", {
   title: "Approval Document Settlement",
   closeAction: "hide",
   centered: true,
-  controller: "Cmapp_st",
   //y: -110,
   width: mainpanel.getWidth() * 0.98,
   height: mainpanel.getHeight() * 0.98,
@@ -204,23 +203,6 @@ Ext.define("TDK.MODAPPROVE.mapp_st.FRMmapp_st", {
                     successProperty: "success",
                   },
                 },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
-                      var vprofile = Ext.decode(TDK_PROFILE)[0];
-                      var FRM = Ext.ComponentQuery.query("FRMmapp_st form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                        DEPTCODE: vprofile.USERDEPT,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
-                  },
-                },
               },
               viewConfig: {},
               features: [
@@ -240,11 +222,14 @@ Ext.define("TDK.MODAPPROVE.mapp_st.FRMmapp_st", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
@@ -299,20 +284,6 @@ Ext.define("TDK.MODAPPROVE.mapp_st.FRMmapp_st", {
                     successProperty: "success",
                   },
                 },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var FRM = Ext.ComponentQuery.query("FRMmapp_st form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
-                  },
-                },
               },
               viewConfig: {},
               features: [
@@ -361,11 +332,11 @@ Ext.define("TDK.MODAPPROVE.mapp_st.FRMmapp_st", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve Settlement", handler: "FRMmapp_st_approve_click" },
-        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise Settlement", handler: "FRMmapp_st_popup_btunposting_click" },
+        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve Settlement" },
+        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise Settlement" },
         "-",
         "->",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },

@@ -32,7 +32,6 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
   btrefresh_click: function (cmp) {
     try {
       var FRMmain = cmp.up("form");
-      var panel = FRMmain.up();
       var GRID = FRMmain.query("grid[pid=GRIDmapp_pr]")[0];
       GRID.getStore().load();
       GRID.updateLayout();
@@ -46,9 +45,9 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
       var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {});
-      popup.query("button[pid=btapprove]")[0].on("click", this.FRMmapp_pr_approve_click, this, { xgrid: xgrid.up("panel")  });
-      popup.query("button[pid=btunposting]")[0].on("click", this.btunposting_click, this, { cmp: popup.query("button[pid=btunposting]")[0] });
-      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this, { cmp: popup.query("button[pid=btviewpdf]")[0] });
+      popup.query("button[pid=btapprove]")[0].on("click", this.FRMmapp_pr_approve_click, this);
+      popup.query("button[pid=btunposting]")[0].on("click", this.btunposting_click, this);
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
       
       var params = Ext.encode({
         method: "process_data",
@@ -173,11 +172,12 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
   //     COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
   //   }
   //   },
-  FRMmapp_pr_approve_click: function (cmp, e, options) {
+  FRMmapp_pr_approve_click: function (cmp) {
     try {
       var me = this;
+      var MODmain = me.getView();
       var popup = cmp.up("window");
-      var GRID = options.xgrid;
+      var GRID = MODmain.query("grid[pid=GRIDmapp_pr]")[0];
       var vdt = GRID.getSelectionModel().getSelection()[0].data;
 
       // var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {});
@@ -216,20 +216,22 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
   btunposting_click: function (btn) {
     try {
       var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMpopup_revise", {});
-      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this, { btrevise: popup.query("button[pid=btunposting]")[0], btapproval: btn });
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
       popup.show();
     } catch (ex) {
       COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  FRMbtunposting_click: function (btrevise, btapproval) {
+  FRMbtunposting_click: function (cmp) {
     try {
       var me = this;
-      var GRIDmain = Ext.ComponentQuery.query("GRIDmapp_pr grid[pid=GRIDmapp_pr]")[0];
+      var MODmain = me.getView();
+      var popup_revise = cmp.up("window"); 
+      console.log(MODmain.query("form"));
+      
+      var GRIDmain = MODmain.query("grid[pid=GRIDmapp_pr]")[0];
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-      var popup_approval = btapproval.up("window");
-      var popup_revise = btrevise.up("window");
-      var FRM = Ext.ComponentQuery.query("FRMpopup_revise form")[0];
+      var FRM = popup_revise.query("form")[0];
 
       var dtval = FRM.getValues(false, false, false, true);
       dtval.PRNUMBER = vdt.PRNUMBER;
