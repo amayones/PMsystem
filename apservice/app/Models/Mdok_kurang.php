@@ -7,47 +7,39 @@ class Mdok_kurang extends Model{
     public static function read($param){
         switch ($param["method"]) {
             case "read_data":
-                return $this->read_data($param);
-                break;
+                return self::read_data($param);
             case "read_setle":
-                return $this->read_setle($param);
-                break;
+                return self::read_setle($param);
             case "read_pending":
-                return $this->read_pending($param);
-                break;
+                return self::read_pending($param);
             case "read_item":
-                return $this->read_item($param);
-                break;
+                return self::read_item($param);
             case "read_item_pr":
-                return $this->read_item_pr($param);
-                break;
+                return self::read_item_pr($param);
             case "process_data":
-                return $this->process_data($param);
-                break;
+                return self::process_data($param);
             case "uploadfile":
-                return $this->uploadfile($param);
-                break;
+                return self::uploadfile($param);
             default:
                 return false;
         }
     }
     public static function read_data($param){
-        $this->load->database();
-        $this->db->select("
-           *
-            ", false);
-        $this->db->from("SHORTAGE_HEADER ");
+
+
         // $this->db->join("CPUSER_DEPARTMENT B","A.PRDEPTCODE = B.USERDEPT AND B.USERLOGIN='" . $param['VUSERLOGIN'] . "' ","left");
         // $this->db->where("
         // A.PRDEPTCODE =B.USERDEPT AND
         // A.PRSTATUS!='REJECT'
         // ");
 
+        $query = DB::table("SHORTAGE_HEADER")
+            ->select("*");
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
             foreach ($keyval as $key => $val) {
-                $this->db->where($val['property'], $val['value']);
+                $query->where($val['property'], $val['value']);
             }
         }
         if (array_key_exists('filter', $param)) {
@@ -55,101 +47,93 @@ class Mdok_kurang extends Model{
             foreach ($keyval as $key => $val) {
                 $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
                 if (in_array($val['property'], $colname)) {
-                    $this->db->like("TO_CHAR(" . $val['property'] . ", 'YYYY-MM-DD HH24:MI:SS')", $val['value']);
+                    $query->like("TO_CHAR(" . $val['property'] . ", 'YYYY-MM-DD HH24:MI:SS')", $val['value']);
                 } else {
-                    $this->db->like("UPPER(" . $val['property'] . ")", strtoupper($val['value']), 'both');
+                    $query->like("UPPER(" . $val['property'] . ")", strtoupper($val['value']), 'both');
                 }
             }
         }
 
-        $tempdb = clone $this->db;
-        $count = $tempdb->count_all_results();
+        $tempdb = clone $query;
+        $count = $tempdb->count();
 
         if (array_key_exists('limit', $param)) {
-            $this->db->limit($param['limit'], $param['start']);
+            $query->limit($param['limit'])->offset($param['start']);
         }
 
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $key => $val) {
-                $this->db->order_by($val['property'], $val['direction']);
+                $query->order_by($val['property'], $val['direction']);
             }
         }
 
-        $query = $this->db->get();
-        $rows = $query->result_array();
-        $data = array(
+        $rows = $query->get();
+        $data = [
             'TotalRows' => $count,
             'Rows' => $rows
-        );
+        ];
         return json_encode($data);
     }
     public static function read_setle($param) {
-        $this->load->database();
-        $SQL = "
-        SELECT
-        *
-        FROM
-        SETTLEMENT_DETAIL
-        where
-        PRNUMBER = '".$param['PRNUMBER']."'
-        ";
+        $SQL = DB::select("
+        SELECT *
+        FROM SETTLEMENT_DETAIL where
+        PRNUMBER = ?
+        ", [$param['PRNUMBER']]);
 
-        $result = $this->db->query($SQL);
         // Periksa jumlah baris hasil query
-        $data = $result->result_array();
-        return json_encode($data);
+        return json_encode($SQL);
     }
     public static function read_item($param){
-        $this->load->database();
-        $SQL = "
-        SELECT
-        *
+        $SQL = DB::select(
+            "
+        SELECT *
         FROM SHORTAGE_DETAIL where
-        PRNUMBER = '".$param['PRNUMBER']."'
-        ";
+        PRNUMBER = ?
+        ",
+            [$param['PRNUMBER']]
+        );
 
-        $result = $this->db->query($SQL);
         // Periksa jumlah baris hasil query
-        $data = $result->result_array();
-        return json_encode($data);
+        return json_encode($SQL);
     }
+
     public static function read_item_pr($param){
-        $this->load->database();
-        $SQL = "
-        SELECT
-        *
+        $SQL = DB::select(
+            "
+        SELECT *
         FROM PAYMENT_REQUEST_DETAIL where
-        PRNUMBER = '".$param['PRNUMBER']."'
-        ";
+        PRNUMBER = ?
+        ",
+            [$param['PRNUMBER']]
+        );
 
-        $result = $this->db->query($SQL);
         // Periksa jumlah baris hasil query
-        $data = $result->result_array();
-        return json_encode($data);
+        return json_encode($SQL);
     }
-    public static function process_data($param){
-        $this->load->database();
+    public static function process_data($param)
+    {
         $SQL_CALLSP = "EXEC SP_PROCESS_SHORTAGEPAYMENT
         @VUSERLOGIN=?,
         @VMODULE=?,
         @VDATA=?,
         @VITEM=?
         ";
-        $data = array(
-            '@VUSERLOGIN' =>  $param['VUSERLOGIN'],
-            '@VMODULE' =>  $param['module'],
-            '@VDATA' =>  $param['vdata'],
-            '@VITEM' =>  $param['vitem'],
-        );
-        $result = $this->db->query($SQL_CALLSP, $data);
-        $rows = $result->result_array();
+        $data = [
+            $param['VUSERLOGIN'],
+            $param['module'],
+            $param['vdata'],
+            $param['vitem'],
+        ];
+        $result = DB::select($SQL_CALLSP, $data);
 
-        return json_encode($rows);
+        return json_encode($result);
     }
     public static function read_pending($param){
-        $this->load->database();
-        $this->db->select("
+        $query = DB::table('PAYMENT_REQUEST as A')
+            ->selectRaw(
+        "
             A.PRNUMBER,
             A.PRDEPTCODE,
             A.PRDEPTNAME,
@@ -167,66 +151,65 @@ class Mdok_kurang extends Model{
             A.PRPOSTING_DATE,
             A.PRCANCEL_USER,
             A.PRCANCEL_DATE
+        ")
+        ->leftJoin('CPUSER_DEPARTMENT as C', function ($join) use ($param) {
+            $join->on('A.PRDEPTCODE', '=', 'C.USERDEPT')
+            ->where('C.USERLOGIN', '=', $param['VUSERLOGIN']);
+        })
+        ->leftJoin('SETTLEMENT_HEADER as B', 'A.PRNUMBER', '=', 'B.PRNUMBER')
+        ->whereNull('B.PRNUMBER')
+        ->where('A.PRDEPTCODE', '=', DB::raw('C.USERDEPT'))
+        ->where('A.PRSTATUS', '!=', 'REJECT')
+        ->whereNotNull('A.PRAPPROVAL1_USER')
+        ->whereNotNull('A.PRAPPROVAL2_USER')
+        ->whereNotNull('A.PRAPPROVAL3_USER')
+        ->whereNotNull('A.PRAPPROVAL4_USER')
+        ->whereNotNull('A.PRAPPROVAL5_USER');
 
-            ", false);
-        $this->db->from("PAYMENT_REQUEST A");
-        $this->db->join("CPUSER_DEPARTMENT C ","A.PRDEPTCODE = C.USERDEPT AND C.USERLOGIN='".$param['VUSERLOGIN']."' ","left");
-        $this->db->join("SETTLEMENT_HEADER B ","A.PRNUMBER = B.PRNUMBER","left");
-        $this->db->where("
-        B.PRNUMBER IS NULL AND
-        A.PRDEPTCODE = C.USERDEPT AND
-        A.PRSTATUS!='REJECT' AND
-        A.PRAPPROVAL1_USER is NOT NULL AND
-        A.PRAPPROVAL2_USER is NOT NULL AND
-        A.PRAPPROVAL3_USER is NOT NULL AND
-        A.PRAPPROVAL4_USER is NOT NULL AND
-        A.PRAPPROVAL5_USER is NOT NULL
-        ");
 
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
             foreach ($keyval as $key => $val) {
-                $this->db->where($val['property'], $val['value']);
+                $query->like("A." . $val['property'], $val['value']);
             }
         }
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $key => $val) {
-                $this->db->where("A.".$val['property'], $val['value']);
+                $query->like("A." . $val['property'], $val['value']);
             }
-        }
-
-        $tempdb = clone $this->db;
-        $count = $tempdb->count_all_results();
-
-        if (array_key_exists('limit', $param)) {
-            $this->db->limit($param['limit'], $param['start']);
         }
 
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $key => $val) {
-                $this->db->order_by($val['property'], $val['direction']);
+                $query->orderBy($val["property"], $val['direction']);
             }
         }
 
-        $query = $this->db->get();
-        $rows = $query->result_array();
-        $data = array(
+        $tempdb = clone $query;
+        $count = $tempdb->count();
+
+        if (array_key_exists('limit', $param)) {
+            $query->limit($param['limit'])->offset($param['start']);
+        }
+
+        $rows = $query->get();
+        $data = [
             'TotalRows' => $count,
             'Rows' => $rows
-        );
+        ];
         return json_encode($data);
     }
     public static function generate_html($param){
-        $vrequest = array(
+        $vrequest = [
             'VUSERLOGIN' =>  $param['VUSERLOGIN'],
             'module' => 'show_data',
             'vdata' =>  $param['vdata'],
             'vitem' =>  '{}'
-        );
-        $vrespon = $this->process_data($vrequest);
+        ];
+        $vrespon = self::process_data($vrequest);
         $hasil = json_decode($vrespon,true)[0];
 
 
@@ -497,7 +480,7 @@ class Mdok_kurang extends Model{
 
     }
     public static function view_pdf($param){
-        $html = $this->generate_html($param);
+        $html = self::generate_html($param);
 
         $mpdf = new \Mpdf\Mpdf([
             'mode' => 'c',
@@ -541,48 +524,48 @@ class Mdok_kurang extends Model{
 
 
     }
-    public static function uploadfile(){
-        $this->load->database();
-        $vjson = $this->input->post(NULL, TRUE);
-        $vparam = json_decode($vjson['params'],true);
-        $vdata = $vparam['vdata'];
+    // public static function uploadfile(){
+    //     $this->load->database();
+    //     $vjson = $this->input->post(NULL, TRUE);
+    //     $vparam = json_decode($vjson['params'],true);
+    //     $vdata = $vparam['vdata'];
 
-        $config['upload_path']          = FCPATH  . '../document/pdf_files/';
-        $config['file_name']            = str_replace('.', '', $vdata['PRNUMBER']);;
-        $config['allowed_types']        = 'pdf';
-        $config['max_size']             = 20480;
-        $config['max_width']            = 1024;
-        $config['overwrite'] = TRUE;
-        $this->load->library('upload', $config);
+    //     $config['upload_path']          = FCPATH  . '../document/pdf_files/';
+    //     $config['file_name']            = str_replace('.', '', $vdata['PRNUMBER']);;
+    //     $config['allowed_types']        = 'pdf';
+    //     $config['max_size']             = 20480;
+    //     $config['max_width']            = 1024;
+    //     $config['overwrite'] = TRUE;
+    //     $this->load->library('upload', $config);
 
-        $nama_file = $_FILES['file']['name'];
-        $ext = pathinfo($nama_file, PATHINFO_EXTENSION);
+    //     $nama_file = $_FILES['file']['name'];
+    //     $ext = pathinfo($nama_file, PATHINFO_EXTENSION);
 
-        $filepath = $config['upload_path'] . $config['file_name'] . '.' . $ext;
-        if (file_exists($filepath)) {
+    //     $filepath = $config['upload_path'] . $config['file_name'] . '.' . $ext;
+    //     if (file_exists($filepath)) {
 
-            unlink($filepath);
-        }
+    //         unlink($filepath);
+    //     }
 
-        if ( ! $this->upload->do_upload('file')) {
-            $hasil = array(
-                'success'=>'false',
-                'message' => $this->upload->display_errors()
-            );
+    //     if ( ! $this->upload->do_upload('file')) {
+    //         $hasil = array(
+    //             'success'=>'false',
+    //             'message' => $this->upload->display_errors()
+    //         );
 
-        }else{
-            $SQL = "
-                update SETTLEMENT_HEADER set LAMPIRAN='" . $config['file_name'] . '.' . $ext . "' where
-                PRNUMBER='" . $vdata['PRNUMBER'] . "'
-            ";
+    //     }else{
+    //         $SQL = "
+    //             update SETTLEMENT_HEADER set LAMPIRAN='" . $config['file_name'] . '.' . $ext . "' where
+    //             PRNUMBER='" . $vdata['PRNUMBER'] . "'
+    //         ";
 
-            $this->db->simple_query($SQL);
-                $hasil = array(
-                    'success'=>'true',
-                    'message' => 'upload image success'
-                );
-        }
+    //         $this->db->simple_query($SQL);
+    //             $hasil = array(
+    //                 'success'=>'true',
+    //                 'message' => 'upload image success'
+    //             );
+    //     }
 
-        return json_encode($hasil);
-    }
+    //     return json_encode($hasil);
+    // }
 }

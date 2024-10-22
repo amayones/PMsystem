@@ -317,8 +317,8 @@ Ext.define("TDK.MODREQUEST.approval_st.Capproval_st", {
       var me = this;
       var MODmain = me.getView();
       var GRIDmain = MODmain.query("grid[pid=GRIDapproval_st]")[0];
-      
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
+      
       var popup_revise = cmp.up("window");
       var FRM = popup_revise.query("form")[0];
 
