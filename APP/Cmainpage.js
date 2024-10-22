@@ -33,16 +33,16 @@ Ext.define("TDK.Cmainpage", {
         var hasil = COMP.run.gethide(vconfig.service_main + "reload", "", "POST", TDK_JWT);
         hasil.then(function (content) {
           var val = Ext.decode(content, true);
+          var valprofile = Ext.decode(val.profile, true)[0];
+          taskemail.start({
+            run: function () {
+              if (mainpage.check_email === true) {
+                return me.check_emailsend();
+              }
+            },
+            interval: 9000, // 9 detik
+          });
           if (val.success === "true") {
-            var valprofile = Ext.decode(val.profile, true)[0];
-            taskemail.start({
-              run: function () {
-                if (mainpage.check_email === true) {
-                  return me.check_emailsend();
-                }
-              },
-              interval: 9000, // 9 detik
-            });
             me.SetActivepanel(1);
             Vuserlogin.setHtml(valprofile.USERNAME);
             Vusergroup.setHtml(valprofile.USERGROUP);
