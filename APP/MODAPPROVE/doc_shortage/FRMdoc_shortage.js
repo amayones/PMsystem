@@ -5,9 +5,8 @@ Ext.define("TDK.MODAPPROVE.doc_shortage.FRMdoc_shortage", {
   reference: "FRMdoc_shortage",
   modal: true,
   title: "Settlement Details",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  controller: "Cdoc_shortage",
   //y: -110,
   width: mainpanel.getWidth() * 0.95,
   height: mainpanel.getHeight() * 0.95,
@@ -204,23 +203,6 @@ Ext.define("TDK.MODAPPROVE.doc_shortage.FRMdoc_shortage", {
                     successProperty: "success",
                   },
                 },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
-                      var vprofile = Ext.decode(TDK_PROFILE)[0];
-                      var FRM = Ext.ComponentQuery.query("FRMdoc_shortage form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                        DEPTCODE: vprofile.USERDEPT,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
-                  },
-                },
               },
               viewConfig: {},
               features: [
@@ -297,20 +279,6 @@ Ext.define("TDK.MODAPPROVE.doc_shortage.FRMdoc_shortage", {
                     rootProperty: "Rows",
                     totalProperty: "TotalRows",
                     successProperty: "success",
-                  },
-                },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var FRM = Ext.ComponentQuery.query("FRMdoc_shortage form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
                   },
                 },
               },
@@ -424,7 +392,7 @@ Ext.define("TDK.MODAPPROVE.doc_shortage.FRMdoc_shortage", {
           },
         },
         "-",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
     },
     {

@@ -68,9 +68,42 @@ Ext.define("TDK.MODAPPROVE.doc_st.Cdoc_st", {
       field_terbilang_diff.setValue(vdt.TERBILANG_DIFF);
 
       var GRIDitem = popup.query("grid[pid=GRIDdoc_st_item]")[0];
+      GRIDitem.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
+            var vprofile = Ext.decode(TDK_PROFILE)[0];
+            var dtval = FRMdoc_st.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDitem.getStore().load();
 
       var GRIDdoc_st_pr = popup.query("grid[pid=GRIDdoc_st_pr]")[0];
+      GRIDdoc_st_pr.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMdoc_st.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDdoc_st_pr.getStore().load();
 
       popup.show();
