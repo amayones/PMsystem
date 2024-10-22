@@ -31,10 +31,11 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
   },
   btrefresh_click: function (cmp) {
     try {
-      var FRMmain = cmp.up("window");
-      var GRIDmain = FRMmain.query("grid[pid=GRIDmapp_pr]")[0];
-      GRIDmain.getStore().load();
-      GRIDmain.updateLayout();
+      var FRMmain = cmp.up("form");
+      var panel = FRMmain.up();
+      var GRID = FRMmain.query("grid[pid=GRIDmapp_pr]")[0];
+      GRID.getStore().load();
+      GRID.updateLayout();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -44,7 +45,11 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-
+      var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {});
+      popup.query("button[pid=btapprove]")[0].on("click", this.FRMmapp_pr_approve_click, this, { xgrid: xgrid.up("panel")  });
+      popup.query("button[pid=btunposting]")[0].on("click", this.btunposting_click, this, { cmp: popup.query("button[pid=btunposting]")[0] });
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this, { cmp: popup.query("button[pid=btviewpdf]")[0] });
+      
       var params = Ext.encode({
         method: "process_data",
         module: "show_data",
@@ -57,7 +62,6 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
         if (val.success === "true") {
           var vheader = Ext.decode(val.vheader, true)[0];
           //deklarasi popup
-          var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr",{});
 
           var GRIDitem = popup.query("grid[pid=GRIDmapp_pr_item]")[0];
           GRIDitem.getStore().removeAll();
@@ -90,8 +94,8 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
           }
 
           PR_TERBILANG.setValue(vheader.TERBILANG);
+
           popup.show();
-          // COMP.run.getmodulepopup("FRMmapp_pr", "TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", mainpanel);
         } else {
           COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
         }
@@ -169,14 +173,14 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
   //     COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
   //   }
   //   },
-  FRMmapp_pr_approve_click: function (cmp) {
+  FRMmapp_pr_approve_click: function (cmp, e, options) {
     try {
       var me = this;
-      var FRMmain = cmp.up("window");
-      var GRIDmain = FRMmain.query("GRIDmapp_pr grid[pid=GRIDmapp_pr]")[0];
-      var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
+      var popup = cmp.up("window");
+      var GRID = options.xgrid;
+      var vdt = GRID.getSelectionModel().getSelection()[0].data;
 
-      var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {});
+      // var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {});
 
       var params = Ext.encode({
         method: "process_data",
@@ -195,7 +199,7 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
               if (val.success === "true") {
                 //
                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-                GRIDmain.getStore().load();
+                GRID.getStore().load();
                 popup.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
@@ -211,59 +215,20 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
   },
   btunposting_click: function (btn) {
     try {
-      var popup = Ext.define("TDK.MODAPPROVE.mapp_pr.FRMpopup_revise", {
-        extend: "Ext.window.Window",
-        alias: "widget.FRMpopup_revise",
-        reference: "FRMpopup_revise",
-        title: "Revise",
-        modal: true,
-        closeAction: "hide",
-        centered: true,
-        autoScroll: true,
-        controller: "Cmapp_pr",
-        width: mainpanel.getWidth() * 0.4,
-        height: mainpanel.getHeight() * 0.25,
-        layout: { type: "vbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        bodyBorder: false,
-        items: [
-          {
-            xtype: "form",
-            frame: false,
-            border: false,
-            bodyPadding: "5 5 5 5",
-            fieldDefaults: {
-              labelAlign: "left",
-              labelWidth: 85,
-            },
-            items: [
-              {
-                xtype: "container",
-                layout: "hbox",
-                margin: "5 5 5 0",
-                items: [{ xtype: "textarea", name: "REVISI", fieldLabel: "NOTE", width: 500, labelWidth: 50, fieldCls: "fieldinput", readOnly: false }],
-              },
-            ],
-          },
-        ],
-        tbar: [
-          //
-          "-",
-          { xtype: "button", pid: "FRMbtunposting", text: "Revise", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Revise PR", handler: "FRMbtunposting_click" },
-        ],
-      });
-      COMP.run.getmodulepopup("FRMpopup_revise", popup, this.getView());
+      var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMpopup_revise", {});
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this, { btrevise: popup.query("button[pid=btunposting]")[0], btapproval: btn });
+      popup.show();
     } catch (ex) {
       COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  FRMbtunposting_click: function () {
+  FRMbtunposting_click: function (btrevise, btapproval) {
     try {
       var me = this;
       var GRIDmain = Ext.ComponentQuery.query("GRIDmapp_pr grid[pid=GRIDmapp_pr]")[0];
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-      var popup = Ext.ComponentQuery.query("FRMmapp_pr")[0];
-      var popup_revise = Ext.ComponentQuery.query("FRMpopup_revise")[0];
+      var popup_approval = btapproval.up("window");
+      var popup_revise = btrevise.up("window");
       var FRM = Ext.ComponentQuery.query("FRMpopup_revise form")[0];
 
       var dtval = FRM.getValues(false, false, false, true);
@@ -289,7 +254,7 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
                 GRIDmain.getStore().load();
                 FRM.getForm().reset();
                 popup_revise.close();
-                popup.close();
+                popup_approval.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
               }

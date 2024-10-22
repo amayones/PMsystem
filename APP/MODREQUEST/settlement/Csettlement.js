@@ -71,116 +71,10 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
   },
   btsearch_pr_click: function (cmp) {
     try {
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      var popup = Ext.define("TDK.MODREQUEST.settlement.popup_selectpr", {
-        extend: "Ext.window.Window",
-        alias: "widget.popup_selectpr",
-        reference: "popup_selectpr",
-        title: "Select Payment Request",
-        modal: true,
-        closeAction: "destroy",
-        centered: true,
-        width: mainpanel.getWidth() * 0.8,
-        height: mainpanel.getHeight() * 0.75,
-        layout: { type: "hbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        bodyPadding: "0 0 0 0",
-        items: [
-          {
-            xtype: "grid",
-            pid: "GRIDpopup_selectpr",
-            emptyText: "No Matching Records",
-            plugins: ["filterfield"],
-            flex: 1,
-            store: {
-              autoLoad: true,
-              remoteSort: true,
-              remoteFilter: true,
-              pageSize: 20,
-              fields: [
-                { name: "DEPTCODE", type: "string" },
-                { name: "DEPTNAME", type: "string" },
-                { name: "PARTCODE", type: "string" },
-                { name: "PARTNAME", type: "string" },
-                { name: "BUDGET_TYPE", type: "string" },
-                { name: "BUDGET_COA", type: "string" },
-                { name: "RATE_USD", type: "float" },
-                { name: "SALDO_USD", type: "float" },
-                { name: "SALDO_IDR", type: "float" },
-                { name: "HARGA_USD", type: "float" },
-                { name: "HARGA_IDR", type: "float" },
-                { name: "MAX_QTY", type: "float" },
-                { name: "TOTAL_USD", type: "float" },
-                { name: "TOTAL_IDR", type: "float" },
-                {
-                  name: "PARTCOA",
-                  type: "string",
-                  calculate: function (data) {
-                    return data.BUDGET_COA;
-                  },
-                },
-              ],
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "settlement/settlements",
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
-                },
-              },
-              listeners: {
-                beforeload: function (store, operation, eOpts) {
-                  try {
-                    var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
-                    var vprofile = Ext.decode(TDK_PROFILE)[0];
-                    operation.setParams({
-                      method: "read_pending",
-                      DEPTCODE: vprofile.USERDEPT,
-                    });
-                  } catch (ex) {
-                    COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-                  }
-                },
-              },
-            },
-            columns: [
-              { header: "DEPARTMENT", dataIndex: "PRDEPTNAME", sortable: true, width: 150, filter: { xtype: "textfield" } },
-              { header: "DATE", dataIndex: "PRDATE", sortable: true, width: 80, filter: { xtype: "textfield" } },
-              { header: "PRNUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", sortable: true, width: 200, filter: { xtype: "textfield" } },
-              { header: "PO/INVOICE", dataIndex: "PRPOINVOICE", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "REMARK", dataIndex: "PRREMARK", sortable: true, width: 200, filter: { xtype: "textfield" } },
-
-              { header: "CURR", dataIndex: "PRCURR", sortable: true, width: 80, filter: { xtype: "textfield" } },
-              { header: "AMOUNT", dataIndex: "PRAMOUNT", sortable: true, align: "right", renderer: "formatamount", width: 150, filter: { xtype: "textfield" } },
-            ],
-            bbar: {
-              xtype: "pagingtoolbar",
-              displayInfo: true,
-              displayMsg: "Displaying topics {0} - {1} of {2}",
-              emptyMsg: "No topics to display",
-            },
-            // listeners: {
-            //   itemdblClick: "GRIDpopup_selectpr_itemdblclick",
-            // },
-          },
-        ],
-      });
-      var createPopup = Ext.create(popup);
-      var GRID = createPopup.query("grid")[0];
-      // grid.on("itemdblclick", function (view, record, item, index, e, eOpts) {
-      // });
-      // console.log(cmp.up("window"));
-
+      var popup = Ext.create("TDK.MODREQUEST.settlement.popup_selectpr");
+      var GRID = popup.query("grid")[0];
       GRID.on("itemdblclick", this.GRIDpopup_selectpr_itemdblclick, this, { cmp: GRID, cmpparent: cmp.up("window") });
-      createPopup.show();
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -515,84 +409,23 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
     try {
       xgrid.getSelectionModel().select(rowIndex);
       var vdt = rec.data;
-      var me = this;
-
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      var popup = Ext.define("TDK.MODREQUEST.settlement.popup_history", {
-        extend: "Ext.window.Window",
-        alias: "widget.popup_history",
-        reference: "popup_history",
-        title: "Document History",
-        modal: true,
-        closeAction: "destroy",
-        centered: true,
-        width: mainpanel.getWidth() * 0.8,
-        height: mainpanel.getHeight() * 0.7,
-        layout: { type: "vbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        items: [
-          {
-            xtype: "grid",
-            pid: "GRIDpopup_history",
-            emptyText: "No Matching Records",
-            flex: 1,
-            plugins: ["filterfield"],
-            viewConfig: {
-              enableTextSelection: true,
-            },
-            store: {
-              autoLoad: true,
-              remoteSort: true,
-              remoteFilter: true,
-              pageSize: 15,
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "settlement/settlements",
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
-                },
-              },
-              listeners: {
-                beforeload: function (store, operation, eOpts) {
-                  try {
-                    operation.setParams({
-                      method: "read_history",
-                      vdata: Ext.encode(vdt),
-                    });
-                  } catch (ex) {
-                    COMP.TipToast.msgbox("Error", ex.massage, { cls: "danger", delay: 3000 });
-                  }
-                },
-              },
-            },
-            columns: [
-              { header: "PR NUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "REMARK", dataIndex: "REMARK", sortable: true, width: 300, filter: { xtype: "textfield" } },
-              { header: "CATEGORY", dataIndex: "CATEGORY", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "CREATE BY", dataIndex: "SYSCREATEUSER", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-            ],
-            bbar: {
-              xtype: "pagingtoolbar",
-              displayInfo: true,
-              displayMsg: "Displaying topics {0} - {1} of {2}",
-              emptyMsg: "No topics to display",
-            },
-            listeners: {
-              //
-            },
-          },
-        ],
-      });
-      var createPopup = Ext.create(popup);
-      createPopup.show();
+      var popup = Ext.create("TDK.MODREQUEST.settlement.FRMpopup_history",{});
+      GRIDpopup_history = popup.query("grid[pid=GRIDpopup_history]")[0];
+      GRIDpopup_history.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            operation.setParams({
+              method: "read_history",
+              vdata: Ext.encode(vdt),
+            });
+          } catch (ex) {
+            COMP.TipToast.msgbox("Error", ex.massage, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      popup.show();
       // COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });

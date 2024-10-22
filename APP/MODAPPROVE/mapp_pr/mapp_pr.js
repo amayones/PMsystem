@@ -24,7 +24,7 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.mapp_pr", {
         items: [
           //
           { xtype: "GRIDmapp_pr" },
-          { xtype: "FRMmapp_pr" },
+          // { xtype: "FRMmapp_pr" },
         ],
       });
   

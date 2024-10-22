@@ -5,9 +5,8 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {
   reference: "FRMmapp_pr",
   modal: true,
   title: "Approval Document PR",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  controller: "Cmapp_pr",
   //y: -110,
   width: mainpanel.getWidth() * 0.98,
   height: mainpanel.getHeight() * 0.98,
@@ -167,11 +166,14 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {
         {
           header: "AMOUNT",
           dataIndex: "CURR_AMOUNT",
-          renderer: "formatamount",
           align: "right",
           sortable: true,
           width: 150,
           summaryType: "sum",
+          renderer: function (value) {
+            var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+            return text;
+          },
           summaryRenderer: function (value, summaryData, dataIndex) {
             var val = Ext.util.Format.number(value, "0,000.00/i");
             return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
@@ -221,11 +223,11 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve PR", handler: "FRMmapp_pr_approve_click" },
-        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise PR", handler: "btunposting_click" },
+        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve PR" },
+        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise PR" },
         "-",
         "->",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },

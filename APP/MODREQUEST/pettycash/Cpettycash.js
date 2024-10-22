@@ -213,81 +213,23 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
   btsearch_vendor_click: function (btn) {
     try {
       var me = this;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      var popup = Ext.define("TDK.MODREQUEST.pettycash.popup_btsupplier", {
-        extend: "Ext.window.Window",
-        alias: "widget.popup_btsupplier",
-        reference: "popup_btsupplier",
-        title: "Select Vendor/Supplier",
-        modal: true,
-        closeAction: "destroy",
-        centered: true,
-        width: mainpanel.getWidth() * 0.8,
-        height: mainpanel.getHeight() * 0.7,
-        layout: { type: "vbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        items: [
-          {
-            xtype: "grid",
-            pid: "GRIDpopup_btsupplier",
-            emptyText: "No Matching Records",
-            autoScroll: true,
-            flex: 1,
-            plugins: ["filterfield"],
-            viewConfig: {
-              enableTextSelection: true,
-            },
-            store: {
-              autoLoad: true,
-              remoteSort: true,
-              remoteFilter: true,
-              pageSize: 15,
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "supplier/suppliers",
-                extraParams: {
-                  module: "read_data",
-                },
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
-                },
-              },
-            },
-            columns: [
-              { header: "KODE", dataIndex: "SUPCODE", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "NAME", dataIndex: "SUPNAME", sortable: true, width: 300, filter: { xtype: "textfield" } },
-              { header: "ALAMAT", dataIndex: "SUPADDRESS", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-            ],
-            bbar: {
-              xtype: "pagingtoolbar",
-              displayInfo: true,
-              displayMsg: "Total Data {2}",
-              emptyMsg: "No topics to display",
-            },
-            listeners: {
-              itemdblclick: function (grid, rec) {
-                var FRMpettycash = btn.up("window");
-                var FRMpopup = grid.up("window");
-                var FRM = FRMpettycash.query("form")[0];
-                FRM.getForm().setValues({
-                  PRSUPCODE: rec.data.SUPCODE,
-                  PRSUPNAME: rec.data.SUPNAME,
-                });
-                FRMpopup.close();
-              },
-            },
-          },
-        ],
-      });
-      var createPopup = Ext.create(popup);
-      createPopup.show();
+      var popup = Ext.create("TDK.MODREQUEST.pettycash.FRMpopup_btsupplier");
+      var GRIDpopup_btsupplier = popup.query("grid[pid=GRIDpopup_btsupplier]")[0];
+      GRIDpopup_btsupplier.on(
+        "itemdblclick",
+        function (grid, rec) {
+          var FRMpettycash = btn.up("window");
+          var FRMpopup = grid.up("window");
+          var FRM = FRMpettycash.query("form")[0];
+          FRM.getForm().setValues({
+            PRSUPCODE: rec.data.SUPCODE,
+            PRSUPNAME: rec.data.SUPNAME,
+          });
+          FRMpopup.close();
+        },
+        this
+      );
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -551,85 +493,23 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
     try {
       xgrid.getSelectionModel().select(rowIndex);
       var vdt = rec.data;
-      var me = this;
-
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      var popup = Ext.define("TDK.MODREQUEST.pettycash.popup_history", {
-        extend: "Ext.window.Window",
-        alias: "widget.popup_history",
-        reference: "popup_history",
-        title: "Document History",
-        modal: true,
-        closeAction: "destroy",
-        centered: true,
-        width: mainpanel.getWidth() * 0.8,
-        height: mainpanel.getHeight() * 0.7,
-        layout: { type: "vbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        items: [
-          {
-            xtype: "grid",
-            pid: "GRIDpopup_history",
-            emptyText: "No Matching Records",
-            flex: 1,
-            plugins: ["filterfield"],
-            viewConfig: {
-              enableTextSelection: true,
-            },
-            store: {
-              autoLoad: true,
-              remoteSort: true,
-              remoteFilter: true,
-              pageSize: 15,
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "pettycash/pettycashs",
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
-                },
-              },
-              listeners: {
-                beforeload: function (store, operation, eOpts) {
-                  try {
-                    operation.setParams({
-                      method: "read_history",
-                      vdata: Ext.encode(vdt),
-                    });
-                  } catch (ex) {
-                    COMP.TipToast.msgbox("Error", ex.massage, { cls: "danger", delay: 2000 });
-                  }
-                },
-              },
-            },
-            columns: [
-              { header: "PR NUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "REMARK", dataIndex: "REMARK", sortable: true, width: 300, filter: { xtype: "textfield" } },
-              { header: "CATEGORY", dataIndex: "CATEGORY", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "CREATE BY", dataIndex: "SYSCREATEUSER", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-            ],
-            bbar: {
-              xtype: "pagingtoolbar",
-              displayInfo: true,
-              displayMsg: "Displaying topics {0} - {1} of {2}",
-              emptyMsg: "No topics to display",
-            },
-            listeners: {
-              //
-            },
-          },
-        ],
-      });
-      var createPopup = Ext.create(popup);
-      createPopup.show();
-      // COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
+      var popup = Ext.create("TDK.MODREQUEST.pettycash.FRMpopup_history", {});
+      var GRIDpopup_history = popup.query("grid[pid=GRIDpopup_history]")[0];
+      GRIDpopup_history.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            operation.setParams({
+              method: "read_history",
+              vdata: Ext.encode(vdt),
+            });
+          } catch (ex) {
+            COMP.TipToast.msgbox("Error", ex.massage, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
