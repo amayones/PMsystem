@@ -3,7 +3,7 @@ Ext.onReady(function () {
   Ext.Loader.setPath("COMP", "js/component");
   Ext.Loader.setPath("POPUP", "APP/ACLASS");
   Ext.Loader.setPath("APP_PATH", "APP");
-  Ext.Loader.setPath("Ext.ux", "js/ux"); 
+  Ext.Loader.setPath("Ext.ux", "js/ux");
 
   var currentDomain = window.location.protocol + "//" + window.location.host;
   Ext.define("vconfig", {
@@ -15,6 +15,7 @@ Ext.onReady(function () {
     basepath: Ext.getWin().dom.location.href,
 
     base_url: currentDomain,
+    lampiran: Ext.getWin().dom.location.href + "document/pdf_files/",
     service_main: currentDomain + "/petty_cash/apservice/",
     service_url: currentDomain + "/petty_cash/apservice/auth",
     service_api: currentDomain + "/petty_cash/apservice/",
