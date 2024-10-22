@@ -16,7 +16,7 @@ Ext.define("TDK.MODFINANCE.mcostcenter.mcostcenter", {
       layout: "card",
       frame: false,
       border: false,
-      items: [{ xtype: "GRIDmcostcenter" }, { xtype: "FRMmcostcenter" }],
+      items: [{ xtype: "GRIDmcostcenter" }],
     });
 
     this.callParent(arguments);

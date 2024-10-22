@@ -67,21 +67,30 @@ class Mmcostcenter extends Model
     {
         $vdata = json_decode($param['data'], true);
         $field = [
-            'CCODE' => $vdata['CCODE'],
-            'CNAME' => $vdata['CNAME'],
+            'CTCODE' => $vdata['CTCODE'],
+            'CTNAME' => $vdata['CTNAME'],
             'SYSCREATEUSER' => $param['VUSERNAME'],
             'SYSCREATEDATE' => DB::raw('GETDATE()')
         ];
-
+        $isExist =  DB::table('MCOSTCENTER')->where("CTCODE", $vdata['CTCODE'])->first();
+        if ($isExist) {
+            DB::table('MCOSTCENTER')
+            ->where("CTCODE", $vdata['CTCODE'])
+            ->update(array_filter($field));
+            return json_encode([
+                'success' => 'true',
+                'message' => 'Kode sudah ada, deskripsi berhasil diubah'
+            ]);
+        }
         $inserted = DB::table('MCOSTCENTER')->insert(array_filter($field));
         if (!$inserted) {
             $out = [
-                'success' => false,
+                'success' => 'false',
                 'message' => 'Insert Data Failed'
             ];
         } else {
             $out = [
-                'success' => true,
+                'success' => 'true',
                 'message' => 'Insert Data Success'
             ];
         }
@@ -91,23 +100,23 @@ class Mmcostcenter extends Model
     {
         $vdata = json_decode($param['data'], true);
         $field = [
-            'CCODE' => $vdata['CCODE'],
-            'CNAME' => $vdata['CNAME'],
+            'CTCODE' => $vdata['CTCODE'],
+            'CTNAME' => $vdata['CTNAME'],
             'SYSCREATEUSER' => $param['VUSERNAME'],
             'SYSCREATEDATE' => DB::raw('GETDATE()')
         ];
         $inserted = DB::table('MCOSTCENTER')
             ->where('CTID', $vdata['CTID'])
-            ->insert(array_filter($field));
+            ->update(array_filter($field));
         if (!$inserted) {
             $out = [
-                'success' => false,
-                'message' => 'Insert Data Failed'
+                'success' => 'false',
+                'message' => 'Update Data Failed'
             ];
         } else {
             $out = [
-                'success' => true,
-                'message' => 'Insert Data Success'
+                'success' => 'true',
+                'message' => 'Update Data Success'
             ];
         }
 
@@ -129,17 +138,16 @@ class Mmcostcenter extends Model
     public static function deletecc($param)
     {
         $vdata = json_decode($param['data'], true);
-
-        $deleted = DB::table('MCOSTCENTER')->where('CTID', $vdata['CTID'])->delete();
+        $deleted = DB::table('MCOSTCENTER')->where('CTID', $vdata)->delete();
 
         if (!$deleted) {
             $out = [
-                'success' => false,
+                'success' => 'false',
                 'message' => 'Delete Data Failed'
             ];
         } else {
             $out = [
-                'success' => true,
+                'success' => 'true',
                 'message' => 'Delete Data Success'
             ];
         }
