@@ -49,12 +49,12 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       });
       var popup = Ext.create("TDK.MODREQUEST.pettycash.FRMpettycash", {});
       // popup declaration
-      popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this, { cmp: popup.query("button[pid=btadditem]")[0] });
-      popup.query("button[pid=btsearch_vendor]")[0].on("click", this.btsearch_vendor_click, this, { cmp: popup.query("button[pid=btsearch_vendor]")[0] });
-      popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_input_click, this, { cmp: popup.query("button[pid=btnew_input]")[0] });
-      popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this, { cmp: popup.query("button[pid=btsavepr]")[0] });
-      popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this, { cmp: popup.query("button[pid=btposting]")[0] });
-      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this, { cmp: popup.query("button[pid=btviewpdf]")[0] });
+      popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this);
+      popup.query("button[pid=btsearch_vendor]")[0].on("click", this.btsearch_vendor_click, this);
+      popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_input_click, this);
+      popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
+      popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this);
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
 
       // popup.query("button[pid=btdelete]").on("click", this.btrejectdokumen_click.bind(this, Mainmodule), this);
 
@@ -276,13 +276,13 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       // deklarasi popup
       var popup = Ext.create("TDK.MODREQUEST.pettycash.FRMpettycash", {});
 
-      popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this, { cmp: popup.query("button[pid=btadditem]")[0] });
-      popup.query("button[pid=btsearch_vendor]")[0].on("click", this.btsearch_vendor_click, this, { cmp: popup.query("button[pid=btsearch_vendor]")[0] });
-      popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_input_click, this, { cmp: popup.query("button[pid=btnew_input]")[0] });
-      popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this, { cmp: popup.query("button[pid=btsavepr]")[0] });
-      popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this, { cmp: popup.query("button[pid=btposting]")[0] });
-      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this, { cmp: popup.query("button[pid=btviewpdf]")[0] });
-      popup.query("button[pid=btdelete]")[0].on("click", this.btrejectdokumen_click, this, { xgrid: xgrid.up("panel") });
+      popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this);
+      popup.query("button[pid=btsearch_vendor]")[0].on("click", this.btsearch_vendor_click, this);
+      popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_input_click, this);
+      popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
+      popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this);
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
+      popup.query("button[pid=btdelete]")[0].on("click", this.btrejectdokumen_click, this);
 
       var params = Ext.encode({
         method: "process_data",
@@ -388,9 +388,10 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
   btrejectdokumen_click: function (cmp, e, options) {
     try {
       var me = this;
+      var MODmain = me.getView()
       var popup = cmp.up("window");
       var FRM = popup.query("form")[0];
-      var GRID = options.xgrid;
+      var GRID = MODmain.query("grid[pid=GRIDpettycash]")[0];
 
       var vdt = FRM.getValues(false, false, false, true);
 

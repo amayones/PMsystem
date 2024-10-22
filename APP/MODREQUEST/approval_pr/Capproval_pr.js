@@ -46,9 +46,9 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
       var vdt = xgrid.getStore().getAt(rowIndex).data;
 
       var popup = Ext.create("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {});
-      popup.query("button[pid=btapprove]")[0].on("click", this.FRMapproval_pr_approve_click, this, { cmp: popup.query("button[pid=btapprove]")[0], xgrid: xgrid });
-      popup.query("button[pid=btunpostFRMapproval_pr_popup_btunposting_clicking]")[0].on("click", this.FRMapproval_pr_popup_btunposting_click, this, { cmp: popup.query("button[pid=btunpostFRMapproval_pr_popup_btunposting_clicking]")[0] });
-      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this, { cmp: popup.query("button[pid=btviewpdf]")[0] });
+      popup.query("button[pid=btapprove]")[0].on("click", this.FRMapproval_pr_approve_click, this );
+      popup.query("button[pid=btunpostFRMapproval_pr_popup_btunposting_clicking]")[0].on("click", this.FRMapproval_pr_popup_btunposting_click, this);
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
 
       var GRIDitem = popup.query("grid[pid=GRIDapproval_pr_item]")[0];
       GRIDitem.getStore().removeAll();
@@ -197,17 +197,14 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  FRMbtunposting_click: function (btrevise, btapproval) {
+  FRMbtunposting_click: function (cmp) {
     try {
       var me = this;
-      var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_pr grid[pid=GRIDapproval_pr]")[0];
+      var MODmain = me.getView();
+      var GRIDmain = MODmain.query("grid[pid=GRIDapproval_pr]")[0];
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-      var popup_approval = btapproval.up("window");
-      var popup_revise = btrevise.up("window");
+      var popup_revise = cmp.up("window");
       var FRM = popup_revise.query("form")[0];
-      console.log([
-        popup_approval, popup_revise
-      ]);
       
       var dtval = FRM.getValues(false, false, false, true);
       dtval.PRNUMBER = vdt.PRNUMBER;
@@ -278,7 +275,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
   FRMapproval_pr_popup_btunposting_click: function (btn) {
     try {
       var popup = Ext.create("TDK.MODREQUEST.approval_pr.FRMpopup_revise", {});
-      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this, { btrevise: popup.query("button[pid=btunposting]")[0], btapproval:btn });
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
       popup.show();
     } catch (ex) {
       COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
