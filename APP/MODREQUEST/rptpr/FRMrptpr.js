@@ -109,9 +109,10 @@ Ext.define("TDK.MODREQUEST.rptpr.FRMrptpr", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (e, el, eOpts) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMrptpr form")[0];
+                      var cmp = Ext.getCmp(el.id);
+                      var FRM = cmp.up("window").query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -278,7 +279,7 @@ Ext.define("TDK.MODREQUEST.rptpr.FRMrptpr", {
           },
         },
         "-",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },

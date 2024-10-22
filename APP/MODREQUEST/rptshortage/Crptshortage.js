@@ -31,7 +31,9 @@ Ext.define("TDK.MODREQUEST.rptshortage.Crptshortage", {
   },
   btrefresh_click: function () {
     try {
-      var GRIDmain = Ext.ComponentQuery.query("GRIDrptshortage grid[pid=GRIDrptshortage]")[0];
+      var me = this;
+      var Mainmodule = me.getView();
+      var GRIDmain = Mainmodule.query("grid[pid=GRIDrptshortage]")[0];
       GRIDmain.getStore().load();
       GRIDmain.updateLayout();
     } catch (ex) {
@@ -42,8 +44,11 @@ Ext.define("TDK.MODREQUEST.rptshortage.Crptshortage", {
     try {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
+      var popup = Ext.create("TDK.MODREQUEST.rptshortage.FRMrptshortage");
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      var FRMrptshortage = Ext.ComponentQuery.query("FRMrptshortage form")[0];
+      var btviewpdf = popup.query("button[pid='btviewpdf']")[0];
+      btviewpdf.on("click", this.btviewpdf_click, this);
+      var FRMrptshortage = popup.query("form")[0];
       FRMrptshortage.getForm().reset();
       FRMrptshortage.getForm().setValues(vdt);
       FRMrptshortage.getForm().setValues({
@@ -53,23 +58,58 @@ Ext.define("TDK.MODREQUEST.rptshortage.Crptshortage", {
         LAMPIRAN: vdt.LAMPIRAN,
       });
 
-      var tabpanel_FRMrptshortage = Ext.ComponentQuery.query("FRMrptshortage tabpanel[pid=tabpanel_FRMrptshortage]")[0];
+      var tabpanel_FRMrptshortage = popup.query("tabpanel[pid=tabpanel_FRMrptshortage]")[0];
       tabpanel_FRMrptshortage.setActiveItem(0);
 
-      var field_terbilang = Ext.ComponentQuery.query("FRMrptshortage field[name=PR_TERBILANG]")[0];
+      var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
       field_terbilang.setValue(vdt.TERBILANG);
 
-      var field_terbilang_diff = Ext.ComponentQuery.query("FRMrptshortage field[name=PR_TERBILANG_DIF]")[0];
+      var field_terbilang_diff = popup.query("field[name=PR_TERBILANG_DIF]")[0];
       field_terbilang_diff.setValue(vdt.TERBILANG_DIF);
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMrptshortage grid[pid=GRIDrptshortage_item]")[0];
-      GRIDitem.getStore().load();
+      var GRIDrptshortage_item = popup.query("grid[pid=GRIDrptshortage_item]")[0];
+      GRIDrptshortage_item.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
+            var vprofile = Ext.decode(TDK_PROFILE)[0];
+            var dtval = FRMrptshortage.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      GRIDrptshortage_item.getStore().load();
 
-      var GRIDrptshortage_pr = Ext.ComponentQuery.query("FRMrptshortage grid[pid=GRIDrptshortage_pr]")[0];
+      var GRIDrptshortage_pr = popup.query("grid[pid=GRIDrptshortage_pr]")[0];
+      GRIDrptshortage_pr.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
+            var vprofile = Ext.decode(TDK_PROFILE)[0];
+            var dtval = FRMrptshortage.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDrptshortage_pr.getStore().load();
 
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      COMP.run.getmodulepopup("FRMrptshortage", "TDK.MODREQUEST.rptshortage.FRMrptshortage", mainpanel);
+      return popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -77,91 +117,21 @@ Ext.define("TDK.MODREQUEST.rptshortage.Crptshortage", {
   GRIDrptshortage_historyclick: function (xgrid, rowIndex, colIndex, e, d, rec) {
     try {
       xgrid.getSelectionModel().select(rowIndex);
-      var vdt = rec.data;
       var me = this;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      var popup = Ext.define("TDK.MODREQUEST.rptshortage.popup_history", {
-        extend: "Ext.window.Window",
-        alias: "widget.popup_history",
-        reference: "popup_history",
-        title: "Document History",
-        modal: true,
-        closeAction: "destroy",
-        centered: true,
-        width: mainpanel.getWidth() * 0.8,
-        height: mainpanel.getHeight() * 0.7,
-        layout: { type: "vbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        items: [
-          {
-            xtype: "grid",
-            pid: "GRIDpopup_history",
-            emptyText: "No Matching Records",
-            flex: 1,
-            plugins: ["filterfield"],
-            viewConfig: {
-              enableTextSelection: true,
-            },
-            store: {
-              autoLoad: true,
-              remoteSort: true,
-              remoteFilter: true,
-              pageSize: 15,
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "settlement/settlements",
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
-                },
-              },
-              listeners: {
-                beforeload: function (store, operation, eOpts) {
-                  try {
-                    operation.setParams({
-                      method: "read_history",
-                      vdata: Ext.encode(vdt),
-                    });
-                  } catch (ex) {
-                    COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                  }
-                },
-              },
-            },
-            columns: [
-              { header: "PR NUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "REMARK", dataIndex: "REMARK", sortable: true, width: 300, filter: { xtype: "textfield" } },
-              { header: "CATEGORY", dataIndex: "CATEGORY", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "CREATE BY", dataIndex: "SYSCREATEUSER", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-            ],
-            bbar: {
-              xtype: "pagingtoolbar",
-              displayInfo: true,
-              displayMsg: "Displaying topics {0} - {1} of {2}",
-              emptyMsg: "No topics to display",
-            },
-            listeners: {
-              //
-            },
-          },
-        ],
-      });
-      COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
+      var popup = Ext.create("TDK.MODREQUEST.rptshortage.popup_history");
+      var GRID = popup.query("grid[pid=GRIDpopup_history]")[0];
+
+      GRID.getStore().nvdata = rec.data;
+      return popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btpdf_click: function () {
+  btviewpdf_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMrptshortage form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var dtval = FRM.getValues(false, false, false, true);
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;
@@ -175,7 +145,7 @@ Ext.define("TDK.MODREQUEST.rptshortage.Crptshortage", {
         module: "pdf",
         vdata: Ext.encode(dtval),
       });
-      var hasil = COMP.run.getservice(vconfig.service_api + "settlement/settlement", params, "POST", me.var_global.jwt);
+      var hasil = COMP.run.getservice(vconfig.service_api + "settlement/settlements", params, "POST", me.var_global.jwt);
       hasil.then(function (content) {
         var val = Ext.decode(content, true);
         try {

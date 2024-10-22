@@ -5,9 +5,8 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.FRMrpt_outstanding_pr", {
   reference: "FRMrpt_outstanding_pr",
   modal: true,
   title: "Payment Request Detail",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  controller: "Crpt_outstanding_pr",
   //y: -110,
   width: mainpanel.getWidth() * 0.95,
   height: mainpanel.getHeight() * 0.95,
@@ -109,9 +108,10 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.FRMrpt_outstanding_pr", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (e, el, eOpts) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMrpt_outstanding_pr form")[0];
+                      var cmp = Ext.getCmp(el.id);
+                      var FRM = cmp.up("window").query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -280,7 +280,7 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.FRMrpt_outstanding_pr", {
           },
         },
         "-",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },
