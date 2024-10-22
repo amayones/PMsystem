@@ -222,7 +222,7 @@ class C_home extends Controller
 
         $mainData = json_decode($hasil, true);
         if ($mainData[0]['success'] == 'false') {
-            return response()->json(['error' => 'No email data available']);
+            return false;
         }
         $dtEmail = json_decode($mainData[0]['pemail'], true);
         $dtHeader = json_decode($mainData[0]['pheader'], true)[0];

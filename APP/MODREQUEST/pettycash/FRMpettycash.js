@@ -204,7 +204,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
                   click: function (cmp) {
                     try {
                       var FRMmain = cmp.up("window");
-                      var FRM = FRMmain.query("form")[0];                      
+                      var FRM = FRMmain.query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -347,7 +347,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
                   var me = this;
                   var vdt = xgrid.getStore().getAt(rowIndex).data;
                   var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-            
+
                   Ext.MessageBox.confirm(
                     "Cancel Data",
                     "Confirm Cancel item ",
@@ -566,11 +566,14 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
         {
           header: "AMOUNT",
           dataIndex: "CURR_AMOUNT",
-          renderer: "formatamount",
           align: "right",
           sortable: true,
           width: 150,
           summaryType: "sum",
+          renderer: function (value) {
+            var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+            return text;
+          },
           summaryRenderer: function (value, summaryData, dataIndex) {
             var val = Ext.util.Format.number(value, "0,000.00/i");
             console.log(val);
