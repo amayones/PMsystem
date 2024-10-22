@@ -43,15 +43,16 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
           xgrid.getSelectionModel().select(rowIndex);
           var me = this;
           var vdt = xgrid.getStore().getAt(rowIndex).data;
-          var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-    
-          var GRIDitem = Ext.ComponentQuery.query("FRMapproval_pr grid[pid=GRIDapproval_pr_item]")[0];
+
+          var popup = Ext.create("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {});
+
+          var GRIDitem = popup.query("grid[pid=GRIDapproval_pr_item]")[0];
           GRIDitem.getStore().removeAll();
           GRIDitem.getStore().commitChanges();
-          var PR_TERBILANG = Ext.ComponentQuery.query("FRMapproval_pr [name=PR_TERBILANG]")[0];
+          var PR_TERBILANG = popup.query("[name=PR_TERBILANG]")[0];
           PR_TERBILANG.setValue("");
     
-          var FRM = Ext.ComponentQuery.query("FRMapproval_pr form")[0];
+          var FRM = popup.query("form")[0];
           FRM.getForm().reset();
     
           var params = Ext.encode({
@@ -90,7 +91,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
     
               PR_TERBILANG.setValue(vheader.TERBILANG);
     
-              COMP.run.getmodulepopup("FRMapproval_pr", "TDK.MODREQUEST.approval_pr.FRMapproval_pr", mainpanel);
+              popup.show();
             } else {
               COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
             }

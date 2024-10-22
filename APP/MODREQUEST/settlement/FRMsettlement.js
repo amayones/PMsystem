@@ -133,8 +133,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                 el: {
                   click: function (cmp) {
                     try {
-                      var FRMmanin = cmp.up("window");
-                      var FRM = FRMmanin.query("form")[0];
+                      var FRMmain = cmp.up("window");
+                      var FRM = FRMmain.query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -156,6 +156,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
               buttonOnly: true,
               hideLabel: true,
               accept: ".pdf",
+              width: 83,
               listeners: {
                 change: function (field, value) {
                   try {
@@ -559,11 +560,14 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
@@ -669,15 +673,19 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
                   },
+                 
                 },
               ],
 

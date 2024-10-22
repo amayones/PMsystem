@@ -225,8 +225,8 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
               xtype: "fileuploadfield",
               buttonOnly: true,
               hideLabel: true,
-              width: 83,
               accept: ".pdf",
+              width: 83,
               listeners: {
                 change: function (field, value) {
                   try {
