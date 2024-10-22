@@ -219,11 +219,11 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve PR", handler: "FRMapproval_pr_approve_click" },
-        { xtype: "button", pid: "btunpostFRMapproval_pr_popup_btunposting_clicking", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise PR", handler: "FRMapproval_pr_popup_btunposting_click" },
+        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve PR" },
+        { xtype: "button", pid: "btunpostFRMapproval_pr_popup_btunposting_clicking", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise PR" },
         "-",
         "->",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },
