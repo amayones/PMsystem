@@ -24,7 +24,6 @@ Ext.define("TDK.MODFINANCE.paid_shortage.paid_shortage", {
         items: [
           //
           { xtype: "GRIDpaid_shortage" },
-          { xtype: "FRMpaid_shortage" },
         ],
       });
   

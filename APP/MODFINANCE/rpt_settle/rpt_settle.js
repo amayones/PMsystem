@@ -25,8 +25,6 @@ Ext.define("TDK.MODFINANCE.rpt_settle.rpt_settle", {
       items: [
         //
         { xtype: "GRIDrpt_settle" },
-        { xtype: "FRMrpt_settle" },
-        { xtype: "FRMrpt_settle_history" },
       ],
     });
 

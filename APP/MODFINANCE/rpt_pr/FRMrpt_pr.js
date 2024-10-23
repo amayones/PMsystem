@@ -5,9 +5,8 @@ Ext.define("TDK.MODFINANCE.rpt_pr.FRMrpt_pr", {
   reference: "FRMrpt_pr",
   modal: true,
   title: "Payment Request Detail",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  controller: "Crpt_pr",
   //y: -110,
   width: mainpanel.getWidth() * 0.95,
   height: mainpanel.getHeight() * 0.95,
@@ -110,9 +109,9 @@ Ext.define("TDK.MODFINANCE.rpt_pr.FRMrpt_pr", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (cmp) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMrpt_pr form")[0];
+                      var FRM = Ext.ComponentQuery.query("FRMrpt_settle form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -281,7 +280,7 @@ Ext.define("TDK.MODFINANCE.rpt_pr.FRMrpt_pr", {
           },
         },
         "-",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },

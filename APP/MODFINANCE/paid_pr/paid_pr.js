@@ -24,7 +24,6 @@ Ext.define("TDK.MODFINANCE.paid_pr.paid_pr", {
         items: [
           //
           { xtype: "GRIDpaid_pr" },
-          { xtype: "FRMpaid_pr" },
         ],
       });
   

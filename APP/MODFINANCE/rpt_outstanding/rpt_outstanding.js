@@ -25,8 +25,6 @@ Ext.define("TDK.MODFINANCE.rpt_outstanding.rpt_outstanding", {
         items: [
           //
           { xtype: "GRIDrpt_outstanding" },
-          { xtype: "FRMrpt_outstanding" },
-          { xtype: "FRMrpt_outstanding_history" },
         ],
       });
   

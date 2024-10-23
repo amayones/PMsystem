@@ -7,7 +7,6 @@ Ext.define("TDK.MODFINANCE.paid_pr.FRMpaid_pr", {
   title: "Document Details",
   closeAction: "hide",
   centered: true,
-  controller: "Cpaid_pr",
   //y: -110,
   width: mainpanel.getWidth() * 0.98,
   height: mainpanel.getHeight() * 0.98,
@@ -55,8 +54,7 @@ Ext.define("TDK.MODFINANCE.paid_pr.FRMpaid_pr", {
               items: [
                 { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "datefield", fieldLabel: "DUE DATE", name: "PRSUPDUEDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
-		{ xtype: "textfield", name: "LAMPIRAN", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
-
+                { xtype: "textfield", name: "LAMPIRAN", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
               ],
             },
             {
@@ -129,7 +127,7 @@ Ext.define("TDK.MODFINANCE.paid_pr.FRMpaid_pr", {
               },
             },
           ],
-         
+
           listeners: {
             afterlayout: function (cmp) {
               //console.log(vconfig.image_employee);
@@ -156,15 +154,13 @@ Ext.define("TDK.MODFINANCE.paid_pr.FRMpaid_pr", {
         ],
       },
       viewConfig: {},
-      plugins: [
-        "filterfield"
-      ],
+      plugins: ["filterfield"],
       columns: [
         { xtype: "rownumberer", width: 40 },
         { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100, filter: { xtype: "textfield" } },
         { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250, filter: { xtype: "textfield" } },
-        { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 120, filter: { xtype: "textfield" } },        
-        { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true},
+        { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 120, filter: { xtype: "textfield" } },
+        { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
         { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1, filter: { xtype: "textfield" } },
         {
           header: "AMOUNT",
@@ -210,7 +206,7 @@ Ext.define("TDK.MODFINANCE.paid_pr.FRMpaid_pr", {
         { xtype: "tbspacer", width: 10 },
       ],
       tbar: [
-        //        
+        //
       ],
     },
   ],
@@ -223,11 +219,10 @@ Ext.define("TDK.MODFINANCE.paid_pr.FRMpaid_pr", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", pid: "btpaid", text: "Paid", icon: vconfig.getstyle + "icon/check.png", tooltip: "Paid Documents", handler: "btpaid_click" },
+        { xtype: "button", pid: "btpaid", text: "Paid", icon: vconfig.getstyle + "icon/check.png", tooltip: "Paid Documents" },
         "-",
         "->",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
-
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },

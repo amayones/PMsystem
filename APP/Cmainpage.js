@@ -151,7 +151,7 @@ Ext.define("TDK.Cmainpage", {
       });
       var hasil = COMP.run.getservice(vconfig.service_api + "myprofile/myprofile", params, "POST", localStorage.getItem("TDK_JWT"));
       hasil.then(function (content) {
-        var val = Ext.decode(content, true);
+        var val = Ext.decode(content, true)[0];
         if (val.success == "true") {
           COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 2000 });
           //me.btlogout_click();

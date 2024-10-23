@@ -30,183 +30,162 @@ Ext.define("TDK.MODFINANCE.rpt_settle.Crpt_settle", {
     }
   },
   btrefresh_click: function () {
-      try {
-        var GRIDmain = Ext.ComponentQuery.query("GRIDrpt_settle grid[pid=GRIDrpt_settle]")[0];
-        GRIDmain.getStore().load();
-        GRIDmain.updateLayout();
-      } catch (ex) {
-        COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-      }
-    },
+    try {
+      var me = this;
+      var MODmain = me.getView();
+      var panel = MODmain;
+      panel.setActiveItem(0);
+      var GRID = MODmain.query("grid[pid=GRIDrpt_settle]")[0];
+      GRID.getStore().load();
+    } catch (ex) {
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
   GRIDrpt_settle_itemclick: function (xgrid, rowIndex) {
-      try {
-        xgrid.getSelectionModel().select(rowIndex);
-        var me = this;
-        var vdt = xgrid.getStore().getAt(rowIndex).data;
-        var FRMrpt_settle = Ext.ComponentQuery.query("FRMrpt_settle form")[0];
-        FRMrpt_settle.getForm().reset();
-        FRMrpt_settle.getForm().setValues(vdt);
-        FRMrpt_settle.getForm().setValues({
-          PRAMOUNT: vdt.AMOUNT_PR,
-          PRAMOUNT_SETL: vdt.AMOUNT_SETLE,
-          PRAMOUNT_DIFF: vdt.AMOUNT_DIFF,
-          LAMPIRAN: vdt.LAMPIRAN,
-        });
+    try {
+      xgrid.getSelectionModel().select(rowIndex);
+      var me = this;
+      var vdt = xgrid.getStore().getAt(rowIndex).data;
+      var popup = Ext.create("TDK.MODFINANCE.rpt_settle.FRMrpt_settle", {});
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
+      var FRMrpt_settle = popup.query("form")[0];
+      FRMrpt_settle.getForm().reset();
+      FRMrpt_settle.getForm().setValues(vdt);
+      FRMrpt_settle.getForm().setValues({
+        PRAMOUNT: vdt.AMOUNT_PR,
+        PRAMOUNT_SETL: vdt.AMOUNT_SETLE,
+        PRAMOUNT_DIFF: vdt.AMOUNT_DIFF,
+        LAMPIRAN: vdt.LAMPIRAN,
+      });
 
-        var tabpanel_FRMrpt_settle = Ext.ComponentQuery.query("FRMrpt_settle tabpanel[pid=tabpanel_FRMrpt_settle]")[0];
-        tabpanel_FRMrpt_settle.setActiveItem(0);
-  
-        var field_terbilang = Ext.ComponentQuery.query("FRMrpt_settle field[name=PR_TERBILANG]")[0];
-        field_terbilang.setValue(vdt.TERBILANG);
-  
-        var GRIDitem = Ext.ComponentQuery.query("FRMrpt_settle grid[pid=GRIDrpt_settle_item]")[0];
-        GRIDitem.getStore().load();
-  
-        var GRIDrpt_settle_pr = Ext.ComponentQuery.query("FRMrpt_settle grid[pid=GRIDrpt_settle_pr]")[0];
-        GRIDrpt_settle_pr.getStore().load();
-  
-        var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-        COMP.run.getmodulepopup("FRMrpt_settle", "TDK.MODFINANCE.rpt_settle.FRMrpt_settle", mainpanel);
-      } catch (ex) {
-        COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-      }
-    },
+      var tabpanel_FRMrpt_settle = popup.query("tabpanel[pid=tabpanel_FRMrpt_settle]")[0];
+      tabpanel_FRMrpt_settle.setActiveItem(0);
+
+      var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
+      field_terbilang.setValue(vdt.TERBILANG);
+
+      var GRIDitem = popup.query("grid[pid=GRIDrpt_settle_item]")[0];
+      GRIDitem.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMrpt_settle.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: this.var_global.vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      GRIDitem.getStore().load();
+
+      var GRIDrpt_settle_pr = popup.query("grid[pid=GRIDrpt_settle_pr]")[0];
+      GRIDrpt_settle_pr.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMrpt_settle.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      GRIDrpt_settle_pr.getStore().load();
+
+      popup.show();
+    } catch (ex) {
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
   GRIDrpt_settle_historyclick: function (xgrid, rowIndex, colIndex, e, d, rec) {
     try {
       xgrid.getSelectionModel().select(rowIndex);
       var vdt = rec.data;
       var me = this;
+      var popup = Ext.create("TDK.MODFINANCE.rpt_settle.FRMrpt_settle_history", {});
+      var GRIDpopup_history = popup.query("grid[pid=GRIDpopup_history]")[0];
+      GRIDpopup_history.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            operation.setParams({
+              method: "read_history",
+              vdata: Ext.encode(vdt),
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      GRIDpopup_history.getStore().load();
 
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      var popup = Ext.define("TDK.MODREQUEST.settlement.popup_history", {
-        extend: "Ext.window.Window",
-        alias: "widget.popup_history",
-        reference: "popup_history",
-        title: "Document History",
-        modal: true,
-        closeAction: "destroy",
-        centered: true,
-        width: mainpanel.getWidth() * 0.8,
-        height: mainpanel.getHeight() * 0.7,
-        layout: { type: "vbox", pack: "start", align: "stretch" },
-        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
-        items: [
-          {
-            xtype: "grid",
-            pid: "GRIDpopup_history",
-            emptyText: "No Matching Records",
-            flex: 1,
-            plugins: ["filterfield"],
-            viewConfig: {
-              enableTextSelection: true,
-            },
-            store: {
-              autoLoad: true,
-              remoteSort: true,
-              remoteFilter: true,
-              pageSize: 15,
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "rpt_settle/rpt_settles",
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
-                },
-              },
-              listeners: {
-                beforeload: function (store, operation, eOpts) {
-                  try {
-                    operation.setParams({
-                      method: "read_history",
-                      vdata: Ext.encode(vdt),
-                    });
-                  } catch (ex) {
-                    COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                  }
-                },
-              },
-            },
-            columns: [
-              { header: "PR NUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-              { header: "REMARK", dataIndex: "REMARK", sortable: true, width: 300, filter: { xtype: "textfield" } },
-              { header: "CATEGORY", dataIndex: "CATEGORY", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "SYSCREATEUSER", dataIndex: "SYSCREATEUSER", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-              { header: "SYSCREATEDATE", dataIndex: "SYSCREATEDATE", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-            ],
-            bbar: {
-              xtype: "pagingtoolbar",
-              displayInfo: true,
-              displayMsg: "Displaying topics {0} - {1} of {2}",
-              emptyMsg: "No topics to display",
-            },
-            listeners: {
-              //
-            },
-          },
-        ],
-      });
-      COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
-    },
-  btpdf_click: function () {
-      try {
-        var me = this;
-        var FRM = Ext.ComponentQuery.query("FRMrpt_settle form")[0];
-        var dtval = FRM.getValues(false, false, false, true);
-        if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
-          return false;
-        }
-        if (dtval.PRSTATUS !== "POSTING") {
-          COMP.TipToast.msgbox("Error", "Only available for documents that have been posted", { cls: "danger", delay: 3000 });
-          return false;
-        }
-        var params = Ext.encode({
-          method: "view_pdf",
-          module: "pdf",
-          vdata: Ext.encode(dtval),
-        });
-        var hasil = COMP.run.getservice(vconfig.service_api + "settlement/settlement", params, "POST", me.var_global.jwt);
-        hasil.then(function (content) {
-          var val = Ext.decode(content, true);
-          try {
-            var base64Data = val.pdf;
-  
-            // Buat blob dari base64 data
-            var byteCharacters = atob(base64Data);
-            var byteArrays = [];
-  
-            for (var offset = 0; offset < byteCharacters.length; offset += 512) {
-              var slice = byteCharacters.slice(offset, offset + 512);
-  
-              var byteNumbers = new Array(slice.length);
-              for (var i = 0; i < slice.length; i++) {
-                byteNumbers[i] = slice.charCodeAt(i);
-              }
-  
-              var byteArray = new Uint8Array(byteNumbers);
-              byteArrays.push(byteArray);
-            }
-  
-            var blob = new Blob(byteArrays, { type: "application/pdf" });
-  
-            // Buat URL objek untuk blob PDF
-            var url = URL.createObjectURL(blob);
-  
-            COMP.run.getviewpdf("Document " + dtval.PRNUMBER, url);
-          } catch (ex) {
-            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
-          }
-        }, this);
-      } catch (ex) {
-        COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
+  },
+  btpdf_click: function (cmp) {
+    try {
+      var me = this;
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
+      var dtval = FRM.getValues(false, false, false, true);
+      if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
+        return false;
       }
-    },
+      if (dtval.PRSTATUS !== "POSTING") {
+        COMP.TipToast.msgbox("Error", "Only available for documents that have been posted", { cls: "danger", delay: 3000 });
+        return false;
+      }
+      var params = Ext.encode({
+        method: "view_pdf",
+        module: "pdf",
+        vdata: Ext.encode(dtval),
+      });
+      var hasil = COMP.run.getservice(vconfig.service_api + "settlement/settlement", params, "POST", me.var_global.jwt);
+      hasil.then(function (content) {
+        var val = Ext.decode(content, true);
+        try {
+          var base64Data = val.pdf;
+
+          // Buat blob dari base64 data
+          var byteCharacters = atob(base64Data);
+          var byteArrays = [];
+
+          for (var offset = 0; offset < byteCharacters.length; offset += 512) {
+            var slice = byteCharacters.slice(offset, offset + 512);
+
+            var byteNumbers = new Array(slice.length);
+            for (var i = 0; i < slice.length; i++) {
+              byteNumbers[i] = slice.charCodeAt(i);
+            }
+
+            var byteArray = new Uint8Array(byteNumbers);
+            byteArrays.push(byteArray);
+          }
+
+          var blob = new Blob(byteArrays, { type: "application/pdf" });
+
+          // Buat URL objek untuk blob PDF
+          var url = URL.createObjectURL(blob);
+
+          COMP.run.getviewpdf("Document " + dtval.PRNUMBER, url);
+        } catch (ex) {
+          COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
+        }
+      }, this);
+    } catch (ex) {
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
+    }
+  },
 });
