@@ -330,7 +330,7 @@ Ext.define("TDK.MODREQUEST.approval_shortage.Capproval_shortage", {
         return false;
       }
       if (dtval.REVISI === "" || dtval.REVISI === null) {
-        COMP.TipToast.msgbox("Error", "Note harus diisi", { cls: "danger", delay: 3000 });
+        COMP.TipToast.msgbox("Error", "Note cannot be empty", { cls: "danger", delay: 3000 });
         return false;
       }
 
