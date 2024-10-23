@@ -17,11 +17,11 @@ class Mrpt_settle extends Model
             case "read_data":
                 return self::read_data($param);
             case "read_history":
-                return self::readHistory($param);
+                return self::read_history($param);
             case "read_item":
-                return self::readItem($param);
+                return self::read_item($param);
             case "process_data":
-                return self::processData($param);
+                return self::process_data($param);
             default:
                 return response()->json(['error' => 'Invalid method'], 400);
         }
@@ -77,7 +77,7 @@ class Mrpt_settle extends Model
                 DB::raw("FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
                 'A.SYSUPDATEUSER',
                 DB::raw("FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
-                DB::raw("CASE 
+            DB::raw("CASE
                     WHEN A.PRSTATUS='OPEN' THEN '-'
                     WHEN A.PRSTATUS='REVISE' THEN '-'
                     -- Additional cases omitted for brevity
@@ -135,7 +135,7 @@ class Mrpt_settle extends Model
         return json_encode($data);
     }
 
-    public function read_history($param)
+    public static function read_history($param)
     {
         $vdata = json_decode($param['vdata'], true);
 
@@ -195,7 +195,7 @@ class Mrpt_settle extends Model
         return json_encode($data);
     }
 
-    public function read_item($param)
+    public static function read_item($param)
     {
         $result = DB::table('SETTLEMENT_DETAIL')
             ->where('PRNUMBER', $param['PRNUMBER'])
@@ -204,7 +204,7 @@ class Mrpt_settle extends Model
         return json_encode($result);
     }
 
-    public function process_data($param)
+    public static function process_data($param)
     {
         $data = [
             '@VUSERLOGIN' =>  $param['VUSERLOGIN'],
@@ -217,7 +217,7 @@ class Mrpt_settle extends Model
 
         return json_encode($rows);
     }
-    public function pdfSettlement($header, $detail)
+    public static function pdfSettlement($header, $detail)
     {
         $html = '
             <div style="float: left; width: 80%">&nbsp;</div>
@@ -374,15 +374,15 @@ class Mrpt_settle extends Model
         return $html;
     }
 
-    function view_pdf($param)
+    public static function view_pdf($param)
     {
-        $vrequest = array(
+        $vrequest = [
             'VUSERLOGIN' =>  $param['VUSERLOGIN'],
             'module' => 'show_data',
             'vdata' =>  $param['vdata'],
             'vitem' =>  '{}'
-        );
-        $vrespon = $this->process_data($vrequest);
+        ];
+        $vrespon = self::process_data($vrequest);
         $hasil = json_decode($vrespon, true)[0];
 
 
@@ -392,7 +392,7 @@ class Mrpt_settle extends Model
 
 
         //generate pdf settlement
-        $html = $this->pdf_settlement($header, $detail);
+        $html = self::pdf_settlement($header, $detail);
 
 
         $mpdf = new \Mpdf\Mpdf([
@@ -457,7 +457,7 @@ class Mrpt_settle extends Model
 
     //     // Membuat query dasar
     //     $SQL = "
-    // SELECT 
+    // SELECT
     // A.SETLE_STATUS,
     // A.PRNUMBER,
     // A.PRDATE,
@@ -472,85 +472,85 @@ class Mrpt_settle extends Model
     // A.PRSTATUS,
     // A.PRSUPCODE,
     // A.PRSUPNAME,
-    // CASE 
+    // CASE
     //     WHEN A.PRSTATUS='OPEN' THEN '-'
     //     WHEN A.PRSTATUS='REVISE' THEN '-'
     //     WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL1_USER ='' THEN concat('Waiting For Approval: ',(
-    //     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //     INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //     WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL1'
     //     ))
     //     WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL2_USER ='' THEN concat('Waiting For Approval: ',(
-    //     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //     INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //     WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL2'
     //     ))
     //     WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL3_USER ='' THEN concat('Waiting For Approval: ',(
-    //     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //     INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //     WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL3'
     //     ))
     //     WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL4_USER ='' THEN concat('Waiting For Approval: ',(
-    //     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //     INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //     WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL4'
     //     ))
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL1_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL1'
     //             )
     //             )
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL2_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL2'
     //             )
 
     //             )
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL3_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL3'
     //             )
     //             )
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL4_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL4'
     //             )
     //             )
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL1_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL1'
     //             )
     //             )
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL2_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL2'
     //             )
 
     //             )
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL3_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL3'
     //             )
     //             )
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL4_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL4'
     //             )
     //             )
     //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL5_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL 
+    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
     //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
     //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL5'
     //             )
-    //             ) 
+    //             )
 
     //     ELSE 'Approved'
     // END as STDOKUMEN,

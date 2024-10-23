@@ -5,9 +5,8 @@ Ext.define("TDK.MODFINANCE.rpt_settle.FRMrpt_settle", {
   reference: "FRMrpt_settle",
   modal: true,
   title: "Settlement Detail",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  controller: "Crpt_settle",
   //y: -110,
   width: mainpanel.getWidth() * 0.95,
   height: mainpanel.getHeight() * 0.95,
@@ -204,23 +203,6 @@ Ext.define("TDK.MODFINANCE.rpt_settle.FRMrpt_settle", {
                     successProperty: "success",
                   },
                 },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
-                      var vprofile = Ext.decode(TDK_PROFILE)[0];
-                      var FRM = Ext.ComponentQuery.query("FRMrpt_settle form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                        DEPTCODE: vprofile.USERDEPT,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
-                  },
-                },
               },
               viewConfig: {},
               features: [
@@ -297,20 +279,6 @@ Ext.define("TDK.MODFINANCE.rpt_settle.FRMrpt_settle", {
                     rootProperty: "Rows",
                     totalProperty: "TotalRows",
                     successProperty: "success",
-                  },
-                },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var FRM = Ext.ComponentQuery.query("FRMrpt_settle form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
                   },
                 },
               },

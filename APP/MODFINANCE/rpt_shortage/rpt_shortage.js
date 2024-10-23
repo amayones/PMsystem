@@ -25,8 +25,6 @@ Ext.define("TDK.MODFINANCE.rpt_shortage.rpt_shortage", {
         items: [
           //
           { xtype: "GRIDrpt_shortage" },
-          { xtype: "FRMrpt_shortage" },
-          { xtype: "FRMrpt_shortage_history" },
         ],
       });
   
