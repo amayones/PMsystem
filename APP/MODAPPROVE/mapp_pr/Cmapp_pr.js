@@ -48,7 +48,7 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
       popup.query("button[pid=btapprove]")[0].on("click", this.FRMmapp_pr_approve_click, this);
       popup.query("button[pid=btunposting]")[0].on("click", this.btunposting_click, this);
       popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
-      
+
       var params = Ext.encode({
         method: "process_data",
         module: "show_data",
@@ -216,19 +216,19 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
   btunposting_click: function (btn) {
     try {
       var popup = Ext.create("TDK.MODAPPROVE.mapp_pr.FRMpopup_revise", {});
-      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this, btn.up("window"));
       popup.show();
     } catch (ex) {
       COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  FRMbtunposting_click: function (cmp) {
+  FRMbtunposting_click: function (cmp, e, frmapp) {
     try {
       var me = this;
       var MODmain = me.getView();
-      var popup_revise = cmp.up("window"); 
-      console.log(MODmain.query("form"));
-      
+      var popup_revise = cmp.up("window");
+      var popup_approval = frmapp;
+
       var GRIDmain = MODmain.query("grid[pid=GRIDmapp_pr]")[0];
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
       var FRM = popup_revise.query("form")[0];
@@ -239,7 +239,7 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.Cmapp_pr", {
         return false;
       }
       if (dtval.REVISI === "" || dtval.REVISI === null) {
-        COMP.TipToast.msgbox("Error", "Note harus diisi", { cls: "danger", delay: 3000 });
+        COMP.TipToast.msgbox("Error", "Note cannot be empty", { cls: "danger", delay: 3000 });
         return false;
       }
 

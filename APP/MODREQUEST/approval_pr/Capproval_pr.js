@@ -214,7 +214,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
         return false;
       }
       if (dtval.REVISI === "" || dtval.REVISI === null) {
-        COMP.TipToast.msgbox("Error", "Note harus diisi", { cls: "danger", delay: 3000 });
+        COMP.TipToast.msgbox("Error", "Note cannot be empty", { cls: "danger", delay: 3000 });
         return false;
       }
 

@@ -127,6 +127,10 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
         COMP.TipToast.msgbox("Error", "Input Remark first", { cls: "danger", delay: 2000 });
         return false;
       }
+      if (vdt.PRDEPTCODE === "" || vdt.PRDEPTCODE === null) {
+        COMP.TipToast.msgbox("Error", "Choose department first", { cls: "danger", delay: 2000 });
+        return false;
+      }
 
       vdt.PR_TERBILANG = fiels_PR_TERBILANG.getValue();
       vdt.PRDATE = moment(vdt.PRDATE).format("YYYY-MM-DD");

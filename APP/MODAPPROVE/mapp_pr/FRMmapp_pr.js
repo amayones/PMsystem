@@ -52,8 +52,8 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.FRMmapp_pr", {
               xtype: "container",
               layout: "hbox",
               items: [
-                { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
-                { xtype: "datefield", fieldLabel: "DUE DATE", name: "PRSUPDUEDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "Y-m-d" },
+                { xtype: "datefield", fieldLabel: "DUE DATE", name: "PRSUPDUEDATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "Y-m-d" },
               ],
             },
             {

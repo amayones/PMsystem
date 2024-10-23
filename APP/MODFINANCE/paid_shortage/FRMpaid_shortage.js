@@ -44,9 +44,9 @@ Ext.define("TDK.MODFINANCE.paid_shortage.FRMpaid_shortage", {
               xtype: "container",
               layout: "hbox",
               items: [
-                { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "Y-m-d" },
                 { xtype: "tbspacer", width: 10 },
-                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "Y-m-d" },
               ],
             },
             {
