@@ -4,14 +4,14 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Model;
+
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 
-class Mmvendor
+class Mmvendor extends Model
 {
-
-
     public static function read($param)
     {
         switch ($param['module']) {
@@ -25,7 +25,7 @@ class Mmvendor
 
     public static function read_data($param)
     {
-        $query = DB::table("MSUPPLIER");
+        $query = DB::table("MSUPPLIER")->select("*");
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -54,8 +54,11 @@ class Mmvendor
             }
         }
 
-        $rows = $query->get()->toArray();
-        return json_encode(['TotalRows' => $count, 'Rows' => $rows]);
+        $rows = $query->get();
+        return json_encode([
+            'TotalRows' => $count,
+            'Rows' => $rows
+        ]);
     }
 
     public static function create($param)
@@ -78,16 +81,24 @@ class Mmvendor
             'SYSCREATEUSER' => $param['VUSERNAME'],
             'SYSCREATEDATE' => Date::now() // Menggunakan fungsi Date::now() untuk tanggal
         ]);
-
+        $isExist =  DB::table('MSUPPLIER')->where("SUPCODE", $vdata['SUPCODE'])->first();
+        if ($isExist) {
+            DB::table('MSUPPLIER')
+            ->where("SUPCODE", $vdata['SUPCODE'])
+            ->update(array_filter($field));
+            return json_encode([
+                'success' => 'true',
+                'message' => 'Kode sudah ada, deskripsi berhasil diubah'
+            ]);
+        }
         $inserted = DB::table("MSUPPLIER")->insert($field);
 
-        return json_encode([
-            'success' => $inserted,
+        return json_encode(['success' => $inserted ? 'true' : 'false',
             'message' => $inserted ? 'Insert Data Success' : 'Insert Data Failed'
         ]);
     }
 
-    public static function update($param)
+    public static function updateven($param)
     {
         $vdata = json_decode($param['data'], true);
         $field = array_filter([
@@ -110,8 +121,7 @@ class Mmvendor
 
         $updated = DB::table("MSUPPLIER")->where('SUPID', $vdata['SUPID'])->update($field);
 
-        return json_encode([
-            'success' => $updated,
+        return json_encode(['success' => $updated ? 'true' : 'false',
             'message' => $updated ? 'Update Data Success' : 'Update Data Failed'
         ]);
     }
@@ -121,101 +131,99 @@ class Mmvendor
         $vdata = $param['data'];
         $row = DB::table("MSUPPLIER")->where('SUPID', $vdata['SUPID'])->first();
 
-        return json_encode([
-            'success' => true,
+        return json_encode(['success' => 'true',
             'message' => 'Data Displayed',
             'data' => $row
         ]);
     }
 
-    public static function delete($param)
+    public static function deleteven($param)
     {
         $vdata = json_decode($param['data'], true);
 
         $deleted = DB::table("MSUPPLIER")->where('SUPID', $vdata)->delete();
 
-        return json_encode([
-            'success' => $deleted,
+        return json_encode(['success' => $deleted ? 'true' : 'false',
             'message' => $deleted ? 'Delete Data Success' : 'Delete Data Failed'
         ]);
     }
 
-    public static function download_file($param)
-    {
-        $varlike = '';
-        $arr_field = [
-            'SUPCODE' => 'SUPCODE',
-            'SUPSNAME' => 'SUPSNAME',
-            'SUPNAME' => 'SUPNAME',
-            'SUPADDRESS' => 'SUPADDRESS',
-            'SUPPHONE1' => 'SUPPHONE1',
-            'SUPPHONE2' => 'SUPPHONE2',
-            'SUPCITY' => 'SUPCITY',
-            'SUPCOUNTRY' => 'SUPCOUNTRY',
-            'SUPCODEAREA' => 'SUPCODEAREA',
-            'SUPPOSTCODE' => 'SUPPOSTCODE',
-            'SUPNPWP' => 'SUPNPWP',
-            'SUPCONTACT' => 'SUPCONTACT',
-            'SUPEMAIL' => 'SUPEMAIL',
-            'SYSCREATEUSER' => 'SYSCREATEUSER',
-            'SYSCREATEDATE' => 'SYSCREATEDATE',
-            'SYSUPDATEUSER' => 'SYSUPDATEUSER',
-            'SYSUPDATEDATE' => 'SYSUPDATEDATE'
-        ];
+    // public static function download_file($param)
+    // {
+    //     $varlike = '';
+    //     $arr_field = [
+    //         'SUPCODE' => 'SUPCODE',
+    //         'SUPSNAME' => 'SUPSNAME',
+    //         'SUPNAME' => 'SUPNAME',
+    //         'SUPADDRESS' => 'SUPADDRESS',
+    //         'SUPPHONE1' => 'SUPPHONE1',
+    //         'SUPPHONE2' => 'SUPPHONE2',
+    //         'SUPCITY' => 'SUPCITY',
+    //         'SUPCOUNTRY' => 'SUPCOUNTRY',
+    //         'SUPCODEAREA' => 'SUPCODEAREA',
+    //         'SUPPOSTCODE' => 'SUPPOSTCODE',
+    //         'SUPNPWP' => 'SUPNPWP',
+    //         'SUPCONTACT' => 'SUPCONTACT',
+    //         'SUPEMAIL' => 'SUPEMAIL',
+    //         'SYSCREATEUSER' => 'SYSCREATEUSER',
+    //         'SYSCREATEDATE' => 'SYSCREATEDATE',
+    //         'SYSUPDATEUSER' => 'SYSUPDATEUSER',
+    //         'SYSUPDATEDATE' => 'SYSUPDATEDATE'
+    //     ];
 
-        if (array_key_exists('filter', $param)) {
-            $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $val) {
-                if (array_key_exists($val['property'], $arr_field)) {
-                    $varlike .= " AND " . $arr_field[$val['property']] . " LIKE '%" . $val['value'] . "%'";
-                }
-            }
-        }
+    //     if (array_key_exists('filter', $param)) {
+    //         $keyval = json_decode($param['filter'], true);
+    //         foreach ($keyval as $val) {
+    //             if (array_key_exists($val['property'], $arr_field)) {
+    //                 $varlike .= " AND " . $arr_field[$val['property']] . " LIKE '%" . $val['value'] . "%'";
+    //             }
+    //         }
+    //     }
 
-        $SQL = "
-        SELECT 
-        SUPCODE, SUPSNAME, SUPNAME, SUPADDRESS, SUPPHONE1, SUPPHONE2, SUPCITY, SUPCOUNTRY, SUPCODEAREA, SUPPOSTCODE, SUPNPWP, SUPCONTACT, SUPEMAIL, SYSCREATEUSER, SYSCREATEDATE, SYSUPDATEUSER, SYSUPDATEDATE
-        FROM MSUPPLIER
-        WHERE 1=1
-        " . $varlike;
+    //     $SQL = "
+    //     SELECT
+    //     SUPCODE, SUPSNAME, SUPNAME, SUPADDRESS, SUPPHONE1, SUPPHONE2, SUPCITY, SUPCOUNTRY, SUPCODEAREA, SUPPOSTCODE, SUPNPWP, SUPCONTACT, SUPEMAIL, SYSCREATEUSER, SYSCREATEDATE, SYSUPDATEUSER, SYSUPDATEDATE
+    //     FROM MSUPPLIER
+    //     WHERE 1=1
+    //     " . $varlike;
 
-        $rows = DB::select($SQL);
+    //     $rows = DB::select($SQL);
 
-        $spreadsheet = new Spreadsheet();
-        $worksheet = $spreadsheet->getActiveSheet();
+    //     $spreadsheet = new Spreadsheet();
+    //     $worksheet = $spreadsheet->getActiveSheet();
 
-        // Buat header kolom
-        $header = array_keys((array)$rows[0]);
-        $columnIndex = 1;
-        foreach ($header as $field) {
-            $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-            $worksheet->setCellValue($columnLetter . '1', $field);
-            $columnIndex++;
-        }
+    //     // Buat header kolom
+    //     $header = array_keys((array)$rows[0]);
+    //     $columnIndex = 1;
+    //     foreach ($header as $field) {
+    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
+    //         $worksheet->setCellValue($columnLetter . '1', $field);
+    //         $columnIndex++;
+    //     }
 
-        // Isi data mulai dari baris ke-2
-        $rowIndex = 2;
-        foreach ($rows as $row) {
-            $columnIndex = 1;
-            foreach ($row as $cell) {
-                $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-                $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
-                $columnIndex++;
-            }
-            $rowIndex++;
-        }
+    //     // Isi data mulai dari baris ke-2
+    //     $rowIndex = 2;
+    //     foreach ($rows as $row) {
+    //         $columnIndex = 1;
+    //         foreach ($row as $cell) {
+    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
+    //             $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
+    //             $columnIndex++;
+    //         }
+    //         $rowIndex++;
+    //     }
 
-        // Simpan file dengan nama yang dihasilkan berdasarkan waktu saat ini
-        $date = Date::now(); // Menggunakan fungsi Date::now()
-        $vfilename = "download_vendor_supplier_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-        $outputFilePath = base_path('../z_download/' . $vfilename); // Ganti dengan path sesuai kebutuhan
-        $writer = new Xlsx($spreadsheet);
-        $writer->save($outputFilePath);
+    //     // Simpan file dengan nama yang dihasilkan berdasarkan waktu saat ini
+    //     $date = Date::now(); // Menggunakan fungsi Date::now()
+    //     $vfilename = "download_vendor_supplier_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
+    //     $outputFilePath = base_path('../z_download/' . $vfilename); // Ganti dengan path sesuai kebutuhan
+    //     $writer = new Xlsx($spreadsheet);
+    //     $writer->save($outputFilePath);
 
-        return json_encode([
-            'success' => "true",
-            'remark' => 'File Download',
-            'filename' => 'z_download/' . $vfilename
-        ]);
-    }
+    //     return json_encode([
+    //         'success' => "true",
+    //         'remark' => 'File Download',
+    //         'filename' => 'z_download/' . $vfilename
+    //     ]);
+    // }
 }

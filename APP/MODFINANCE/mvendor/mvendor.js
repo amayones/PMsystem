@@ -16,7 +16,7 @@ Ext.define("TDK.MODFINANCE.mvendor.mvendor", {
       layout: "card",
       frame: false,
       border: false,
-      items: [{ xtype: "GRIDmvendor" }, { xtype: "FRMmvendor" }],
+      items: [{ xtype: "GRIDmvendor" }],
     });
 
     this.callParent(arguments);

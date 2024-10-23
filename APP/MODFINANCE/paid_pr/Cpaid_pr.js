@@ -31,7 +31,9 @@ Ext.define("TDK.MODFINANCE.paid_pr.Cpaid_pr", {
     },
     btrefresh_click: function () {
         try {
-          var GRIDmain = Ext.ComponentQuery.query("GRIDpaid_pr grid[pid=GRIDpaid_pr]")[0];
+          var me = this;
+          var MODmain = me.getView();
+          var GRIDmain = MODmain.query("grid[pid=GRIDpaid_pr]")[0];
           GRIDmain.getStore().load();
           GRIDmain.updateLayout();
         } catch (ex) {
@@ -43,15 +45,17 @@ Ext.define("TDK.MODFINANCE.paid_pr.Cpaid_pr", {
         xgrid.getSelectionModel().select(rowIndex);
         var me = this;
         var vdt = xgrid.getStore().getAt(rowIndex).data;
-        var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+        var popup = Ext.create("TDK.MODFINANCE.paid_pr.FRMpaid_pr", {});
+        popup.query("button[pid=btpaid]")[0].on("click", this.btpaid_click, this);
+        popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
   
-        var GRIDitem = Ext.ComponentQuery.query("FRMpaid_pr grid[pid=GRIDpaid_pr_item]")[0];
+        var GRIDitem = popup.query("grid[pid=GRIDpaid_pr_item]")[0];
         GRIDitem.getStore().removeAll();
         GRIDitem.getStore().commitChanges();
-        var PR_TERBILANG = Ext.ComponentQuery.query("FRMpaid_pr [name=PR_TERBILANG]")[0];
+        var PR_TERBILANG = popup.query("[name=PR_TERBILANG]")[0];
         PR_TERBILANG.setValue("");
   
-        var FRM = Ext.ComponentQuery.query("FRMpaid_pr form")[0];
+        var FRM = popup.query("form")[0];
         FRM.getForm().reset();
   
         var params = Ext.encode({
@@ -90,7 +94,7 @@ Ext.define("TDK.MODFINANCE.paid_pr.Cpaid_pr", {
   
             PR_TERBILANG.setValue(vheader.TERBILANG);
   
-            COMP.run.getmodulepopup("FRMpaid_pr", "TDK.MODFINANCE.paid_pr.FRMpaid_pr", mainpanel);
+            popup.show();
           } else {
             COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
           }
@@ -99,13 +103,14 @@ Ext.define("TDK.MODFINANCE.paid_pr.Cpaid_pr", {
         COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
       }
     },
-    btpaid_click: function () {
+    btpaid_click: function (cmp) {
       try {
         var me = this;
-        var GRIDmain = Ext.ComponentQuery.query("GRIDpaid_pr grid[pid=GRIDpaid_pr]")[0];
+        var MODmain = me.getView();
+        var GRIDmain = MODmain.query("grid[pid=GRIDpaid_pr]")[0];
         var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
   
-        var popup = Ext.ComponentQuery.query("FRMpaid_pr")[0];
+        var popup = cmp.up("window");
   
         var params = Ext.encode({
           method: "process_data",
@@ -138,10 +143,11 @@ Ext.define("TDK.MODFINANCE.paid_pr.Cpaid_pr", {
         COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
       }
     },
-    btpdf_click: function () {
+    btpdf_click: function (cmp) {
       try {
         var me = this;
-        var FRM = Ext.ComponentQuery.query("FRMpaid_pr form")[0];
+        var FRMmain = cmp.up("window");
+        var FRM = FRMmain.query("form")[0];
         var dtval = FRM.getValues(false, false, false, true);
         if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
           return false;

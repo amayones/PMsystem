@@ -133,7 +133,7 @@ class Mpaid_pr extends Model
             'vitem' => '{}'
         ];
 
-        $mpettycash = app('App\Models\Mpettycash');
+        $mpettycash = new Mpettycash();
         $result = $mpettycash->viewPdf($vrequest);
 
         return $result;
