@@ -52,8 +52,8 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
               xtype: "container",
               layout: "hbox",
               items: [
-                { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
-                { xtype: "datefield", fieldLabel: "DUE DATE", name: "PRSUPDUEDATE", width: 200, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "d-m-Y" },
+                { xtype: "datefield", fieldLabel: "DUE DATE", name: "PRSUPDUEDATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "d-m-Y" },
                 { xtype: "textfield", name: "LAMPIRAN", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
               ],
             },
@@ -185,7 +185,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
           try {
             var me = this;
             console.log(me.getView());
-            
+
             var VTOTAL_AMOUNT = 0;
             var PRAMOUNT = Ext.ComponentQuery.query("FRMapproval_pr [name=PRAMOUNT]")[0];
             var PR_TERBILANG = Ext.ComponentQuery.query("FRMapproval_pr [name=PR_TERBILANG]")[0];
