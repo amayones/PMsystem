@@ -41,20 +41,25 @@ Ext.define("TDK.MODREQUEST.settlement.FRMpopup_history", {
           },
         },
       },
-      columns: [
-        { header: "PR NUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "REMARK", dataIndex: "REMARK", sortable: true, width: 300, filter: { xtype: "textfield" } },
-        { header: "CATEGORY", dataIndex: "CATEGORY", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-        { header: "CREATE BY", dataIndex: "SYSCREATEUSER", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-        { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-      ],
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
+        },
+        items: [
+          { header: "PR NUMBER", dataIndex: "PRNUMBER", width: 100 },
+          { header: "REMARK", dataIndex: "REMARK", width: 300 },
+          { header: "CATEGORY", dataIndex: "CATEGORY", flex: 1 },
+          { header: "CREATE BY", dataIndex: "SYSCREATEUSER", flex: 1 },
+          { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", flex: 1 },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,
         displayMsg: "Displaying topics {0} - {1} of {2}",
         emptyMsg: "No topics to display",
       },
-      
     },
   ],
 });

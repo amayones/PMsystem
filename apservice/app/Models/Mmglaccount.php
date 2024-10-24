@@ -32,10 +32,11 @@ class Mmglaccount extends Model
                 $query->where($val['property'], $val['value']);
             }
         }
+
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $query->like($val['property'], $val['value']);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
@@ -100,8 +101,8 @@ class Mmglaccount extends Model
         $field = [
             'CCODE' => $vdata['CCODE'],
             'CNAME' => $vdata['CNAME'],
-            'SYSCREATEUSER' => $param['VUSERNAME'],
-            'SYSCREATEDATE' => DB::raw('GETDATE()')
+            'SYSUPDATEUSER' => $param['VUSERNAME'],
+            'SYSUPDATEDATE' => DB::raw('GETDATE()')
         ];
 
         $inserted = DB::table('MCOANUMBER')

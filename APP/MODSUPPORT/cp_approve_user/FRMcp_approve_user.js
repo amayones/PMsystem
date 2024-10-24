@@ -4,7 +4,7 @@ Ext.define("TDK.MODSUPPORT.cp_approve_user.FRMcp_approve_user", {
   alias: "widget.FRMcp_approve_user",
   reference: "FRMcp_approve_user",
   modal: true,
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
   controller: "Ccp_approve_user",
   title: "Setting Approval BY USER",
@@ -86,6 +86,8 @@ Ext.define("TDK.MODSUPPORT.cp_approve_user.FRMcp_approve_user", {
             listeners: {
               beforeload: function (store, operation, eOpts) {
                 try {
+                  console.log(store.grid);
+                  
                   var FRM = Ext.ComponentQuery.query("FRMcp_approve_user form")[0];
                   var vdt = FRM.getValues(false, false, false, true);
                   operation.setParams({

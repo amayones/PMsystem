@@ -223,11 +223,14 @@ Ext.define("TDK.MODREQUEST.rptshortage.FRMrptshortage", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
@@ -315,11 +318,14 @@ Ext.define("TDK.MODREQUEST.rptshortage.FRMrptshortage", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";

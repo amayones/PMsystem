@@ -129,8 +129,10 @@ Ext.define("TDK.MODFINANCE.rpt_settle.FRMrpt_settle", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (e, cmp) {
                     try {
+                      console.log(e);
+
                       var FRM = Ext.ComponentQuery.query("FRMrpt_settle form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
@@ -222,20 +224,20 @@ Ext.define("TDK.MODFINANCE.rpt_settle.FRMrpt_settle", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
                   },
                 },
               ],
-              listeners: {
-                //
-              },
               tbar: [
                 //
               ],
@@ -300,11 +302,14 @@ Ext.define("TDK.MODFINANCE.rpt_settle.FRMrpt_settle", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";

@@ -31,7 +31,9 @@ Ext.define("TDK.MODSUPPORT.cp_approve_user.Ccp_approve_user", {
     },
     btrefresh_click: function () {
         try {
-          var GRIDmain = Ext.ComponentQuery.query("GRIDcp_approve_user grid[pid=GRIDcp_approve_user]")[0];
+          var me = this;
+          var FRMmain = me.getView();
+          var GRIDmain = FRMmain.query("grid[pid=GRIDcp_approve_user]")[0];
           GRIDmain.getStore().load();
           GRIDmain.updateLayout();
         } catch (ex) {
@@ -43,22 +45,22 @@ Ext.define("TDK.MODSUPPORT.cp_approve_user.Ccp_approve_user", {
           var me = this;
           var vdt = xgrid.getStore().getAt(rowIndex).data;
           xgrid.getSelectionModel().select(rowIndex);
-    
-          var FRM = Ext.ComponentQuery.query("FRMcp_approve_user form")[0];
+
+          var popup = Ext.create("TDK.MODSUPPORT.cp_approve_user.FRMcp_approve_user", {});
+          var FRM = popup.query("form")[0];
           FRM.getForm().reset();
           FRM.getForm().setValues(vdt);
   
-          var GRIDapproval_pr = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_pr]")[0];
+          var GRIDapproval_pr = popup.query("grid[pid=GRIDapproval_pr]")[0];
           GRIDapproval_pr.getStore().load();
-          var GRIDapproval_st = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_st]")[0];
+          var GRIDapproval_st = popup.query("grid[pid=GRIDapproval_st]")[0];
           GRIDapproval_st.getStore().load();
-          var GRIDapproval_receipt = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_receipt]")[0];
+          var GRIDapproval_receipt = popup.query("grid[pid=GRIDapproval_receipt]")[0];
           GRIDapproval_receipt.getStore().load();
-          var GRIDapproval_shortage = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_shortage]")[0];
+          var GRIDapproval_shortage = popup.query("grid[pid=GRIDapproval_shortage]")[0];
           GRIDapproval_shortage.getStore().load();
-          
-          var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-          COMP.run.getmodulepopup("FRMcp_approve_user", "TDK.MODSUPPORT.cp_approve_user.FRMcp_approve_user", mainpanel);
+
+          popup.show();
         } catch (ex) {
           COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
         }

@@ -107,9 +107,10 @@ Ext.define("TDK.MODFINANCE.rpt_pr.Crpt_pr", {
     try {
       xgrid.getSelectionModel().select(rowIndex);
       var vdt = rec.data;
-      var me = this;
-      var popup = Ext.define("TDK.MODFINANCE.rpt_pr.FRMrpt_pr_history", {});
+      var popup = Ext.create("TDK.MODFINANCE.rpt_pr.FRMrpt_pr_history", {});
       var GRIDpopup_history = popup.query("grid[pid=GRIDpopup_history]")[0];
+      console.log(GRIDpopup_history.getStore());
+
       GRIDpopup_history.getStore().on(
         "beforeload",
         function (store, operation, eOpts) {
@@ -125,7 +126,8 @@ Ext.define("TDK.MODFINANCE.rpt_pr.Crpt_pr", {
         this
       );
       GRIDpopup_history.getStore().load();
-      COMP.run.getmodulepopup("popup_btsearch", popup, this.getView());
+
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }

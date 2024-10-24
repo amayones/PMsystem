@@ -64,6 +64,12 @@ Ext.define("TDK.MODFINANCE.rpt_settle.Crpt_settle", {
       var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
       field_terbilang.setValue(vdt.TERBILANG);
 
+      if (vdt.PRCURR === "IDR") {
+        field_terbilang.setValue(COMP.run.getterbilang_idr_to_usd(parseFloat(vdt.AMOUNT_SETLE)));
+      } else {
+        field_terbilang.setValue(COMP.run.getterbilang_usd(parseFloat(vdt.AMOUNT_SETLE)));
+      }
+
       var GRIDitem = popup.query("grid[pid=GRIDrpt_settle_item]")[0];
       GRIDitem.getStore().on(
         "beforeload",

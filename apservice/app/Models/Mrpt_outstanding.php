@@ -109,19 +109,14 @@ class Mrpt_outstanding extends Model
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
             foreach ($keyval as $val) {
-                $query->where($val['property'], $val['value']);
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $val) {
-                $colname = ['SYSUPDATEDATE', 'SYSCREATEDATE'];
-                if (in_array($val['property'], $colname)) {
-                    $query->whereRaw("FORMAT(A." . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ['%' . $val['value'] . '%']);
-                } else {
-                    $query->whereRaw("UPPER(A." . $val['property'] . ") LIKE ?", [strtoupper($val['value'])]);
-                }
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 

@@ -28,17 +28,17 @@ class Mmcostcenter extends Model
         $query = DB::table("MCOSTCENTER")
             ->select("*");
 
-
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
             foreach ($keyval as $key => $val) {
                 $query->where($val['property'], $val['value']);
             }
         }
+
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $query->like($val['property'], $val['value']);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
@@ -102,8 +102,8 @@ class Mmcostcenter extends Model
         $field = [
             'CTCODE' => $vdata['CTCODE'],
             'CTNAME' => $vdata['CTNAME'],
-            'SYSCREATEUSER' => $param['VUSERNAME'],
-            'SYSCREATEDATE' => DB::raw('GETDATE()')
+            'SYSUPDATEUSER' => $param['VUSERNAME'],
+            'SYSUPDATEDATE' => DB::raw('GETDATE()')
         ];
         $inserted = DB::table('MCOSTCENTER')
             ->where('CTID', $vdata['CTID'])

@@ -29,7 +29,7 @@ class Mrpt_settle extends Model
 
     public static function read_data($param)
     {
-        $query = DB::table('VW_SETTLEMENT AS A')
+        $query = DB::table('VW_SETTLEMENT as A')
             ->select(
                 'A.PRID',
                 'A.PRNUMBER',
@@ -74,48 +74,88 @@ class Mrpt_settle extends Model
                 'C.PRAPPROVAL5_USER',
                 'C.PRAPPROVAL5_DATE',
                 'A.SYSCREATEUSER',
-                DB::raw("FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
+            DB::raw("FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
                 'A.SYSUPDATEUSER',
-                DB::raw("FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
-            DB::raw("CASE
+            DB::raw("FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
+            DB::raw("
+                CASE
                     WHEN A.PRSTATUS='OPEN' THEN '-'
                     WHEN A.PRSTATUS='REVISE' THEN '-'
-                    -- Additional cases omitted for brevity
+                    WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL1'
+                    ))
+                    WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL2'
+                    ))
+                    WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL3'
+                    ))
+                    WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL4'
+                    ))
+                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL1'
+                    ))
+                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL2'
+                    ))
+                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL3'
+                    ))
+                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL4'
+                    ))
+                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL5'
+                    ))
                     ELSE 'Approved'
-                END as STDOKUMEN")
+                END as STDOKUMEN
+            ")
             )
-            ->leftJoin('VW_SHORTAGE_PAYMENT AS C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
+            ->leftJoin('VW_SHORTAGE_PAYMENT as C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
             ->where('A.PRSTATUS', 'POSTING');
 
-        // Applying filters if present
+        // Applying keywhere filters
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
             foreach ($keyval as $val) {
-                $query->where($val['property'], $val['value']);
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
+        // Applying filter if present
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $val) {
-                $colname = ['SYSUPDATEDATE', 'SYSCREATEDATE'];
-                if (in_array($val['property'], $colname)) {
-                    $query->whereRaw("FORMAT(A." . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ['%' . $val['value'] . '%']);
-                } else {
-                    $query->whereRaw("UPPER(A." . $val['property'] . ") LIKE ?", [strtoupper($val['value'])]);
-                }
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
-        // Get total count for pagination
+
         $count = $query->count();
 
-        // Apply pagination
         if (array_key_exists('limit', $param)) {
             $query->limit($param['limit'])->offset($param['start']);
         }
 
-        // Apply sorting
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $val) {
@@ -123,10 +163,8 @@ class Mrpt_settle extends Model
             }
         }
 
-        // Execute the query
         $rows = $query->get();
 
-        // Prepare response
         $data = [
             'TotalRows' => $count,
             'Rows' => $rows

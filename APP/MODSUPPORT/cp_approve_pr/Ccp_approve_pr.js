@@ -31,7 +31,9 @@ Ext.define("TDK.MODSUPPORT.cp_approve_pr.Ccp_approve_pr", {
     },
     btrefresh_click: function () {
         try {
-          var GRIDmain = Ext.ComponentQuery.query("GRIDcp_approve_pr grid[pid=GRIDcp_approve_pr]")[0];
+          var me = this;
+          var MODmain = me.getView();
+          var GRIDmain = MODmain.query("grid[pid=GRIDcp_approve_pr]")[0];
           GRIDmain.getStore().load();
           GRIDmain.updateLayout();
         } catch (ex) {
