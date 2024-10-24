@@ -31,7 +31,9 @@ Ext.define("TDK.MODSUPPORT.cp_usergroup.Ccp_usergroup", {
     },
     btrefresh_click: function () {
         try {
-          var GRIDmain = Ext.ComponentQuery.query("GRIDcp_usergroup grid[pid=GRIDcp_usergroup]")[0];
+          var me = this;
+          var MODmain = me.getView();
+          var GRIDmain = MODmain.query("grid[pid=GRIDcp_usergroup]")[0];
           GRIDmain.getStore().load();
           GRIDmain.updateLayout();
         } catch (ex) {

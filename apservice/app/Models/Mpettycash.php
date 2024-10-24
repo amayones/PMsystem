@@ -107,10 +107,8 @@ class Mpettycash extends Model
                 $join->on('A.PRDEPTCODE', '=', 'B.USERDEPT')
                     ->where('B.USERLOGIN', '=', $param['VUSERLOGIN']);
             })
-            ->whereRaw("
-                A.PRDEPTCODE = B.USERDEPT AND
-                A.PRSTATUS != 'REJECT'
-            ");
+            ->where('A.PRSTATUS', '!=', 'REJECT')
+            ->where('A.PRDEPTCODE', '=', DB::raw('B.USERDEPT'));
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -199,19 +197,15 @@ class Mpettycash extends Model
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $key => $val) {
-                $query->where($val['property'], $val['value']);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
+
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
-                if (in_array($val['property'], $colname)) {
-                    $query->like("TO_CHAR(" . $val['property'] . ", 'YYYY-MM-DD HH24:MI:SS')", $val['value']);
-                } else {
-                    $query->like("UPPER(" . $val['property'] . ")", strtoupper($val['value']), 'both');
-                }
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
@@ -240,7 +234,6 @@ class Mpettycash extends Model
     {
         $sql = DB::select("SELECT * FROM PAYMENT_REQUEST_DETAIL where
         PRNUMBER=?", [$param['PRNUMBER']]);
-
         // Periksa jumlah baris hasil query
         return json_encode($sql);
     }
@@ -605,8 +598,8 @@ class Mpettycash extends Model
 
         // Update the database
         DB::table('PAYMENT_REQUEST')
-        ->where('PRNUMBER', $vdata['PRNUMBER'])
-        ->update(['LAMPIRAN' => $fileName]);
+            ->where('PRNUMBER', $vdata['PRNUMBER'])
+            ->update(['LAMPIRAN' => $fileName]);
 
         return response()->json([
             'success' => 'true',

@@ -76,18 +76,34 @@ Ext.define("TDK.MODREQUEST.settlement.FRMpopup_selectpr", {
           },
         },
       },
-      columns: [
-        { header: "DEPARTMENT", dataIndex: "PRDEPTNAME", sortable: true, width: 150, filter: { xtype: "textfield" } },
-        { header: "DATE", dataIndex: "PRDATE", sortable: true, width: 80, filter: { xtype: "textfield" } },
-        { header: "PRNUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", sortable: true, width: 200, filter: { xtype: "textfield" } },
-        { header: "PO/INVOICE", dataIndex: "PRPOINVOICE", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "REMARK", dataIndex: "PRREMARK", sortable: true, width: 200, filter: { xtype: "textfield" } },
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
+          width: 100,
+        },
+        items: [
+          { header: "DEPARTMENT", dataIndex: "PRDEPTNAME", width: 150 },
+          { header: "DATE", dataIndex: "PRDATE", width: 80 },
+          { header: "PRNUMBER", dataIndex: "PRNUMBER" },
+          { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE" },
+          { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", width: 200 },
+          { header: "PO/INVOICE", dataIndex: "PRPOINVOICE" },
+          { header: "REMARK", dataIndex: "PRREMARK", width: 200 },
 
-        { header: "CURR", dataIndex: "PRCURR", sortable: true, width: 80, filter: { xtype: "textfield" } },
-        { header: "AMOUNT", dataIndex: "PRAMOUNT", sortable: true, align: "right", renderer: "formatamount", width: 150, filter: { xtype: "textfield" } },
-      ],
+          { header: "CURR", dataIndex: "PRCURR", width: 50 },
+          {
+            header: "AMOUNT",
+            dataIndex: "PRAMOUNT",
+            align: "right",
+            width: 150,
+            renderer: function (value) {
+              var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+              return text;
+            },
+          },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,

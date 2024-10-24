@@ -24,7 +24,6 @@ Ext.define("TDK.MODSUPPORT.cp_approve_user.cp_approve_user", {
         items: [
           //
           { xtype: "GRIDcp_approve_user" },
-          { xtype: "FRMcp_approve_user" },
         ],
       });
   

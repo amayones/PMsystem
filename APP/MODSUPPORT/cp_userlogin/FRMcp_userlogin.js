@@ -4,9 +4,8 @@ Ext.define("TDK.MODSUPPORT.cp_userlogin.FRMcp_userlogin", {
   alias: "widget.FRMcp_userlogin",
   reference: "FRMcp_userlogin",
   modal: true,
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  controller: "Ccp_userlogin",
   title: "INPUT USERLOGIN",
   width: mainpanel.getWidth() * 0.4,
   height: mainpanel.getHeight() * 0.45,
@@ -76,7 +75,8 @@ Ext.define("TDK.MODSUPPORT.cp_userlogin.FRMcp_userlogin", {
               },
               listeners: {
                 select: function (cmp, rec) {
-                  var FRM = Ext.ComponentQuery.query("FRMcp_userlogin form")[0];
+                  var FRMmain = cmp.up("window");
+                  var FRM = FRMmain.query("form")[0];
                   FRM.getForm().setValues({
                     USERDEPT: rec.data.DEPTCODE,
                   });
@@ -167,8 +167,8 @@ Ext.define("TDK.MODSUPPORT.cp_userlogin.FRMcp_userlogin", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", icon: vconfig.getstyle + "icon/save.ico", text: "Save", tooltip: "Save data", handler: "btsave_click" },
-        { xtype: "button", icon: vconfig.getstyle + "icon/delete.png", text: "Delete", tooltip: "Delete data", handler: "btdelete_click" },
+        { xtype: "button", icon: vconfig.getstyle + "icon/save.ico", text: "Save", tooltip: "Save data", pid: "btsave" },
+        { xtype: "button", icon: vconfig.getstyle + "icon/delete.png", text: "Delete", tooltip: "Delete data", pid: "btdelete" },
         "-",
         "->",
       ],

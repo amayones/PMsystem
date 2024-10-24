@@ -322,271 +322,276 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
           clicksToEdit: 1,
         },
       ],
-      columns: [
-        { xtype: "rownumberer", width: 40 },
-        {
-          xtype: "actioncolumn",
-          width: 35,
-          align: "center",
-          menuDisabled: true,
-          sortable: false,
-          items: [
-            {
-              icon: vconfig.getstyle + "icon/delete.ico",
-              tooltip: "Cancel item",
-              handler: function (xgrid, rowIndex) {
-                try {
-                  var FRMmain = xgrid.up("window");
-                  var FRM = FRMmain.query("form")[0];
-                  var vdt = FRM.getValues(false, false, false, true);
-                  if (vdt.PRSTATUS === "POSTING") {
-                    COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
-                    return false;
-                  }
-                  xgrid.getSelectionModel().select(rowIndex);
-                  var me = this;
-                  var vdt = xgrid.getStore().getAt(rowIndex).data;
-                  var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+      columns: {
+        defaults: {
+          sortable: true,
+        },
+        items: [
+          { xtype: "rownumberer", width: 40 },
+          {
+            xtype: "actioncolumn",
+            width: 35,
+            align: "center",
+            menuDisabled: true,
+            sortable: false,
+            items: [
+              {
+                icon: vconfig.getstyle + "icon/delete.ico",
+                tooltip: "Cancel item",
+                handler: function (xgrid, rowIndex) {
+                  try {
+                    var FRMmain = xgrid.up("window");
+                    var FRM = FRMmain.query("form")[0];
+                    var vdt = FRM.getValues(false, false, false, true);
+                    if (vdt.PRSTATUS === "POSTING") {
+                      COMP.TipToast.msgbox("Error", "Documents cannot be changed once posted", { cls: "danger", delay: 2000 });
+                      return false;
+                    }
+                    xgrid.getSelectionModel().select(rowIndex);
+                    var me = this;
+                    var vdt = xgrid.getStore().getAt(rowIndex).data;
+                    var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
 
-                  Ext.MessageBox.confirm(
-                    "Cancel Data",
-                    "Confirm Cancel item ",
-                    function (button) {
-                      if (button === "yes") {
-                        xgrid.getStore().removeAt(rowIndex);
-                        xgrid.getStore().commitChanges();
-                      }
+                    Ext.MessageBox.confirm(
+                      "Cancel Data",
+                      "Confirm Cancel item ",
+                      function (button) {
+                        if (button === "yes") {
+                          xgrid.getStore().removeAt(rowIndex);
+                          xgrid.getStore().commitChanges();
+                        }
+                      },
+                      this
+                    );
+                  } catch (ex) {
+                    COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+                  }
+                },
+              },
+            ],
+          },
+          {
+            header: "G/L ACCOUNT",
+            dataIndex: "GL_ACCOUNT",
+
+            width: 100,
+            editor: {
+              xtype: "combobox",
+              name: "CBO_GLACCOUNT",
+              width: 400,
+              displayField: "CGROUP",
+              valueField: "CCODE",
+              fieldCls: "fieldinput",
+              allowBlank: false,
+              queryMode: "local",
+              forceSelection: true,
+              typeAhead: true,
+              triggerAction: "all",
+              minChars: 0,
+              anyMatch: true,
+              matchFieldWidth: false,
+              tpl: Ext.create(
+                //
+                "Ext.XTemplate",
+                '<ul class="x-list-plain">',
+                '<tpl for=".">',
+                '<li role="option" class="x-boundlist-item">',
+                '<div class="combo-item">{CGROUP}</div>',
+                "</li>",
+                "</tpl>",
+                "</ul>"
+              ),
+              listConfig: {
+                getInnerTpl: function () {
+                  return '<div class="combo-item">{CGROUP}</div>';
+                },
+                listeners: {
+                  beforeshow: function (picker) {
+                    picker.minWidth = picker.up("combobox").getSize().width;
+                  },
+                },
+              },
+              store: {
+                autoLoad: true,
+                remoteSort: false,
+                remoteFilter: false,
+                pageSize: 0,
+                fields: [
+                  { name: "CCODE", type: "string" },
+                  { name: "CNAME", type: "string" },
+                  {
+                    name: "CGROUP",
+                    type: "string",
+                    convert: function (value, record) {
+                      return record.get("CCODE") + " - " + record.get("CNAME");
                     },
-                    this
-                  );
-                } catch (ex) {
-                  COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-                }
-              },
-            },
-          ],
-        },
-        {
-          header: "G/L ACCOUNT",
-          dataIndex: "GL_ACCOUNT",
-          sortable: true,
-          width: 100,
-          editor: {
-            xtype: "combobox",
-            name: "CBO_GLACCOUNT",
-            width: 400,
-            displayField: "CGROUP",
-            valueField: "CCODE",
-            fieldCls: "fieldinput",
-            allowBlank: false,
-            queryMode: "local",
-            forceSelection: true,
-            typeAhead: true,
-            triggerAction: "all",
-            minChars: 0,
-            anyMatch: true,
-            matchFieldWidth: false,
-            tpl: Ext.create(
-              //
-              "Ext.XTemplate",
-              '<ul class="x-list-plain">',
-              '<tpl for=".">',
-              '<li role="option" class="x-boundlist-item">',
-              '<div class="combo-item">{CGROUP}</div>',
-              "</li>",
-              "</tpl>",
-              "</ul>"
-            ),
-            listConfig: {
-              getInnerTpl: function () {
-                return '<div class="combo-item">{CGROUP}</div>';
-              },
-              listeners: {
-                beforeshow: function (picker) {
-                  picker.minWidth = picker.up("combobox").getSize().width;
-                },
-              },
-            },
-            store: {
-              autoLoad: true,
-              remoteSort: false,
-              remoteFilter: false,
-              pageSize: 0,
-              fields: [
-                { name: "CCODE", type: "string" },
-                { name: "CNAME", type: "string" },
-                {
-                  name: "CGROUP",
-                  type: "string",
-                  convert: function (value, record) {
-                    return record.get("CCODE") + " - " + record.get("CNAME");
+                  },
+                ],
+                proxy: {
+                  type: "ajax",
+                  disableCaching: false,
+                  noCache: false,
+                  headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
+                  actionMethods: { read: "POST" },
+                  url: vconfig.service_api + "mglaccount/mglaccounts",
+                  extraParams: {
+                    method: "read_data",
+                  },
+                  reader: {
+                    type: "json",
+                    rootProperty: "Rows",
+                    totalProperty: "TotalRows",
+                    successProperty: "success",
                   },
                 },
-              ],
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "mglaccount/mglaccounts",
-                extraParams: {
-                  method: "read_data",
-                },
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
-                },
-              },
-            },
-            listeners: {
-              select: function (cmp, e) {
-                try {
-                  var FRMmain = cmp.up("window");
-                  var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
-                  var sm = GRIDitem.getSelectionModel();
-                  var rs = sm.getSelection();
-                  rs[0].set("GL_ACCOUNT", e.data.CCODE);
-                  rs[0].set("GL_DESCRIPTION", e.data.CNAME);
-                  rs[0].commit();
-                  return true;
-                } catch (ex) {}
-              },
-            },
-          },
-        },
-        { text: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250 },
-        {
-          header: "COST CENTER",
-          dataIndex: "CC_NO",
-          sortable: true,
-          width: 120,
-          editor: {
-            xtype: "combobox",
-            name: "CBO_COSTCENTER",
-            width: 400,
-            displayField: "CTGROUP",
-            valueField: "CTCODE",
-            fieldCls: "fieldinput",
-            allowBlank: false,
-            queryMode: "local",
-            forceSelection: true,
-            typeAhead: true,
-            triggerAction: "all",
-            minChars: 0,
-            anyMatch: true,
-            matchFieldWidth: false,
-            tpl: Ext.create(
-              //
-              "Ext.XTemplate",
-              '<ul class="x-list-plain">',
-              '<tpl for=".">',
-              '<li role="option" class="x-boundlist-item">',
-              '<div class="combo-item">{CTGROUP}</div>',
-              "</li>",
-              "</tpl>",
-              "</ul>"
-            ),
-            listConfig: {
-              getInnerTpl: function () {
-                return '<div class="combo-item">{CTGROUP}</div>';
               },
               listeners: {
-                beforeshow: function (picker) {
-                  picker.minWidth = picker.up("combobox").getSize().width;
+                select: function (cmp, e) {
+                  try {
+                    var FRMmain = cmp.up("window");
+                    var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
+                    var sm = GRIDitem.getSelectionModel();
+                    var rs = sm.getSelection();
+                    rs[0].set("GL_ACCOUNT", e.data.CCODE);
+                    rs[0].set("GL_DESCRIPTION", e.data.CNAME);
+                    rs[0].commit();
+                    return true;
+                  } catch (ex) {}
                 },
               },
             },
-            store: {
-              autoLoad: true,
-              remoteSort: false,
-              remoteFilter: false,
-              pageSize: 0,
-              fields: [
-                { name: "CTCODE", type: "string" },
-                { name: "CTNAME", type: "string" },
-                {
-                  name: "CTGROUP",
-                  type: "string",
-                  convert: function (value, record) {
-                    return record.get("CTCODE") + " - " + record.get("CTNAME");
+          },
+          { text: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", width: 250 },
+          {
+            header: "COST CENTER",
+            dataIndex: "CC_NO",
+
+            width: 120,
+            editor: {
+              xtype: "combobox",
+              name: "CBO_COSTCENTER",
+              width: 400,
+              displayField: "CTGROUP",
+              valueField: "CTCODE",
+              fieldCls: "fieldinput",
+              allowBlank: false,
+              queryMode: "local",
+              forceSelection: true,
+              typeAhead: true,
+              triggerAction: "all",
+              minChars: 0,
+              anyMatch: true,
+              matchFieldWidth: false,
+              tpl: Ext.create(
+                //
+                "Ext.XTemplate",
+                '<ul class="x-list-plain">',
+                '<tpl for=".">',
+                '<li role="option" class="x-boundlist-item">',
+                '<div class="combo-item">{CTGROUP}</div>',
+                "</li>",
+                "</tpl>",
+                "</ul>"
+              ),
+              listConfig: {
+                getInnerTpl: function () {
+                  return '<div class="combo-item">{CTGROUP}</div>';
+                },
+                listeners: {
+                  beforeshow: function (picker) {
+                    picker.minWidth = picker.up("combobox").getSize().width;
                   },
                 },
-              ],
-              proxy: {
-                type: "ajax",
-                disableCaching: false,
-                noCache: false,
-                headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
-                actionMethods: { read: "POST" },
-                url: vconfig.service_api + "mcostcenter/mcostcenters",
-                extraParams: {
-                  method: "read_data",
-                  vdata: "ss",
+              },
+              store: {
+                autoLoad: true,
+                remoteSort: false,
+                remoteFilter: false,
+                pageSize: 0,
+                fields: [
+                  { name: "CTCODE", type: "string" },
+                  { name: "CTNAME", type: "string" },
+                  {
+                    name: "CTGROUP",
+                    type: "string",
+                    convert: function (value, record) {
+                      return record.get("CTCODE") + " - " + record.get("CTNAME");
+                    },
+                  },
+                ],
+                proxy: {
+                  type: "ajax",
+                  disableCaching: false,
+                  noCache: false,
+                  headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
+                  actionMethods: { read: "POST" },
+                  url: vconfig.service_api + "mcostcenter/mcostcenters",
+                  extraParams: {
+                    method: "read_data",
+                    vdata: "ss",
+                  },
+                  reader: {
+                    type: "json",
+                    rootProperty: "Rows",
+                    totalProperty: "TotalRows",
+                    successProperty: "success",
+                  },
                 },
-                reader: {
-                  type: "json",
-                  rootProperty: "Rows",
-                  totalProperty: "TotalRows",
-                  successProperty: "success",
+              },
+              listeners: {
+                select: function (cmp, e) {
+                  try {
+                    var FRMmain = cmp.up("window");
+                    var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
+                    var sm = GRIDitem.getSelectionModel();
+                    var rs = sm.getSelection();
+                    rs[0].set("CC_NO", e.data.CTCODE);
+                    rs[0].set("CC_DESCRIPTION", e.data.CTNAME);
+                    rs[0].commit();
+                    return true;
+                  } catch (ex) {}
                 },
               },
             },
-            listeners: {
-              select: function (cmp, e) {
-                try {
-                  var FRMmain = cmp.up("window");
-                  var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
-                  var sm = GRIDitem.getSelectionModel();
-                  var rs = sm.getSelection();
-                  rs[0].set("CC_NO", e.data.CTCODE);
-                  rs[0].set("CC_DESCRIPTION", e.data.CTNAME);
-                  rs[0].commit();
-                  return true;
-                } catch (ex) {}
-              },
+          },
+          { text: "COST CENTER NAME", dataIndex: "CC_DESCRIPTION", width: 250, hidden: true },
+          {
+            header: "DESCRIPTION",
+            dataIndex: "ITEM_DESCRIPTION",
+
+            flex: 1,
+            editor: {
+              xtype: "textfield",
+              margin: "0 0 0 0",
+              name: "INPITEM_DESCRIPTION",
+              allowBlank: false,
             },
           },
-        },
-        { text: "COST CENTER NAME", dataIndex: "CC_DESCRIPTION", sortable: true, width: 250, hidden: true },
-        {
-          header: "DESCRIPTION",
-          dataIndex: "ITEM_DESCRIPTION",
-          sortable: true,
-          flex: 1,
-          editor: {
-            xtype: "textfield",
-            margin: "0 0 0 0",
-            name: "INPITEM_DESCRIPTION",
-            allowBlank: false,
+          {
+            header: "AMOUNT",
+            dataIndex: "CURR_AMOUNT",
+            align: "right",
+
+            width: 150,
+            summaryType: "sum",
+            renderer: function (value) {
+              var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+              return text;
+            },
+            summaryRenderer: function (value, summaryData, dataIndex) {
+              var val = Ext.util.Format.number(value, "0,000.00/i");
+              console.log(val);
+              return "<span style='font-weight:bold;font-size:11px;'  >" + val + "</span>";
+            },
+            editor: {
+              xtype: "numberfield",
+              margin: "0 0 0 0",
+              name: "INPQTY",
+              allowBlank: false,
+            },
           },
-        },
-        {
-          header: "AMOUNT",
-          dataIndex: "CURR_AMOUNT",
-          align: "right",
-          sortable: true,
-          width: 150,
-          summaryType: "sum",
-          renderer: function (value) {
-            var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
-            return text;
-          },
-          summaryRenderer: function (value, summaryData, dataIndex) {
-            var val = Ext.util.Format.number(value, "0,000.00/i");
-            console.log(val);
-            return "<span style='font-weight:bold;font-size:11px;'  >" + val + "</span>";
-          },
-          editor: {
-            xtype: "numberfield",
-            margin: "0 0 0 0",
-            name: "INPQTY",
-            allowBlank: false,
-          },
-        },
-      ],
+        ],
+      },
       listeners: {
         edit: "itempart_edit_qty",
       },
@@ -611,7 +616,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data" },
+        { xtype: "button", text: "New Input", pid: "btnew_input", icon: vconfig.getstyle + "icon/add.png", tooltip: "Input data", hidden: true },
         { xtype: "button", text: "Save", pid: "btsavepr", icon: vconfig.getstyle + "icon/save.ico", tooltip: "Save data" },
         { xtype: "button", text: "Posting", pid: "btposting", icon: vconfig.getstyle + "icon/lock.png", tooltip: "Posting data" },
         { xtype: "button", text: "Reject", icon: vconfig.getstyle + "icon/cancel.png", pid: "btdelete", tooltip: "Reject data" },

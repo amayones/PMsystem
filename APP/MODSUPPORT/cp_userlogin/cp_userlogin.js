@@ -24,7 +24,6 @@ Ext.define("TDK.MODSUPPORT.cp_userlogin.cp_userlogin", {
         items: [
           //
           { xtype: "GRIDcp_userlogin" },
-          { xtype: "FRMcp_userlogin" },
         ],
       });
   

@@ -35,22 +35,17 @@ class Mmdepartment
             ])
             ->leftJoin('CPMATRIX AS B', 'A.DEPTCODE', '=', 'B.DEFCODE');
 
-        if (isset($param['keywhere'])) {
+        if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $val) {
+            foreach ($keyval as $key => $val) {
                 $query->where($val['property'], $val['value']);
             }
         }
 
-        if (isset($param['filter'])) {
+        if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $val) {
-                $colname = ['SYSUPDATEDATE', 'SYSCREATEDATE'];
-                if (in_array($val['property'], $colname)) {
-                    $query->whereRaw("TO_CHAR({$val['property']}, 'YYYY-MM-DD HH24:MI:SS') LIKE ?", ["%{$val['value']}%"]);
-                } else {
-                    $query->whereRaw("UPPER({$val['property']}) LIKE ?", [strtoupper($val['value'])]);
-                }
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 

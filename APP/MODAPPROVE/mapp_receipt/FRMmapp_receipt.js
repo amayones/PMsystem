@@ -48,7 +48,7 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
               items: [
                 { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: false, value: "", readOnly: true, format: "Y-m-d" },
                 { xtype: "tbspacer", width: 10 },
-                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200,fieldCls: "fieldlock", readOnly: true, value: new Date(), format: "Y-m-d", minValue: new Date() },
+                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200, fieldCls: "fieldlock", readOnly: true, value: new Date(), format: "Y-m-d", minValue: new Date() },
               ],
             },
             {
@@ -148,7 +148,7 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
               },
             },
           ],
-         
+
           listeners: {
             afterlayout: function (cmp) {
               //console.log(vconfig.image_employee);
@@ -227,15 +227,15 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
 
                       Ext.each(rec.data.items, function (item) {
                         var dt = item.data;
-                        VTOTAL_SETL = parseFloat(vdt.PRAMOUNT) - (parseFloat(dt.CURR_AMOUNT));
-                        VDIFF =  parseFloat(vdt.PRAMOUNT) - VTOTAL_SETL;
+                        VTOTAL_SETL = parseFloat(vdt.PRAMOUNT) - parseFloat(dt.CURR_AMOUNT);
+                        VDIFF = parseFloat(vdt.PRAMOUNT) - VTOTAL_SETL;
                       });
 
                       FORM.getForm().setValues({
                         PRAMOUNT_SETL: VTOTAL_SETL,
                         PRAMOUNT_DIFF: parseFloat(vdt.PRAMOUNT) - VTOTAL_SETL,
                       });
-                      
+
                       if (vdt.PRCURR === "IDR") {
                         PR_TERBILANG.setValue(COMP.run.getterbilang_idr_to_usd(VDIFF));
                       } else {
@@ -252,9 +252,7 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
                   dock: "bottom",
                 },
               ],
-              plugins: [
-                "filterfield"
-              ],
+              plugins: ["filterfield"],
               columns: [
                 { xtype: "rownumberer", width: 40 },
                 { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100 },
@@ -264,19 +262,21 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
                   },
                 },
               ],
-              listeners: {
-              },
+              listeners: {},
               tbar: [
                 //
                 { xtype: "tbspacer", height: 22 },
@@ -348,9 +348,7 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
                   dock: "bottom",
                 },
               ],
-              plugins: [
-                "filterfield"
-              ],
+              plugins: ["filterfield"],
               columns: [
                 { xtype: "rownumberer", width: 40 },
                 {
@@ -358,7 +356,6 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
                   dataIndex: "GL_ACCOUNT",
                   sortable: true,
                   width: 100,
-                 
                 },
                 { text: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250 },
                 {
@@ -366,23 +363,24 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
                   dataIndex: "CC_NO",
                   sortable: true,
                   width: 120,
-                 
                 },
-                { text: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true},
+                { text: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
                 { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1 },
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
                   },
-                 
                 },
               ],
               tbar: [
@@ -454,9 +452,7 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
                   dock: "bottom",
                 },
               ],
-              plugins: [
-                "filterfield"
-              ],
+              plugins: ["filterfield"],
               columns: [
                 { xtype: "rownumberer", width: 40 },
                 { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100 },
@@ -466,11 +462,14 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
@@ -485,7 +484,6 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
             },
           ],
         },
-       
       ],
     },
   ],
@@ -503,7 +501,6 @@ Ext.define("TDK.MODAPPROVE.mapp_receipt.FRMmapp_receipt", {
         "-",
         "->",
         { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
-
       ],
       // other options....
     },

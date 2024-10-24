@@ -324,8 +324,8 @@ Ext.define("COMP.run", {
         modal: true,
         items: {
           xtype: "panel",
-          width: 800,
-          height: 450,
+          width: 1000,
+          height: 600,
           items: {
             xtype: "component",
             autoEl: {

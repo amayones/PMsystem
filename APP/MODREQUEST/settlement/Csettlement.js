@@ -111,13 +111,44 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       field_terbilang_diff.setValue("");
 
       var GRIDitem = popup.query("grid[pid=GRIDsettlement_item]")[0];
+      GRIDitem.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMsettlement.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: this.var_global.vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDitem.getStore().load();
 
       var GRIDsettlement_pr = popup.query("grid[pid=GRIDsettlement_pr]")[0];
+      GRIDsettlement_pr.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMsettlement.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+            });
+          } catch (ex) {
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDsettlement_pr.getStore().load();
 
       // COMP.run.getmodulepopup("FRMsettlement", "TDK.MODREQUEST.settlement.FRMsettlement", mainpanel);
-      popup.query("button[pid=btsearch_pr]")[0].on("click", this.btsearch_pr_click, this);
+      // popup.query("button[pid=btsearch_pr]")[0].on("click", this.btsearch_pr_click, this);
       popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this);
       popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_click_click, this);
       popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
@@ -131,18 +162,49 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
   },
   GRIDpopup_selectpr_itemdblclick: function (grid, rec, item, index, e, eOpts) {
     try {
-      var cmp = eOpts.cmp; 
-      var cmpparent = eOpts.cmpparent; 
+      var cmp = eOpts.cmp;
+      var cmpparent = eOpts.cmpparent;
       var popupselector = cmp.up("window");
 
       var FRMsettlement = cmpparent.query("form")[0];
       FRMsettlement.getForm().reset();
       FRMsettlement.getForm().setValues(rec.data);
 
-      var GRIDsettlement_item = cmpparent.query("grid[pid=GRIDsettlement_item]")[0];
-      GRIDsettlement_item.getStore().load();
+      var GRIDitem = cmpparent.query("grid[pid=GRIDsettlement_item]")[0];
+      GRIDitem.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMsettlement.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: this.var_global.vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      GRIDitem.getStore().load();
 
       var GRIDsettlement_pr = cmpparent.query("grid[pid=GRIDsettlement_pr]")[0];
+      GRIDsettlement_pr.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMsettlement.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+            });
+          } catch (ex) {
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDsettlement_pr.getStore().load();
 
       var tabpanel_FRMsettlement = cmpparent.query("tabpanel[pid=tabpanel_FRMsettlement]")[0];
@@ -292,7 +354,6 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       var hasil = COMP.run.getservice(vconfig.service_api + "settlement/settlement", params, "POST", me.var_global.jwt);
       hasil.then(function (content) {
         var val = Ext.decode(content, true)[0];
-        console.log(val);
         if (val.success === "true") {
           var vheader = Ext.decode(val.header, true)[0];
           FRM.getForm().setValues({
@@ -409,7 +470,7 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
     try {
       xgrid.getSelectionModel().select(rowIndex);
       var vdt = rec.data;
-      var popup = Ext.create("TDK.MODREQUEST.settlement.FRMpopup_history",{});
+      var popup = Ext.create("TDK.MODREQUEST.settlement.FRMpopup_history", {});
       GRIDpopup_history = popup.query("grid[pid=GRIDpopup_history]")[0];
       GRIDpopup_history.getStore().on(
         "beforeload",

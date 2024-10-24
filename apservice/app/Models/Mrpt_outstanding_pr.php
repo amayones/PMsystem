@@ -89,19 +89,15 @@ class Mrpt_outstanding_pr extends Model
         // Apply filters
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $key => $val) {
-                $query->where($val['property'], $val['value']);
+            foreach ($keyval as $val) {
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
+
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
-                if (in_array($val['property'], $colname)) {
-                    $query->like("TO_CHAR(" . $val['property'] . ", 'YYYY-MM-DD HH24:MI:SS')", $val['value']);
-                } else {
-                    $query->like("UPPER(" . $val['property'] . ")", strtoupper($val['value']), 'both');
-                }
+            foreach ($keyval as $val) {
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
@@ -141,19 +137,15 @@ class Mrpt_outstanding_pr extends Model
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $key => $val) {
-                $query->where($val['property'], $val['value']);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
+
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
-                if (in_array($val['property'], $colname)) {
-                    $query->like("TO_CHAR(" . $val['property'] . ", 'YYYY-MM-DD HH24:MI:SS')", $val['value']);
-                } else {
-                    $query->like("UPPER(" . $val['property'] . ")", strtoupper($val['value']), 'both');
-                }
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
