@@ -44,12 +44,12 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.Cmapp_shortage", {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      // var popup = Ext.create("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {});
-      // popup.query("button[pid=btapprove]")[0].on("click", this.FRMmapp_pr_approve_click, this);
-      // popup.query("button[pid=btunposting]")[0].on("click", this.btunposting_click, this);
-      // popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
+      var popup = Ext.create("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {});
+      popup.query("button[pid=btapprove]")[0].on("click", this.FRMmapp_shortage_approve_click, this);
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMmapp_shortage_popup_btunposting_click, this);
+      popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
 
-      var FRMmapp_shortage = Ext.ComponentQuery.query("FRMmapp_shortage form")[0];
+      var FRMmapp_shortage = popup.query("form")[0];
       FRMmapp_shortage.getForm().reset();
       FRMmapp_shortage.getForm().setValues(vdt);
       FRMmapp_shortage.getForm().setValues({
@@ -59,22 +59,54 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.Cmapp_shortage", {
         LAMPIRAN: vdt.LAMPIRAN,
       });
 
-      var tabpanel_FRMmapp_shortage = Ext.ComponentQuery.query("FRMmapp_shortage tabpanel[pid=tabpanel_FRMmapp_shortage]")[0];
+      var tabpanel_FRMmapp_shortage = popup.query("FRMmapp_shortage tabpanel[pid=tabpanel_FRMmapp_shortage]")[0];
       tabpanel_FRMmapp_shortage.setActiveItem(0);
 
-      var field_terbilang = Ext.ComponentQuery.query("FRMmapp_shortage field[name=PR_TERBILANG]")[0];
+      var field_terbilang = popup.query("FRMmapp_shortage field[name=PR_TERBILANG]")[0];
       field_terbilang.setValue(vdt.TERBILANG);
-      var field_terbilang_diff = Ext.ComponentQuery.query("FRMmapp_shortage field[name=PR_TERBILANG_DIFF]")[0];
+      var field_terbilang_diff = popup.query("FRMmapp_shortage field[name=PR_TERBILANG_DIFF]")[0];
       field_terbilang_diff.setValue(vdt.TERBILANG_DIFF);
 
-      var GRIDitem = Ext.ComponentQuery.query("FRMmapp_shortage grid[pid=GRIDmapp_shortage_item]")[0];
+      var GRIDitem = popup.query("FRMmapp_shortage grid[pid=GRIDmapp_shortage_item]")[0];
+      GRIDitem.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
+            var vprofile = Ext.decode(TDK_PROFILE)[0];
+            var dtval = FRMmapp_shortage.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDitem.getStore().load();
 
-      var GRIDmapp_shortage_pr = Ext.ComponentQuery.query("FRMmapp_shortage grid[pid=GRIDmapp_shortage_pr]")[0];
+      var GRIDmapp_shortage_pr = popup.query("FRMmapp_shortage grid[pid=GRIDmapp_shortage_pr]")[0];
+      GRIDmapp_shortage_pr.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMmapp_shortage.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       GRIDmapp_shortage_pr.getStore().load();
 
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      COMP.run.getmodulepopup("FRMmapp_shortage", "TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", mainpanel);
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }

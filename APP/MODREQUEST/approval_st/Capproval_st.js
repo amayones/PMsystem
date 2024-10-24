@@ -165,114 +165,6 @@ Ext.define("TDK.MODREQUEST.approval_st.Capproval_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
     }
   },
-  // GRIDapproval_st_itemclick: function (xgrid, rowIndex) {
-  //     try {
-  //       //
-  //       var me = this;
-  //       xgrid.getSelectionModel().select(rowIndex);
-  //       var vdt = xgrid.getStore().getAt(rowIndex).data;
-  //       var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-  //       var FRMmain = Ext.ComponentQuery.query("FRMapproval_st")[0];
-  //       var FRMremove = Ext.ComponentQuery.query("FRMapproval_st [pid=viewpdf]")[0];
-  //       FRMmain.setTitle("Approval Dokumen: " + vdt.PRNUMBER);
-  //       FRMmain.remove(FRMremove, true);
-  //       FRMmain.add({
-  //         xtype: "component",
-  //         pid: "viewpdf",
-  //         border: true,
-  //         frame: true,
-  //         flex: 1,
-  //         autoEl: {
-  //           tag: "iframe",
-  //           style: "height: 100%; width: 100%; border: none",
-  //           src: "",
-  //         },
-  //       });
-  //       var FRMview = Ext.ComponentQuery.query("FRMapproval_st [pid=viewpdf]")[0];
-
-  //       FRMview.autoEl.src = "";
-  //       var params = Ext.encode({
-  //         method: "view_pdf",
-  //         module: "pdf",
-  //         vdata: Ext.encode(vdt),
-  //       });
-  //       var hasil = COMP.run.getservice(vconfig.service_api + "approval_st/approval_st", params, "POST", me.var_global.jwt);
-  //       hasil.then(function (content) {
-  //         var val = Ext.decode(content, true);
-
-  //         try {
-  //           var base64Data = val.pdf;
-
-  //           // Buat blob dari base64 data
-  //           var byteCharacters = atob(base64Data);
-  //           var byteArrays = [];
-
-  //           for (var offset = 0; offset < byteCharacters.length; offset += 512) {
-  //             var slice = byteCharacters.slice(offset, offset + 512);
-
-  //             var byteNumbers = new Array(slice.length);
-  //             for (var i = 0; i < slice.length; i++) {
-  //               byteNumbers[i] = slice.charCodeAt(i);
-  //             }
-
-  //             var byteArray = new Uint8Array(byteNumbers);
-  //             byteArrays.push(byteArray);
-  //           }
-
-  //           var blob = new Blob(byteArrays, { type: "application/pdf" });
-
-  //           // Buat URL objek untuk blob PDF
-  //           var pdfurl = URL.createObjectURL(blob);
-  //           console.log(pdfurl);
-  //           FRMview.autoEl.src = pdfurl; //+= " ?zoom=100";
-  //           COMP.run.getmodulepopup("FRMapproval_st", "TDK.MODREQUEST.approval_st.FRMapproval_st", mainpanel);
-  //         } catch (ex) {
-  //           COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
-  //         }
-  //       }, this);
-  //     } catch (ex) {
-  //       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-  //     }
-  //   },
-  //   btpdf_click: function () {
-  //     try {
-  //       var me = this;
-  //       var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_st grid[pid=GRIDapproval_st]")[0];
-  //       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-
-  //       var popup = Ext.ComponentQuery.query("FRMapproval_st")[0];
-
-  //       var params = Ext.encode({
-  //         method: "process_data",
-  //         module: "approve_PR",
-  //         vdata: Ext.encode(vdt),
-  //         vitem: "{}",
-  //       });
-  //       Ext.MessageBox.confirm(
-  //         "Confirmation",
-  //         "Confirmation Approval PR Document No: " + vdt.PRNUMBER,
-  //         function (button) {
-  //           if (button === "yes") {
-  //             var hasil = COMP.run.getservice(vconfig.service_api + "approval_st/approval_st", params, "POST", me.var_global.jwt);
-  //             hasil.then(function (content) {
-  //               var val = Ext.decode(content, true)[0];
-  //               if (val.success === "true") {
-  //                 //
-  //                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-  //                 GRIDmain.getStore().load();
-  //                 popup.close();
-  //               } else {
-  //                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
-  //               }
-  //             }, this);
-  //           }
-  //         },
-  //         this
-  //       );
-  //     } catch (ex) {
-  //       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-  //     }
-  //   },
   FRMapproval_st_approve_click: function () {
     try {
       var me = this;
@@ -318,7 +210,7 @@ Ext.define("TDK.MODREQUEST.approval_st.Capproval_st", {
       var MODmain = me.getView();
       var GRIDmain = MODmain.query("grid[pid=GRIDapproval_st]")[0];
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-      
+
       var popup_revise = cmp.up("window");
       var FRM = popup_revise.query("form")[0];
 
@@ -365,41 +257,11 @@ Ext.define("TDK.MODREQUEST.approval_st.Capproval_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  // belum dipakai
-  // approval_st_processdata: function (bstatus) {
-  //   try {
-  //     var me = this;
-  //     var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_st grid[pid=GRIDapproval_st]")[0];
-  //     var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-
-  //     var popup = Ext.ComponentQuery.query("FRMapproval_st")[0];
-
-  //     var params = Ext.encode({
-  //       method: "process_data",
-  //       module: bstatus,
-  //       vdata: Ext.encode(vdt),
-  //       vitem: "{}",
-  //     });
-  //     var hasil = COMP.run.getservice(vconfig.service_api + "approval_st/approval_st", params, "POST", me.var_global.jwt);
-  //     hasil.then(function (content) {
-  //       var val = Ext.decode(content, true);
-  //       if (val.success === "true") {
-  //         //
-  //         COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-  //         GRIDmain.getStore().load();
-  //         popup.close();
-  //       } else {
-  //         COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
-  //       }
-  //     }, this);
-  //   } catch (ex) {
-  //     COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-  //   }
-  // },
+  
   FRMapproval_st_popup_btunposting_click: function (btn) {
     try {
       var popup = Ext.create("TDK.MODREQUEST.approval_st.FRMpopup_revise");
-      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this, {frmapproval:btn.up("window")});
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this, { frmapproval: btn.up("window") });
 
       popup.show();
     } catch (ex) {

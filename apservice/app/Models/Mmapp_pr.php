@@ -80,6 +80,8 @@ class Mmapp_pr extends Model
             foreach ($keyval as $key => $val) {
                 $query = $query->sortBy($val['property'], SORT_REGULAR, $val['direction'] === 'DESC');
             }
+        } else {
+            $query = $query->sortByDesc('SYSCREATEDATE');
         }
 
         $data = [

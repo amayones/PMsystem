@@ -5,7 +5,7 @@ Ext.define("TDK.MODAPPROVE.mapp_st.FRMpopup_revise", {
   reference: "FRMpopup_revise",
   title: "Confirmation Revise",
   modal: true,
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
   autoScroll: true,
   width: mainpanel.getWidth() * 0.4,

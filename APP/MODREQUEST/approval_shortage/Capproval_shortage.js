@@ -31,8 +31,9 @@ Ext.define("TDK.MODREQUEST.approval_shortage.Capproval_shortage", {
   },
   btrefresh_click: function () {
     try {
-      var FRMmain = cmp.up().up();
-      var GRIDmain = FRMmain.query("grid[pid=GRIDapproval_shortage]")[0];
+      var me = this;
+      var MODmain = me.getView();
+      var GRIDmain = MODmain.query("grid[pid=GRIDapproval_shortage]")[0];
       GRIDmain.getStore().load();
       GRIDmain.updateLayout();
     } catch (ex) {
@@ -166,114 +167,6 @@ Ext.define("TDK.MODREQUEST.approval_shortage.Capproval_shortage", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
     }
   },
-  // GRIDapproval_shortage_itemclick: function (xgrid, rowIndex) {
-  //     try {
-  //       //
-  //       var me = this;
-  //       xgrid.getSelectionModel().select(rowIndex);
-  //       var vdt = xgrid.getStore().getAt(rowIndex).data;
-  //       var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-  //       var FRMmain = Ext.ComponentQuery.query("FRMapproval_shortage")[0];
-  //       var FRMremove = Ext.ComponentQuery.query("FRMapproval_shortage [pid=viewpdf]")[0];
-  //       FRMmain.setTitle("Approval Dokumen: " + vdt.PRNUMBER);
-  //       FRMmain.remove(FRMremove, true);
-  //       FRMmain.add({
-  //         xtype: "component",
-  //         pid: "viewpdf",
-  //         border: true,
-  //         frame: true,
-  //         flex: 1,
-  //         autoEl: {
-  //           tag: "iframe",
-  //           style: "height: 100%; width: 100%; border: none",
-  //           src: "",
-  //         },
-  //       });
-  //       var FRMview = Ext.ComponentQuery.query("FRMapproval_shortage [pid=viewpdf]")[0];
-
-  //       FRMview.autoEl.src = "";
-  //       var params = Ext.encode({
-  //         method: "view_pdf",
-  //         module: "pdf",
-  //         vdata: Ext.encode(vdt),
-  //       });
-  //       var hasil = COMP.run.getservice(vconfig.service_api + "approval_shortage/approval_shortage", params, "POST", me.var_global.jwt);
-  //       hasil.then(function (content) {
-  //         var val = Ext.decode(content, true);
-
-  //         try {
-  //           var base64Data = val.pdf;
-
-  //           // Buat blob dari base64 data
-  //           var byteCharacters = atob(base64Data);
-  //           var byteArrays = [];
-
-  //           for (var offset = 0; offset < byteCharacters.length; offset += 512) {
-  //             var slice = byteCharacters.slice(offset, offset + 512);
-
-  //             var byteNumbers = new Array(slice.length);
-  //             for (var i = 0; i < slice.length; i++) {
-  //               byteNumbers[i] = slice.charCodeAt(i);
-  //             }
-
-  //             var byteArray = new Uint8Array(byteNumbers);
-  //             byteArrays.push(byteArray);
-  //           }
-
-  //           var blob = new Blob(byteArrays, { type: "application/pdf" });
-
-  //           // Buat URL objek untuk blob PDF
-  //           var pdfurl = URL.createObjectURL(blob);
-  //           console.log(pdfurl);
-  //           FRMview.autoEl.src = pdfurl; //+= " ?zoom=100";
-  //           COMP.run.getmodulepopup("FRMapproval_shortage", "TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", mainpanel);
-  //         } catch (ex) {
-  //           COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
-  //         }
-  //       }, this);
-  //     } catch (ex) {
-  //       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-  //     }
-  //   },
-  //   btpdf_click: function () {
-  //     try {
-  //       var me = this;
-  //       var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_shortage grid[pid=GRIDapproval_shortage]")[0];
-  //       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-
-  //       var popup = Ext.ComponentQuery.query("FRMapproval_shortage")[0];
-
-  //       var params = Ext.encode({
-  //         method: "process_data",
-  //         module: "approve_PR",
-  //         vdata: Ext.encode(vdt),
-  //         vitem: "{}",
-  //       });
-  //       Ext.MessageBox.confirm(
-  //         "Confirmation",
-  //         "Confirmation Approval PR Document No: " + vdt.PRNUMBER,
-  //         function (button) {
-  //           if (button === "yes") {
-  //             var hasil = COMP.run.getservice(vconfig.service_api + "approval_shortage/approval_shortage", params, "POST", me.var_global.jwt);
-  //             hasil.then(function (content) {
-  //               var val = Ext.decode(content, true)[0];
-  //               if (val.success === "true") {
-  //                 //
-  //                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-  //                 GRIDmain.getStore().load();
-  //                 popup.close();
-  //               } else {
-  //                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
-  //               }
-  //             }, this);
-  //           }
-  //         },
-  //         this
-  //       );
-  //     } catch (ex) {
-  //       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-  //     }
-  //   },
   FRMapproval_shortage_approve_click: function (cmp) {
     try {
       var me = this;
@@ -314,11 +207,23 @@ Ext.define("TDK.MODREQUEST.approval_shortage.Capproval_shortage", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  FRMbtunposting_click: function (cmp, e, frm) {
+  FRMapproval_shortage_popup_btunposting_click: function (btn) {
+    try {
+      var popup = Ext.create("TDK.MODREQUEST.approval_shortage.FRMpopup_revise", {});
+      var btrevise = popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
+      btrevise.popup_before = btn.up("window");
+      return popup.show();
+    } catch (ex) {
+      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
+  FRMbtunposting_click: function (cmp) {
     try {
       var me = this;
       var MODmain = me.getView();
+      var popup_aproval = cmp.popup_before;
       var GRIDmain = MODmain.query("grid[pid=GRIDapproval_shortage]")[0];
+
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
 
       var popup_revise = cmp.up("window");
@@ -354,7 +259,7 @@ Ext.define("TDK.MODREQUEST.approval_shortage.Capproval_shortage", {
                 GRIDmain.getStore().load();
                 FRM.getForm().reset();
                 popup_revise.close();
-                frm.frmapproval.close();
+                popup_aproval.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
               }
@@ -367,44 +272,5 @@ Ext.define("TDK.MODREQUEST.approval_shortage.Capproval_shortage", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  approval_shortage_processdata: function (bstatus) {
-    try {
-      var me = this;
-      var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_shortage grid[pid=GRIDapproval_shortage]")[0];
-      var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-
-      var popup = Ext.ComponentQuery.query("FRMapproval_shortage")[0];
-
-      var params = Ext.encode({
-        method: "process_data",
-        module: bstatus,
-        vdata: Ext.encode(vdt),
-        vitem: "{}",
-      });
-      var hasil = COMP.run.getservice(vconfig.service_api + "approval_shortage/approval_shortage", params, "POST", me.var_global.jwt);
-      hasil.then(function (content) {
-        var val = Ext.decode(content, true);
-        if (val.success === "true") {
-          //
-          COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-          GRIDmain.getStore().load();
-          popup.close();
-        } else {
-          COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
-        }
-      }, this);
-    } catch (ex) {
-      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-    }
-  },
-  FRMapproval_shortage_popup_btunposting_click: function (btn) {
-    try {
-      var popup = Ext.create("TDK.MODREQUEST.approval_shortage.FRMpopup_revise");
-      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this, { frmapproval: btn.up("window") });
-
-      popup.show();
-    } catch (ex) {
-      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-    }
-  },
+ 
 });

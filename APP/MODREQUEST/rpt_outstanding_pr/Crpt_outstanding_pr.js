@@ -104,7 +104,7 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.Crpt_outstanding_pr", {
     try {
       xgrid.getSelectionModel().select(rowIndex);
       var me = this;
-      var popup = Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.popup_history");
+      var popup = Ext.create("TDK.MODREQUEST.rpt_outstanding_pr.popup_history");
       var GRID = popup.query("grid[pid=GRIDpopup_history]")[0];
       GRID.getStore().nvdata = rec.data;
       return popup.show();

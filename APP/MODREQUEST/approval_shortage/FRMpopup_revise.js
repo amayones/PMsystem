@@ -5,10 +5,9 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMpopup_revise", {
   reference: "FRMpopup_revise",
   title: "Confirmation Revise",
   modal: true,
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
   autoScroll: true,
-  controller: "Capproval_shortage",
   width: mainpanel.getWidth() * 0.4,
   height: mainpanel.getHeight() * 0.25,
   layout: { type: "vbox", pack: "start", align: "stretch" },
@@ -37,6 +36,6 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMpopup_revise", {
   tbar: [
     //
     "-",
-    { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise st", handler: "FRMbtunposting_click" },
+    { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise st" },
   ],
 });

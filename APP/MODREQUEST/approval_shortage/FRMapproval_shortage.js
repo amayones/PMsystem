@@ -129,9 +129,10 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (e, el, eOpts) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMapproval_shortage form")[0];
+                      var cmp = Ext.getCmp(el.id);
+                      var FRM = cmp.up("window").query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {

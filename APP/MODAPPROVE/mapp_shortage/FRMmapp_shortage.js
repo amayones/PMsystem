@@ -7,7 +7,6 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
   title: "Approval Document Settlement",
   closeAction: "destroy",
   centered: true,
-  controller: "Cmapp_shortage",
   //y: -110,
   width: mainpanel.getWidth() * 0.98,
   height: mainpanel.getHeight() * 0.98,
@@ -130,9 +129,10 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (e, el, eOpts) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMmapp_shortage form")[0];
+                      var cmp = Ext.getCmp(el.id);
+                      var FRM = cmp.up("window").query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
@@ -202,23 +202,6 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
                     rootProperty: "Rows",
                     totalProperty: "TotalRows",
                     successProperty: "success",
-                  },
-                },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
-                      var vprofile = Ext.decode(TDK_PROFILE)[0];
-                      var FRM = Ext.ComponentQuery.query("FRMmapp_shortage form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                        DEPTCODE: vprofile.USERDEPT,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
                   },
                 },
               },
@@ -294,26 +277,12 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
                   noCache: false,
                   headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
                   actionMethods: { read: "POST" },
-                  url: vconfig.service_api + "petty_cash/petty_cashs",
+                  url: vconfig.service_api + "pettycash/pettycashs",
                   reader: {
                     type: "json",
                     rootProperty: "Rows",
                     totalProperty: "TotalRows",
                     successProperty: "success",
-                  },
-                },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var FRM = Ext.ComponentQuery.query("FRMmapp_shortage form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
                   },
                 },
               },
@@ -364,11 +333,11 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve Settlement", handler: "FRMmapp_shortage_approve_click" },
-        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise Settlement", handler: "FRMmapp_shortage_popup_btunposting_click" },
+        { xtype: "button", pid: "btapprove", text: "Approve", icon: vconfig.getstyle + "icon/check.png", tooltip: "Approve Settlement" },
+        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise Settlement" },
         "-",
         "->",
-        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF", handler: "btpdf_click" },
+        { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
     },
