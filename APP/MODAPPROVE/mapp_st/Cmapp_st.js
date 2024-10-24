@@ -114,10 +114,11 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btpdf_click: function () {
+  btpdf_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMmapp_st form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var dtval = FRM.getValues(false, false, false, true);
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;
@@ -175,8 +176,6 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
       var GRID = MODmain.query("grid[pid=GRIDmapp_st]")[0];
       var vdt = GRID.getSelectionModel().getSelection()[0].data;
 
-      var popup = Ext.ComponentQuery.query("FRMmapp_st")[0];
-
       var params = Ext.encode({
         method: "process_data",
         module: "approve_ST",
@@ -211,7 +210,8 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
   FRMmapp_st_popup_btunposting_click: function (btn) {
     try {
       var popup = Ext.create("TDK.MODAPPROVE.mapp_st.FRMpopup_revise", {});
-      popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
+      var btrevise = popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
+      btrevise.popup_before = btn.up("window");
       popup.show();
     } catch (ex) {
       COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -221,6 +221,7 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
     try {
       var me = this;
       var MODmain = me.getView();
+      var popup_aproval = cmp.popup_before;
       var GRID = MODmain.query("grid[pid=GRIDmapp_st]")[0];
       var vdt = GRID?.getSelectionModel().getSelection()[0].data;
 
@@ -257,7 +258,7 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
                 GRID.getStore().load();
                 FRM.getForm().reset();
                 popup_revise.close();
-                popup_approval.close();
+                popup_aproval.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
               }

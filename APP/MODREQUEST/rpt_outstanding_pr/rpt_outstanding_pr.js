@@ -24,7 +24,7 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.rpt_outstanding_pr", {
       items: [
         //
         { xtype: "GRIDrpt_outstanding_pr" },
-        { xtype: "FRMrpt_outstanding_pr" },
+        // { xtype: "FRMrpt_outstanding_pr" },
       ],
     });
 

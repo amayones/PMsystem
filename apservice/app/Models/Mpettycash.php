@@ -135,6 +135,8 @@ class Mpettycash extends Model
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", 'desc');
         }
 
         $rows = $query->get();
@@ -221,6 +223,8 @@ class Mpettycash extends Model
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", 'asc');
         }
 
         $rows = $query->get();

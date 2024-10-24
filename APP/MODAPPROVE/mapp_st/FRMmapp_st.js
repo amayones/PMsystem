@@ -5,7 +5,7 @@ Ext.define("TDK.MODAPPROVE.mapp_st.FRMmapp_st", {
   reference: "FRMmapp_st",
   modal: true,
   title: "Approval Document Settlement",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
   //y: -110,
   width: mainpanel.getWidth() * 0.98,

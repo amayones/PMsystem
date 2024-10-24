@@ -44,7 +44,7 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.popup_history", {
             try {
               operation.setParams({
                 method: "read_history",
-                vdata: Ext.encode(vdt),
+                vdata: Ext.encode(store.nvdata),
               });
             } catch (ex) {
               COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
