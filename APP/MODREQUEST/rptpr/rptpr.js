@@ -23,7 +23,6 @@ Ext.define("TDK.MODREQUEST.rptpr.rptpr", {
       border: false,
       items: [
         //
-        { xtype: "FRMrptpr" },
         { xtype: "GRIDrptpr" },
       ],
     });

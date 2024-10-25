@@ -84,7 +84,7 @@ Ext.define("TDK.MODREQUEST.pettycash.GRIDpettycash", {
             ],
           },
           { header: "STATUS", dataIndex: "PRSTATUS", width: 65 },
-          { header: "APPROVAL STATUS", dataIndex: "STDOKUMEN", width: 250, filter: false },
+          { header: "APPROVAL STATUS", dataIndex: "STDOKUMEN", width: 250 },
           { header: "PR NO", dataIndex: "PRNUMBER", width: 90 },
           { header: "PR DATE", dataIndex: "PRDATE", width: 80 },
           { header: "REMARK", dataIndex: "PRREMARK", width: 200 },
@@ -96,56 +96,13 @@ Ext.define("TDK.MODREQUEST.pettycash.GRIDpettycash", {
           { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", width: 150 },
         ],
       },
-      // columns: {
-      //   items: [
-      //     { xtype: "rownumberer", width: 40 },
-      //     {
-      //       xtype: "actioncolumn",
-      //       width: 35,
-      //       align: "center",
-      //       menuDisabled: true,
-      //       sortable: false,
-      //       items: [
-      //         {
-      //           icon: vconfig.getstyle + "icon/grid.png",
-      //           handler: "GRIDpettycash_itemclick",
-      //           tooltip: "Document Details",
-      //         },
-      //       ],
-      //     },
-      //     {
-      //       xtype: "actioncolumn",
-      //       width: 35,
-      //       align: "center",
-      //       menuDisabled: true,
-      //       sortable: false,
-      //       items: [
-      //         {
-      //           icon: vconfig.getstyle + "icon/paperclip.ico",
-      //           handler: "GRIDpettycash_historyclick",
-      //           tooltip: "Document History",
-      //         },
-      //       ],
-      //     },
-      //     { header: "STATUS", dataIndex: "PRSTATUS", sortable: true, width: 65, filter: { xtype: "textfield" } },
-      //     { header: "APPROVAL STATUS", dataIndex: "STDOKUMEN", sortable: true, width: 250, filter: { xtype: "textfield" } },
-      //     { header: "PR NO", dataIndex: "PRNUMBER", sortable: true, width: 90, filter: { xtype: "textfield" } },
-      //     { header: "PR DATE", dataIndex: "PRDATE", sortable: true, width: 80, filter: { xtype: "textfield" } },
-      //     { header: "REMARK", dataIndex: "PRREMARK", sortable: true, width: 200, filter: { xtype: "textfield" } },
-      //     { header: "CURR", dataIndex: "PRCURR", sortable: true, width: 50, filter: { xtype: "textfield" } },
-      //     { header: "AMOUNT", dataIndex: "PRAMOUNT", sortable: true, align: "right", renderer: "formatamount", width: 90, filter: { xtype: "textfield" } },
-      //     { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", sortable: true, width: 180, filter: { xtype: "textfield" } },
-      //     { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE", sortable: true, width: 100, filter: { xtype: "textfield" } },
-      //     { header: "CREATE BY", dataIndex: "SYSCREATEUSER", sortable: true, width: 95, filter: { xtype: "textfield" } },
-      //     { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", sortable: true, width: 150, filter: { xtype: "textfield" } },
-      //   ],
-      // },
-      // bbar: {
-      //   xtype: "pagingtoolbar",
-      //   displayInfo: true,
-      //   displayMsg: "Displaying topics {0} - {1} of {2}",
-      //   emptyMsg: "No topics to display",
-      // },
+
+      bbar: {
+        xtype: "pagingtoolbar",
+        displayInfo: true,
+        displayMsg: "Displaying topics {0} - {1} of {2}",
+        emptyMsg: "No topics to display",
+      },
     },
   ],
   dockedItems: [

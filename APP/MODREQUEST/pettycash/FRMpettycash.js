@@ -201,16 +201,18 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
               height: 64,
               listeners: {
                 el: {
-                  click: function (cmp) {
+                  click: function (e, el, eOpts) {
                     try {
-                      var FRMmain = cmp.up("window");
-                      var FRM = FRMmain.query("form")[0];
+                      var cmp = Ext.getCmp(el.id);
+                      var FRM = cmp.up("window").query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Attachment", link_lampiran);
+                        COMP.run.getviewpdf("Dokumen Lampiran", link_lampiran);
+                      } else {
+                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -251,7 +253,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
                             LAMPIRAN: dtval.PRNUMBER.replace(/\./g, "") + ".pdf",
                           });
                         }
-                        COMP.run.uploadfile(vconfig.service_api + "pettycash/pettycash/uploadfile", params, field, localStorage.getItem("TDK_JWT"));
+                        COMP.run.uploadfile(vconfig.service_api + "pettycash/pettycash", params, field, localStorage.getItem("TDK_JWT"));
                         COMP.TipToast.msgbox("Success", "Upload File Success", { cls: "success", delay: 2000 });
                       } else {
                         COMP.TipToast.msgbox("Error", "File Does Not Match", { cls: "danger", delay: 2000 });
@@ -350,7 +352,6 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
                     xgrid.getSelectionModel().select(rowIndex);
                     var me = this;
                     var vdt = xgrid.getStore().getAt(rowIndex).data;
-                    var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
 
                     Ext.MessageBox.confirm(
                       "Cancel Data",

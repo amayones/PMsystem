@@ -5,9 +5,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
   reference: "FRMsettlement",
   modal: true,
   title: "Create Settlement",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
-  // controller: "Csettlement",
   //y: -110,
   width: mainpanel.getWidth() * 0.95,
   height: mainpanel.getHeight() * 0.95,
@@ -274,12 +273,12 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                         VDIFF = VDIFF * -1;
                       }
 
-                      if (vdt.PRCURR === "IDR") {
-                        PR_TERBILANG.setValue(COMP.run.getterbilang_idr_to_usd(VTOTAL_SETL));
-                        PR_TERBILANG_DIF.setValue(COMP.run.getterbilang_idr_to_usd(VDIFF));
-                      } else {
+                      if (vdt.PRCURR === "USD") {
                         PR_TERBILANG.setValue(COMP.run.getterbilang_usd(VTOTAL_SETL));
                         PR_TERBILANG_DIF.setValue(COMP.run.getterbilang_usd(VDIFF));
+                      } else {
+                       PR_TERBILANG.setValue(COMP.run.getterbilang_idr_to_usd(VTOTAL_SETL));
+                        PR_TERBILANG_DIF.setValue(COMP.run.getterbilang_idr_to_usd(VDIFF));
                       }
                     } catch (ex) {}
                   },
@@ -518,7 +517,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                       listeners: {
                         select: function (cmp, e) {
                           try {
-                            var GRIDitem = Ext.ComponentQuery.query("FRMsettlement grid[pid=GRIDsettlement_item]")[0];
+                            var FRMmain = cmp.up("window");
+                            var GRIDitem = FRMmain.query("grid[pid=GRIDsettlement_item]")[0];
                             var sm = GRIDitem.getSelectionModel();
                             var rs = sm.getSelection();
                             rs[0].set("CC_NO", e.data.CTCODE);

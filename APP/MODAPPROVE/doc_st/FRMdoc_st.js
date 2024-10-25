@@ -129,15 +129,18 @@ Ext.define("TDK.MODAPPROVE.doc_st.FRMdoc_st", {
               height: 64,
               listeners: {
                 el: {
-                  click: function () {
+                  click: function (e, el, eOpts) {
                     try {
-                      var FRM = Ext.ComponentQuery.query("FRMdoc_st form")[0];
+                      var cmp = Ext.getCmp(el.id);
+                      var FRM = cmp.up("window").query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Attachment", link_lampiran);
+                        COMP.run.getviewpdf("Dokumen Lampiran", link_lampiran);
+                      }else{
+                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -303,11 +306,14 @@ Ext.define("TDK.MODAPPROVE.doc_st.FRMdoc_st", {
                 {
                   header: "AMOUNT",
                   dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
                   align: "right",
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  renderer: function (value) {
+                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                    return text;
+                  },
                   summaryRenderer: function (value, summaryData, dataIndex) {
                     var val = Ext.util.Format.number(value, "0,000.00/i");
                     return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";

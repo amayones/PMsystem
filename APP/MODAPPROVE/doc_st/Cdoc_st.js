@@ -61,11 +61,19 @@ Ext.define("TDK.MODAPPROVE.doc_st.Cdoc_st", {
       var tabpanel_FRMdoc_st = popup.query("tabpanel[pid=tabpanel_FRMdoc_st]")[0];
       tabpanel_FRMdoc_st.setActiveItem(0);
 
+      if (vdt.PRCURR === "USD") {
+        var TERBILANG = vdt.TERBILANG ? vdt.TERBILANG : COMP.run.getterbilang_usd(vdt.AMOUNT_SETLE);
+        var TERBILANG_DIFF = vdt.TERBILANG_DIFF ? vdt.TERBILANG_DIFF : COMP.run.getterbilang_usd(vdt.AMOUNT_DIFF);
+      } else {
+        var TERBILANG = vdt.TERBILANG ? vdt.TERBILANG : COMP.run.getterbilang_idr_to_usd(vdt.AMOUNT_SETLE);
+        var TERBILANG_DIFF = vdt.TERBILANG_DIFF ? vdt.TERBILANG_DIFF : COMP.run.getterbilang_idr_to_usd(vdt.AMOUNT_DIFF);
+      }
+
       var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
-      field_terbilang.setValue(vdt.TERBILANG);
+      field_terbilang.setValue(TERBILANG);
 
       var field_terbilang_diff = popup.query("field[name=PR_TERBILANG_DIFF]")[0];
-      field_terbilang_diff.setValue(vdt.TERBILANG_DIFF);
+      field_terbilang_diff.setValue(TERBILANG_DIFF);
 
       var GRIDitem = popup.query("grid[pid=GRIDdoc_st_item]")[0];
       GRIDitem.getStore().on(
@@ -116,7 +124,7 @@ Ext.define("TDK.MODAPPROVE.doc_st.Cdoc_st", {
       xgrid.getSelectionModel().select(rowIndex);
       var vdt = rec.data;
       var me = this;
-      var popup = Ext.create("TDK.MODAPPROVE.doc_st.FRMpopup_history",{});
+      var popup = Ext.create("TDK.MODAPPROVE.doc_st.FRMdoc_st_history", {});
       var GRIDpopup_history = popup.query("grid[pid=GRIDpopup_history]")[0];
       GRIDpopup_history.getStore().on(
         "beforeload",

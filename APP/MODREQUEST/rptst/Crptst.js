@@ -57,15 +57,24 @@ Ext.define("TDK.MODREQUEST.rptst.Crptst", {
         PRAMOUNT_DIFF: vdt.AMOUNT_DIFF,
         LAMPIRAN: vdt.LAMPIRAN,
       });
-
+      console.log(vdt);
+      
       var tabpanel_FRMrptst = popup.query("tabpanel[pid=tabpanel_FRMrptst]")[0];
       tabpanel_FRMrptst.setActiveItem(0);
 
+      if (vdt.PRCURR === "USD") {
+        var TERBILANG = vdt.TERBILANG ? vdt.TERBILANG : COMP.run.getterbilang_usd(vdt.AMOUNT_SETLE);
+        var TERBILANG_DIFF = vdt.TERBILANG_DIFF ? vdt.TERBILANG_DIFF : COMP.run.getterbilang_usd(vdt.AMOUNT_DIFF);
+      } else {
+        var TERBILANG = vdt.TERBILANG ? vdt.TERBILANG : COMP.run.getterbilang_idr_to_usd(vdt.AMOUNT_SETLE);
+        var TERBILANG_DIFF = vdt.TERBILANG_DIFF ? vdt.TERBILANG_DIFF : COMP.run.getterbilang_idr_to_usd(vdt.AMOUNT_DIFF);
+      }
+
       var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
-      field_terbilang.setValue(vdt.TERBILANG);
+      field_terbilang.setValue(TERBILANG);
 
       var field_terbilang_diff = popup.query("field[name=PR_TERBILANG_DIF]")[0];
-      field_terbilang_diff.setValue(vdt.TERBILANG_DIF);
+      field_terbilang_diff.setValue(TERBILANG_DIFF); 
 
       var GRIDitem = popup.query("grid[pid=GRIDrptst_item]")[0];
       GRIDitem.getStore().on(

@@ -134,6 +134,7 @@ Ext.define("TDK.MODAPPROVE.doc_outstanding.Cdoc_outstanding", {
       var me = this;
       var FRMmain = cmp.up("window");
       var FRM = FRMmain.query("form")[0];
+      var dtval = FRM.getValues(false, false, false, true);
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;
       }

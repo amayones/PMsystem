@@ -90,7 +90,6 @@ Ext.define("TDK.MODREQUEST.settlement.FRMpopup_selectpr", {
           { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", width: 200 },
           { header: "PO/INVOICE", dataIndex: "PRPOINVOICE" },
           { header: "REMARK", dataIndex: "PRREMARK", width: 200 },
-
           { header: "CURR", dataIndex: "PRCURR", width: 50 },
           {
             header: "AMOUNT",

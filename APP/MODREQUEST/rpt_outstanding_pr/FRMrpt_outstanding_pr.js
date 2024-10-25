@@ -118,6 +118,8 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.FRMrpt_outstanding_pr", {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
                         COMP.run.getviewpdf("Attachment", link_lampiran);
+                      } else {
+                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan!", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -179,29 +181,6 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.FRMrpt_outstanding_pr", {
           },
         },
       ],
-      listeners: {
-        datachanged: function (rec) {
-          try {
-            var VTOTAL_AMOUNT = 0;
-            var PRAMOUNT = Ext.ComponentQuery.query("FRMrpt_outstanding_pr [name=PRAMOUNT]")[0];
-            var PR_TERBILANG = Ext.ComponentQuery.query("FRMrpt_outstanding_pr [name=PR_TERBILANG]")[0];
-            var FORM = Ext.ComponentQuery.query("FRMrpt_outstanding_pr form")[0];
-            var vdt = FORM.getValues(false, false, false, true);
-            Ext.each(rec.data.items, function (item) {
-              var dt = item.data;
-              VTOTAL_AMOUNT = VTOTAL_AMOUNT + parseFloat(dt.CURR_AMOUNT);
-            });
-            PRAMOUNT.setValue(VTOTAL_AMOUNT);
-            if (vdt.PRCURR === "IDR") {
-              PR_TERBILANG.setValue(COMP.run.getterbilang_idr_to_usd(VTOTAL_AMOUNT));
-            } else {
-              PR_TERBILANG.setValue(COMP.run.getterbilang_usd(VTOTAL_AMOUNT));
-            }
-          } catch (ex) {
-            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-          }
-        },
-      },
       bbar: [
         { xtype: "textfield", name: "PR_TERBILANG", flex: 1, fieldLabel: "TOTAL", labelWidth: 75, fieldCls: "fieldlock", readOnly: true },
         "->",
