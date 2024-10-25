@@ -109,7 +109,7 @@ class Msettlement extends Model
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $key => $val) {
-                $query->order_by($val['property'], $val['direction']);
+                $query->orderBy($val['property'], $val['direction']);
             }
         }
 

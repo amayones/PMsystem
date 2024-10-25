@@ -38,91 +38,88 @@ class Mpettycash extends Model
     // Fungsi login
     public static function read_data($param)
     {
-        $query = DB::table('VW_PAYMENT_REQUEST as A')
-            ->selectRaw("
-                PRID,
-                PRNUMBER,
-                PRDEPTCODE,
-                PRDEPTNAME,
-                PRDATE,
-                PRSUPDUEDATE,
-                PRSUPCODE,
-                PRSUPNAME,
-                PRPOINVOICE,
-                PRPOINVOICE_DATE,
-                PRAMOUNT,
-                PRCURR,
-                PRREMARK,
-                PRSTATUS,
-                PRPOSTING_USER,
-                PRPOSTING_DATE,
-                PRCANCEL_USER,
-                PRCANCEL_DATE,
-                PRAPPROVAL1_USER,
-                PRAPPROVAL1_DATE,
-                PRAPPROVAL2_USER,
-                PRAPPROVAL2_DATE,
-                PRAPPROVAL3_USER,
-                PRAPPROVAL3_DATE,
-                PRAPPROVAL4_USER,
-                PRAPPROVAL4_DATE,
-                PRAPPROVAL5_USER,
-                PRAPPROVAL5_DATE,
+        $query = DB::table(DB::raw(
+            "(SELECT
+                A.PRID,
+                A.PRNUMBER,
+                A.PRDEPTCODE,
+                A.PRDEPTNAME,
+                A.PRDATE,
+                A.PRSUPDUEDATE,
+                A.PRSUPCODE,
+                A.PRSUPNAME,
+                A.PRPOINVOICE,
+                A.PRPOINVOICE_DATE,
+                A.PRAMOUNT,
+                A.PRCURR,
+                A.PRREMARK,
+                A.PRSTATUS,
+                A.PRPOSTING_USER,
+                A.PRPOSTING_DATE,
+                A.PRCANCEL_USER,
+                A.PRCANCEL_DATE,
+                A.PRAPPROVAL1_USER,
+                A.PRAPPROVAL1_DATE,
+                A.PRAPPROVAL2_USER,
+                A.PRAPPROVAL2_DATE,
+                A.PRAPPROVAL3_USER,
+                A.PRAPPROVAL3_DATE,
+                A.PRAPPROVAL4_USER,
+                A.PRAPPROVAL4_DATE,
+                A.PRAPPROVAL5_USER,
+                A.PRAPPROVAL5_DATE,
                 A.SYSCREATEUSER,
-                FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
+                FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSCREATEDATE,
                 A.SYSUPDATEUSER,
-                FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE,
+                FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSUPDATEDATE,
                 CASE
-                    WHEN A.PRSTATUS='OPEN' THEN '-'
-                    WHEN A.PRSTATUS='REVISE' THEN '-'
-                    WHEN A.PRAPPROVAL1_USER ='' THEN concat('Waiting For Approval: ',(
+                    WHEN A.PRSTATUS = 'OPEN' THEN '-'
+                    WHEN A.PRSTATUS = 'REVISE' THEN '-'
+                    WHEN A.PRAPPROVAL1_USER = '' THEN concat('Waiting For Approval: ',(
                         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND VW_APPROVAL.MODULNAME = 'PR' AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL1'
                     ))
-                    WHEN A.PRAPPROVAL2_USER ='' THEN concat('Waiting For Approval: ',(
+                    WHEN A.PRAPPROVAL2_USER = '' THEN concat('Waiting For Approval: ',(
                         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND VW_APPROVAL.MODULNAME = 'PR' AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL2'
                     ))
-                    WHEN A.PRAPPROVAL3_USER ='' THEN concat('Waiting For Approval: ',(
+                    WHEN A.PRAPPROVAL3_USER = '' THEN concat('Waiting For Approval: ',(
                         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND VW_APPROVAL.MODULNAME = 'PR' AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL3'
                     ))
-                    WHEN A.PRAPPROVAL4_USER ='' THEN concat('Waiting For Approval: ',(
+                    WHEN A.PRAPPROVAL4_USER = '' THEN concat('Waiting For Approval: ',(
                         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL4'
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND VW_APPROVAL.MODULNAME = 'PR' AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL4'
                     ))
-                    WHEN A.PRAPPROVAL5_USER ='' THEN concat('Waiting For Approval: ',(
+                    WHEN A.PRAPPROVAL5_USER = '' THEN concat('Waiting For Approval: ',(
                         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'
+                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                        WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND VW_APPROVAL.MODULNAME = 'PR' AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL5'
                     ))
                     ELSE 'Approved'
-                END as STDOKUMEN
-            ")
-            ->leftJoin('CPUSER_DEPARTMENT as B', function ($join) use ($param) {
-                $join->on('A.PRDEPTCODE', '=', 'B.USERDEPT')
-                    ->where('B.USERLOGIN', '=', $param['VUSERLOGIN']);
-            })
-            ->where('A.PRSTATUS', '!=', 'REJECT')
-            ->where('A.PRDEPTCODE', '=', DB::raw('B.USERDEPT'));
-
-        if (array_key_exists('keywhere', $param)) {
-            $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $key => $val) {
-                $query->where($val['property'], $val['value']);
-            }
-        }
+                END AS STDOKUMEN
+            FROM VW_PAYMENT_REQUEST AS A
+            LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT
+            WHERE A.PRSTATUS != 'REJECT' AND A.PRDEPTCODE = B.USERDEPT) AS temp_table"
+        ))
+        ->select('*')
+        ->distinct();
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $key => $val) {
-                $query->whereRaw("{$val['property']} LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                if ($val['property'] == 'STDOKUMEN') {
+                    $query->whereRaw("UPPER(STDOKUMEN) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                } else {
+                    $query->whereRaw("UPPER({$val['property']}) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                }
             }
         }
+
 
         $count = $query->count();
 
@@ -575,7 +572,7 @@ class Mpettycash extends Model
         return json_encode($hasil);
     }
 
-    public function uploadFile($param)
+    public static function uploadfile($param)
     {
         $vparam = json_decode($param, true);
         $vdata = $vparam['vdata'];
@@ -590,17 +587,14 @@ class Mpettycash extends Model
         }
 
         $fileName = str_replace('.', '', $vdata['PRNUMBER']) . '.' . $file->getClientOriginalExtension();
-        $filePath = 'document/pdf_files/' . $fileName;
+        $filePath = base_path('document/pdf_files/' . $fileName);
 
-        // Check if the file already exists
-        if (Storage::exists($filePath)) {
-            Storage::delete($filePath);
+        if (file_exists($filePath)) {
+            unlink($filePath);
         }
 
-        // Store the file
-        $file->storeAs('document/pdf_files', $fileName);
+        $file->move(base_path('document/pdf_files'), $fileName);
 
-        // Update the database
         DB::table('PAYMENT_REQUEST')
             ->where('PRNUMBER', $vdata['PRNUMBER'])
             ->update(['LAMPIRAN' => $fileName]);

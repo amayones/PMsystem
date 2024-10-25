@@ -48,6 +48,7 @@ Ext.define("TDK.MODREQUEST.rptpr.Crptpr", {
       var btviewpdf = popup.query("button[pid='btviewpdf']")[0];
       btviewpdf.on("click", this.btviewpdf_click, this);
       var GRIDitem = popup.query("grid[pid=GRIDrptpr_item]")[0];
+      GRIDitem.getStore().cmp = popup;
       GRIDitem.getStore().removeAll();
       GRIDitem.getStore().commitChanges();
       var PR_TERBILANG = popup.query("[name=PR_TERBILANG]")[0];

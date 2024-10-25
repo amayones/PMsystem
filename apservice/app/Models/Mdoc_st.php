@@ -129,17 +129,24 @@ class Mdoc_st extends Model
             ->leftJoin('VW_SHORTAGE_PAYMENT AS C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
             ->where('A.PRSTATUS', 'POSTING');
 
+        if (array_key_exists('keywhere', $param)) {
+            $keyval = json_decode($param['keywhere'], true);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+            }
+        }
+
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $query->whereRaw("{$val['property']} LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+            foreach ($keyval as $val) {
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $key => $val) {
-                $query->orderBy($val["property"], $val['direction']);
+                $query->orderBy("A." . $val["property"], $val['direction']);
             }
         }
 

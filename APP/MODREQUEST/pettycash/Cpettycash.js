@@ -52,7 +52,8 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this);
       popup.query("button[pid=btsearch_vendor]")[0].on("click", this.btsearch_vendor_click, this);
       popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_input_click, this);
-      popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
+      var btsavepr = popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
+      btsavepr.GRIDmain = GRIDpettycash;
       popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this);
       popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
 
@@ -97,14 +98,10 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
   btsavepr_click: function (cmp) {
     try {
       var me = this;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      // console.log(cmp);
-      // console.log(mainpanel);
       var FRMmain = cmp.up("window");
       var FRM = FRMmain.query("form")[0];
 
-      // ----------------
-      var GRIDpettycash = mainpanel.query("grid[pid=GRIDpettycash]")[0];
+      var GRIDpettycash = cmp.GRIDmain;
 
       var fiels_PR_TERBILANG = FRMmain.query("field[name=PR_TERBILANG]")[0];
 
@@ -163,7 +160,7 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
         });
 
       if (vitem.length === 0) {
-        COMP.TipToast.msgbox("Error", "Input Data does not exist", { cls: "danger", delay: 2000 });
+        COMP.TipToast.msgbox("Error", "Input Data does not exist, please add a part", { cls: "danger", delay: 2000 });
         return false;
       }
 
@@ -283,7 +280,8 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this);
       popup.query("button[pid=btsearch_vendor]")[0].on("click", this.btsearch_vendor_click, this);
       popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_input_click, this);
-      popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
+      var btsavepr = popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
+      btsavepr.GRIDmain = xgrid.up("grid");
       popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this);
       popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btrejectdokumen_click, this);
@@ -326,6 +324,16 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
             LAMPIRAN: vheader.LAMPIRAN,
           });
 
+          var CBO_DEPT = popup.query("combobox[name=CBODEPARTMENT]")[0];
+          var STCBO_DEPT = CBO_DEPT.getStore();
+          if (STCBO_DEPT.data.length > 0) {
+            FRMpettycash.getForm().setValues({
+              PRDEPTCODE: STCBO_DEPT.getAt(0).data.USERDEPT,
+              CBODEPARTMENT: STCBO_DEPT.getAt(0).data.DEPTNAME,
+            });
+          }
+          STCBO_DEPT.load();
+
           if (val.vdetail) {
             var vdetail = Ext.decode(val.vdetail, true);
             GRIDitem.getStore().cmp = popup.query("form")[0];
@@ -344,6 +352,8 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
   btsaveposting_click: function (cmp) {
     try {
       var me = this;
+      var MODmain = me.getView();
+      cmp.GRIDmain = MODmain.query("grid")[0];
       var FRMmain = cmp.up("window");
       var FRM = FRMmain.query("form")[0];
       var vdt = FRM.getValues(false, false, false, true);

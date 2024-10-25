@@ -109,8 +109,15 @@ class Mdoc_shortage extends Model
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $val) {
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
+            }
+        }
+
+        if (array_key_exists('sort', $param)) {
+            $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $key => $val) {
-                $query->whereRaw("{$val['property']} LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                $query->orderBy("A." . $val["property"], $val['direction']);
             }
         }
 

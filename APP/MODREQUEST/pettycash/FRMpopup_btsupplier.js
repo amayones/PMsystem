@@ -45,11 +45,17 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpopup_btsupplier", {
           },
         },
       },
-      columns: [
-        { header: "KODE", dataIndex: "SUPCODE", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "NAME", dataIndex: "SUPNAME", sortable: true, width: 300, filter: { xtype: "textfield" } },
-        { header: "ALAMAT", dataIndex: "SUPADDRESS", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-      ],
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
+        },
+        items: [
+          { header: "KODE", dataIndex: "SUPCODE", width: 100 },
+          { header: "NAME", dataIndex: "SUPNAME", width: 300 },
+          { header: "ALAMAT", dataIndex: "SUPADDRESS", flex: 1 },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,

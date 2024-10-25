@@ -139,6 +139,8 @@ Ext.define("TDK.MODREQUEST.rptshortage.FRMrptshortage", {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
                         COMP.run.getviewpdf("Attachment", link_lampiran);
+                      } else {
+                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan!", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -283,20 +285,6 @@ Ext.define("TDK.MODREQUEST.rptshortage.FRMrptshortage", {
                     rootProperty: "Rows",
                     totalProperty: "TotalRows",
                     successProperty: "success",
-                  },
-                },
-                listeners: {
-                  beforeload: function (store, operation, eOpts) {
-                    try {
-                      var FRM = Ext.ComponentQuery.query("FRMrptshortage form")[0];
-                      var dtval = FRM.getValues(false, false, false, true);
-                      operation.setParams({
-                        method: "read_item",
-                        PRNUMBER: dtval.PRNUMBER,
-                      });
-                    } catch (ex) {
-                      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-                    }
                   },
                 },
               },

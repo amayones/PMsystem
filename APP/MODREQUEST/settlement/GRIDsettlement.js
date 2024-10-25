@@ -83,7 +83,7 @@ Ext.define("TDK.MODREQUEST.settlement.GRIDsettlement", {
             ],
           },
           { header: "STATUS", dataIndex: "PRSTATUS", width: 65 },
-          { header: "APPROVAL STATUS", dataIndex: "STDOKUMEN",filter: false, width: 250 },
+          { header: "APPROVAL STATUS", dataIndex: "STDOKUMEN", width: 250 },
           { header: "INFORMATION", dataIndex: "SETLE_STATUS", width: 90 },
           { header: "PR NO", dataIndex: "PRNUMBER", width: 90 },
           { header: "PR DATE", dataIndex: "PRDATE", width: 80 },

@@ -5,9 +5,8 @@ namespace App\Models;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
+
 
 class Mrptst extends Model
 {
@@ -30,7 +29,7 @@ class Mrptst extends Model
     {
         $query = DB::table("VW_SETTLEMENT_TRANSACTION as A")
         ->select("*")
-        ->where("A.USERLOGIN", $param['VUSERLOGIN']);
+            ->where("A.USERLOGIN", $param['VUSERLOGIN']);
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -41,16 +40,25 @@ class Mrptst extends Model
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $val) {
-                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+            foreach ($keyval as $key => $val) {
+                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
+                if (in_array($val['property'], $colname)) {
+                    $query->whereRaw("FORMAT(" . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ['%' . $val['value'] . '%']);
+                } else {
+                    $query->whereRaw("UPPER(" . $val['property'] . ") LIKE ?", ['%' . strtoupper($val['value']) . '%']);
+                }
             }
         }
+
+
 
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val["property"], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
         $tempdb = clone $query;
@@ -79,7 +87,7 @@ class Mrptst extends Model
             'A.SYSCREATEUSER',
             'A.SYSCREATEDATE'
         ])
-        ->where('A.PRNUMBER', '=', $vdata['PRNUMBER']);
+            ->where('A.PRNUMBER', '=', $vdata['PRNUMBER']);
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -455,191 +463,205 @@ class Mrptst extends Model
         ];
         return json_encode($hasil);
     }
-    // public static function download_file($param)
-    // {
-    //     $this->load->database();
+    public static function download_file($param)
+    {
+        $query = DB::table("VW_SETTLEMENT as A")
+        ->selectRaw("
+            A.PRID,
+            A.PRNUMBER,
+            A.PRDEPTCODE,
+            A.PRDEPTNAME,
+            A.PRDATE,
+            A.PRSUPDUEDATE,
+            A.PRSUPCODE,
+            A.PRSUPNAME,
+            A.PRPOINVOICE,
+            A.PRPOINVOICE_DATE,
+            A.AMOUNT_PR,
+            A.AMOUNT_SETLE,
+            A.AMOUNT_DIFF,
+            A.SETLE_STATUS,
+            A.SETLE_DATE,
+            A.SETLE_NUMBER,
+            A.PRCURR,
+            A.PRREMARK,
+            A.PRSTATUS,
+            A.LAMPIRAN,
+            A.PRPOSTING_USER,
+            A.PRPOSTING_DATE,
+            A.PRCANCEL_USER,
+            A.PRCANCEL_DATE,
+            A.PRAPPROVAL1_USER,
+            A.PRAPPROVAL1_DATE,
+            A.PRAPPROVAL2_USER,
+            A.PRAPPROVAL2_DATE,
+            A.PRAPPROVAL3_USER,
+            A.PRAPPROVAL3_DATE,
+            A.PRAPPROVAL4_USER,
+            A.PRAPPROVAL4_DATE,
+            C.PRAPPROVAL5_USER,
+            C.PRAPPROVAL5_DATE,
+            A.SYSCREATEUSER,
+            FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
+            A.SYSUPDATEUSER,
+            FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE,
+            CASE
+                WHEN A.PRSTATUS = 'OPEN' THEN '-'
+                WHEN A.PRSTATUS = 'REVISE' THEN '-'
+                WHEN A.SETLE_STATUS != 'SHORTAGE' AND A.PRAPPROVAL1_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SETTLEMENT'
+                        AND APPROVAL1 = 'PR_APPROVAL1'
+                ))
+                WHEN A.SETLE_STATUS != 'SHORTAGE' AND A.PRAPPROVAL2_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SETTLEMENT'
+                        AND APPROVAL1 = 'PR_APPROVAL2'
+                ))
+                WHEN A.SETLE_STATUS != 'SHORTAGE' AND A.PRAPPROVAL3_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SETTLEMENT'
+                        AND APPROVAL1 = 'PR_APPROVAL3'
+                ))
+                WHEN A.SETLE_STATUS != 'SHORTAGE' AND A.PRAPPROVAL4_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SETTLEMENT'
+                        AND APPROVAL1 = 'PR_APPROVAL4'
+                ))
+                WHEN A.SETLE_STATUS = 'SHORTAGE' AND C.PRAPPROVAL1_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SHORTAGE'
+                        AND APPROVAL1 = 'PR_APPROVAL1'
+                ))
+                WHEN A.SETLE_STATUS = 'SHORTAGE' AND C.PRAPPROVAL2_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SHORTAGE'
+                        AND APPROVAL1 = 'PR_APPROVAL2'
+                ))
+                WHEN A.SETLE_STATUS = 'SHORTAGE' AND C.PRAPPROVAL3_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SHORTAGE'
+                        AND APPROVAL1 = 'PR_APPROVAL3'
+                ))
+                WHEN A.SETLE_STATUS = 'SHORTAGE' AND C.PRAPPROVAL4_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SHORTAGE'
+                        AND APPROVAL1 = 'PR_APPROVAL4'
+                ))
+                WHEN A.SETLE_STATUS = 'SHORTAGE' AND C.PRAPPROVAL5_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                        AND MODULNAME = 'SHORTAGE'
+                        AND APPROVAL1 = 'PR_APPROVAL5'
+                ))
+                ELSE 'Approved'
+            END AS STDOKUMEN
+        ")
+        ->leftJoin("CPUSER_DEPARTMENT as B", function ($join) use ($param) {
+            $join->on("A.PRDEPTCODE", "=", "B.USERDEPT")
+            ->where("B.USERLOGIN", DB::raw("'" . $param['VUSERLOGIN'] . "'"));
+        })
+            ->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
+            ->whereRaw("A.PRDEPTCODE = B.USERDEPT")
+            ->where("A.PRSTATUS", "POSTING");
 
-    //     // Menyiapkan query SELECT
-    //     $this->db->select("
-    //     A.PRID,
-    //     A.PRNUMBER,
-    //     A.PRDEPTCODE,
-    //     A.PRDEPTNAME,
-    //     A.PRDATE,
-    //     A.PRSUPDUEDATE,
-    //     A.PRSUPCODE,
-    //     A.PRSUPNAME,
-    //     A.PRPOINVOICE,
-    //     A.PRPOINVOICE_DATE,
-    //     A.AMOUNT_PR,
-    //     A.AMOUNT_SETLE,
-    //     A.AMOUNT_DIFF,
-    //     A.SETLE_STATUS,
-    //     A.SETLE_DATE,
-    //     A.SETLE_NUMBER,
-    //     A.PRCURR,
-    //     A.PRREMARK,
-    //     A.PRSTATUS,
-    //     A.LAMPIRAN,
-    //     A.PRPOSTING_USER,
-    //     A.PRPOSTING_DATE,
-    //     A.PRCANCEL_USER,
-    //     A.PRCANCEL_DATE,
-    //     A.PRAPPROVAL1_USER,
-    //     A.PRAPPROVAL1_DATE,
-    //     A.PRAPPROVAL2_USER,
-    //     A.PRAPPROVAL2_DATE,
-    //     A.PRAPPROVAL3_USER,
-    //     A.PRAPPROVAL3_DATE,
-    //     A.PRAPPROVAL4_USER,
-    //     A.PRAPPROVAL4_DATE,
-    //     C.PRAPPROVAL5_USER,
-    //     C.PRAPPROVAL5_DATE,
+        // Menambahkan filter jika ada
+        if (array_key_exists('keywhere', $param)) {
+            $keyval = json_decode($param['keywhere'], true);
+            foreach ($keyval as $key => $val) {
+                $query->like("A." . $val['property'], $val['value']);
+            }
+        }
+        if (array_key_exists('filter', $param)) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $key => $val) {
+                $query->like("A." . $val['property'], $val['value']);
+            }
+        }
 
-    //     A.SYSCREATEUSER,
-    //     FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
-    //     A.SYSUPDATEUSER,
-    //     FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE,
-    //     CASE
-    //         WHEN A.PRSTATUS='OPEN' THEN '-'
-    //         WHEN A.PRSTATUS='REVISE' THEN '-'
-    //         WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (
-    //             SELECT TOP 1 B.USERNAME
-    //             FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL1'
-    //         ))
-    //         WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (
-    //             SELECT TOP 1 B.USERNAME
-    //             FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL2'
-    //         ))
-    //         WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (
-    //             SELECT TOP 1 B.USERNAME
-    //             FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL3'
-    //         ))
-    //         WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ', (
-    //             SELECT TOP 1 B.USERNAME
-    //             FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL4'
-    //         ))
-    //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL1_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL1'
-    //             )
-    //             )
-    //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL2_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL2'
-    //             )
+        // Menambahkan pengurutan jika ada
+        if (array_key_exists('sort', $param)) {
+            $keyval = json_decode($param['sort'], true);
+            foreach ($keyval as $key => $val) {
+                $query->orderBy($val["property"], $val['direction']);
+            }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "desc");
+        }
 
-    //             )
-    //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL3_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL3'
-    //             )
-    //             )
-    //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL4_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL4'
-    //             )
-    //             )
-    //             WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL5_USER ='' THEN concat('Waiting For Approval: ',(
-    //             SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL5'
-    //             )
-    //             )
-    //         ELSE 'Approved'
-    //     END as STDOKUMEN
-    // ");
+        // Terapkan batasan dan offset jika ada
+        // if (array_key_exists('limit', $param)) {
+        //     $query->limit($param['limit'])->offset($param['start']);
+        // }
 
-    //     $this->db->from("VW_SETTLEMENT A");
-    //     $this->db->join("CPUSER_DEPARTMENT B", "A.PRDEPTCODE = B.USERDEPT AND B.USERLOGIN='" . $this->db->escape_str($param['VUSERLOGIN']) . "'", "left");
-    //     $this->db->join("VW_SHORTAGE_PAYMENT C", "A.PRNUMBER = C.PRNUMBER", "left");
-    //     $this->db->where("A.PRDEPTCODE = B.USERDEPT");
-    //     $this->db->where("A.PRSTATUS", 'POSTING');
+        // Ambil data
+        $dateTime = new \DateTime();
+        $vfilename = 'download_report_pr_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $directoryPath = base_path('z_download');
 
-    //     // Menambahkan filter jika ada
-    //     if (array_key_exists('keywhere', $param)) {
-    //         $keyval = json_decode($param['keywhere'], true);
-    //         foreach ($keyval as $key => $val) {
-    //             $this->db->like("A." . $val['property'], $val['value']);
-    //         }
-    //     }
-    //     if (array_key_exists('filter', $param)) {
-    //         $keyval = json_decode($param['filter'], true);
-    //         foreach ($keyval as $key => $val) {
-    //             $this->db->like("A." . $val['property'], $val['value']);
-    //         }
-    //     }
+        if (!is_dir($directoryPath)) {
+            mkdir($directoryPath, 0775, true);
+        }
 
-    //     // Menambahkan pengurutan jika ada
-    //     if (array_key_exists('sort', $param)) {
-    //         $keyval = json_decode($param['sort'], true);
-    //         foreach ($keyval as $key => $val) {
-    //             $this->db->order_by($val["property"], $val['direction']);
-    //         }
-    //     }
+        $filepath = $directoryPath . '/' . $vfilename;
 
-    //     // Hitung total baris
-    //     $tempdb = clone $this->db;
-    //     $count = $tempdb->count_all_results();
+        // Run the query to get rows
+        $rows = $query->get();
 
-    //     // Terapkan batasan dan offset jika ada
-    //     if (array_key_exists('limit', $param)) {
-    //         $this->db->limit($param['limit'], $param['start']);
-    //     }
+        // Ensure rows are available before processing
+        if ($rows->isNotEmpty()) {
+            $header = array_keys((array)$rows[0]);
+        } else {
+            // Define a default or empty header in case of no results
+            $header = [];
+        }
 
-    //     // Ambil data
-    //     $query = $this->db->get();
-    //     $rows = $query->result_array();
+        $writer = WriterEntityFactory::createXLSXWriter();
+        $writer->openToFile($filepath);
 
-    //     // Membuat file Excel
-    //     $spreadsheet = new Spreadsheet();
-    //     $worksheet = $spreadsheet->getActiveSheet();
+        $header = array_keys((array)$rows[0] ?? []);
+        $headerRow = WriterEntityFactory::createRowFromArray($header);
+        $writer->addRow($headerRow);
 
-    //     // Mengatur header kolom
-    //     $columnIndex = 1;
-    //     foreach ($query->list_fields() as $field) {
-    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //         $worksheet->setCellValue($columnLetter . '1', $field);
-    //         $columnIndex++;
-    //     }
+        foreach ($rows as $row) {
+            $dataRow = WriterEntityFactory::createRowFromArray((array)$row);
+            $writer->addRow($dataRow);
+        }
 
-    //     // Mengisi data mulai dari baris ke-2
-    //     $rowIndex = 2;
-    //     foreach ($rows as $row) {
-    //         $columnIndex = 1;
-    //         foreach ($row as $cell) {
-    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //             $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
-    //             $columnIndex++;
-    //         }
-    //         $rowIndex++;
-    //     }
+        $writer->close();
 
-    //     // Menyimpan file
-    //     $date   = new DateTime();
-    //     $vfilename = "download_report_by_settlement_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-    //     $outputFilePath = FCPATH  . '../z_download/' . $vfilename;
-    //     $writer = new Xlsx($spreadsheet);
-    //     $writer->save($outputFilePath);
+        $hasil = [
+            'success' => "true",
+            'remark' => 'File Download',
+            'filename' => 'apservice/z_download/' . $vfilename
+        ];
 
-    //     // Mengembalikan hasil
-    //     $hasil = array(
-    //         'success' => "true",
-    //         'remark' => 'File Download',
-    //         'filename' => 'z_download/' . $vfilename
-    //     );
-    //     return json_encode($hasil);
-    // }
+        return json_encode($hasil);
+    }
 }
