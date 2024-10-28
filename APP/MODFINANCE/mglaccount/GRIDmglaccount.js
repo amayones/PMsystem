@@ -37,29 +37,36 @@ Ext.define("TDK.MODFINANCE.mglaccount.GRIDmglaccount", {
           },
         },
       },
-      columns: [
-        { xtype: "rownumberer", width: 50 },
-        {
-          xtype: "actioncolumn",
-          width: 35,
-          align: "center",
-          menuDisabled: true,
-          sortable: false,
-          items: [
-            {
-              icon: vconfig.getstyle + "icon/grid.png",
-              handler: "btdetail_rows_click",
-              tooltip: "Edit Data",
-            },
-          ],
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
         },
-        { header: "ACCOUNT", dataIndex: "CCODE", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "DESCRIPTION", dataIndex: "CNAME", sortable: true, width: 400, filter: { xtype: "textfield" } },
-        { header: "CREATE USER", dataIndex: "SYSCREATEUSER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", sortable: true, width: 200, filter: { xtype: "textfield" } },
-        { header: "UPDATE USER", dataIndex: "SYSUPDATEUSER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "UPDATE DATE", dataIndex: "SYSUPDATEDATE", sortable: true, width: 200, filter: { xtype: "textfield" } },
-      ],
+        items: [
+          { xtype: "rownumberer", width: 50, filter: false },
+          {
+            xtype: "actioncolumn",
+            width: 35,
+            align: "center",
+            menuDisabled: true,
+            sortable: false,
+            filter: false,
+            items: [
+              {
+                icon: vconfig.getstyle + "icon/grid.png",
+                handler: "btdetail_rows_click",
+                tooltip: "Edit Data",
+              },
+            ],
+          },
+          { header: "ACCOUNT", dataIndex: "CCODE", width: 100 },
+          { header: "DESCRIPTION", dataIndex: "CNAME", width: 400 },
+          { header: "CREATE USER", dataIndex: "SYSCREATEUSER", width: 100 },
+          { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", width: 200 },
+          { header: "UPDATE USER", dataIndex: "SYSUPDATEUSER", width: 100 },
+          { header: "UPDATE DATE", dataIndex: "SYSUPDATEDATE", width: 200 },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,
@@ -74,7 +81,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.GRIDmglaccount", {
       dock: "top",
       items: [
         //
-        {xtype: "tbspacer", width: 5},
+        { xtype: "tbspacer", width: 5 },
         { xtype: "button", text: "Refresh", pid: "btrefresh", icon: vconfig.getstyle + "icon/update.ico", tooltip: "Refresh Data" },
         "-",
         { xtype: "button", text: "New Input", pid: "btnew", icon: vconfig.getstyle + "icon/add.png", tooltip: "New Input" },

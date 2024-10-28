@@ -24,8 +24,6 @@ Ext.define("TDK.MODFINANCE.rpt_pr.rpt_pr", {
         border: false,
         items: [
           //
-          // { xtype: "FRMrpt_pr" },
-          // { xtype: "FRMrpt_pr_history" },
           { xtype: "GRIDrpt_pr" },
         ],
       });

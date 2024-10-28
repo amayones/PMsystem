@@ -82,13 +82,5 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
         COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
       }
     },
-    close: function (formPanel) {
-      try {
-        var GRIDmain = Ext.ComponentQuery.query("GRIDmdepartment grid[pid=GRIDmdepartment]")[0];
-        GRIDmain.getStore().load();
-      } catch (ex) {
-        COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-      }
-    },
   },
 });
