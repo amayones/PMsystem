@@ -125,7 +125,7 @@ Ext.define("TDK.MODAPPROVE.doc_st.Cdoc_st", {
       var vdt = rec.data;
       var me = this;
       var popup = Ext.create("TDK.MODAPPROVE.doc_st.FRMdoc_st_history", {});
-      var GRIDpopup_history = popup.query("grid[pid=GRIDpopup_history]")[0];
+      var GRIDpopup_history = popup.query("grid[pid=GRIDdoc_st_history]")[0];
       GRIDpopup_history.getStore().on(
         "beforeload",
         function (store, operation, eOpts) {

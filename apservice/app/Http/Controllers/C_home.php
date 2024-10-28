@@ -52,9 +52,8 @@ class C_home extends Controller
 
         $module = $request->segment(3);
         $moduleview = $request->segment(4);
-
         if ($moduleview === 'uploadfile') {
-            return $this->uploadfile($vtoken, $request);
+            return $this->uploadfile($request);
         }
 
         $modelClass = 'App\\Models\\M' . $module;
@@ -87,40 +86,53 @@ class C_home extends Controller
         return response()->json($data);
     }
 
-    public function uploadfile($vtoken, Request $request)
+    public function uploadfile(Request $request)
     {
-        $vjson = $request->post();
-        $vparam = json_decode($vjson['params'], true);
+        $params = json_decode($request->input('params'), true);
 
-        $path = '../z_upload/' . $vparam['npath'] . "/";
-        $filename = 'upload_' . $vparam['nfile'] . '.xlsx';
+        $uploadPath = storage_path('../z_upload/' . $params['npath'] . '/');
+        $fileName = 'upload_' . $params['nfile'] . '.xlsx';
+        $filePath = $uploadPath . $fileName;
 
-        if (Storage::exists($path . $filename)) {
-            Storage::delete($path . $filename); // Delete the existing file
+        if (!file_exists($uploadPath)) {
+            mkdir($uploadPath, 0777, true);
         }
 
         $request->validate([
-            'file' => 'required|file|mimes:xlsx|max:20480' // Validate file
+            'file' => [
+                'required',
+                'file',
+                'mimes:xlsx',
+                'max:20480',
+                'dimensions:max_width=1024,max_height=768'
+            ]
         ]);
 
-        $request->file('file')->storeAs($path, $filename);
-
-        $modelClass = 'App\\Models\\M' . $vparam['module'];
-
-        if (!class_exists($modelClass)) {
-            return response()->json(["error" => "Model not found"], 404);
+        if (file_exists($filePath)) {
+            unlink($filePath);
         }
 
-        $model = new $modelClass;
-        $dtinput = array_merge($vparam, [
-            'VUSERLOGIN' => $vtoken['data']['VUSERLOGIN'],
-            'VUSERNAME' => $vtoken['data']['VUSERNAME'],
-            'ID_COMPANY' => $vtoken['data']['VUSERDEPT'],
+        $request->file('file')->move($uploadPath, $fileName);
+
+        $modelName = 'App\\Models\\M' . $params['module'];
+
+        if (!class_exists($modelName)) {
+            throw new \Exception("Model not found: {$modelName}");
+        }
+
+        $model = new $modelName;
+
+        $inputData = array_merge($params, [
+            'VUSERLOGIN' => auth()->user()->VUSERLOGIN,
+            'VUSERNAME' => auth()->user()->VUSERNAME,
+            'ID_COMPANY' => auth()->user()->VUSERDEPT,
             'vmodule' => 'read_file',
         ]);
 
-        $data = $model->uploadfile($dtinput);
-        return response()->json($data);
+        $result = $model->uploadfile($inputData);
+
+        return $result;
+
     }
 
     public function auth(Request $request)
@@ -292,7 +304,7 @@ class C_home extends Controller
           </head>
           <body>
               <div style="width: 100%;float:left">
-                  <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">        
+                  <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">
                       <tr>
                           <td style="padding: 3.5px;">Dear Bapak/Ibu ' . $DT_EMAIL[0]['USERNAME'] . ',</td>
                       </tr>
@@ -304,7 +316,7 @@ class C_home extends Controller
                       </tr>
                   </table>
               </div>
-              
+
               <div style="height:10px;"></div>
               ';
 
@@ -351,7 +363,7 @@ class C_home extends Controller
                           <td colspan="2"  >
                               <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['PRAMOUNT'], 2, ',', '.') . '</font>
                           </td>
-                          
+
                       </tr>
                       <tr>
                           <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -360,7 +372,7 @@ class C_home extends Controller
                           <td colspan="2"  >
                               <font face="Calibri" size="3">' . $DT_HEADER['TERBILANG'] . '</font>
                           </td>
-                          
+
                       </tr>
                       <tr>
                           <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -386,14 +398,14 @@ class C_home extends Controller
                               <font face="Calibri" size="3">' . $DT_HEADER['PRPOINVOICE'] . '</font>
                           </td>
                       </tr>
-                          
+
                   </table>
               </div>
-              
+
               <div style="width: 100%;float:left;">&nbsp;<div>
-              
+
               <div style="width: 100%;float:left;">
-                  <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">        
+                  <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">
                       <tr>
                       <td style="border: 2px solid; padding: 3.5px; width:4%;font-weight:bold;">No</td>
                       <td style="border: 2px solid; padding: 3.5px; width:15%;font-weight:bold;">G/L Account</td>
@@ -412,7 +424,7 @@ class C_home extends Controller
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['CC_NO'] . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['ITEM_DESCRIPTION'] . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['CURR'] . ' ' . number_format($item['CURR_AMOUNT'], 2, ',', '.') . '</td>
-                                  
+
                               </tr>';
         }
 
@@ -420,7 +432,7 @@ class C_home extends Controller
         $temp_html .= '
                   </table>
               </div>
-      
+
       <div style="height:10px;"></div>
               <table cellspacing="30" cellpadding="2" border="0">
               <tr>';
@@ -461,7 +473,7 @@ class C_home extends Controller
             </head>
             <body>
                 <div style="width: 100%;float:left">
-                    <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">        
+                    <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">
                         <tr>
                             <td style="padding: 3.5px;">Dear Bapak/Ibu ' . $DT_EMAIL[0]['USERNAME'] . ',</td>
                         </tr>
@@ -473,11 +485,11 @@ class C_home extends Controller
                         </tr>
                     </table>
                 </div>
-                
+
                 <div style="height:10px;"></div>
                 ';
 
-        $temp_html .= '             
+        $temp_html .= '
 				<div>&nbsp;</div>
                 <div style="width: 100%;float:left">
                     <table border="1" cellpadding="3" cellspacing="0" style="width: 100%; font-size: 10pt;">
@@ -520,7 +532,7 @@ class C_home extends Controller
                             <td colspan="2"  >
                                 <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['AMOUNT_PR'], 2, ',', '.') . '</font>
                             </td>
-                            
+
                         </tr>
                         <tr>
                             <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -528,8 +540,8 @@ class C_home extends Controller
                             </th>
                             <td colspan="2"  >
                                 <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['AMOUNT_SETLE'], 2, ',', '.') . '</font>
-                            </td>   
-                            
+                            </td>
+
                         </tr>
 			            <tr>
                             <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -538,7 +550,7 @@ class C_home extends Controller
                             <td colspan="2"  >
                                 <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['AMOUNT_DIFF'], 2, ',', '.') . '</font>
                             </td>
-                            
+
                         </tr>
                         <tr>
                             <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -547,7 +559,7 @@ class C_home extends Controller
                             <td colspan="2"  >
                                 <font face="Calibri" size="3">' . $DT_HEADER['TERBILANG'] . '</font>
                             </td>
-                            
+
                         </tr>
                         <tr>
                             <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -573,14 +585,14 @@ class C_home extends Controller
                                 <font face="Calibri" size="3">' . $DT_HEADER['PRPOINVOICE'] . '</font>
                             </td>
                         </tr>
-                            
+
                     </table>
                 </div>
-                
+
                 <div style="width: 100%;float:left;">&nbsp;<div>
-                
+
                 <div style="width: 100%;float:left;">
-                    <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">        
+                    <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">
                         <tr>
                         <td style="border: 2px solid; padding: 3.5px; width:4%;font-weight:bold;">No</td>
                         <td style="border: 2px solid; padding: 3.5px; width:15%;font-weight:bold;">G/L Account</td>
@@ -599,7 +611,7 @@ class C_home extends Controller
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['CC_NO'] . '</td>
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['ITEM_DESCRIPTION'] . '</td>
                                     <td style="border: 2px solid; padding: 3.5px;">' . $item['CURR'] . ' ' . number_format($item['CURR_AMOUNT'], 2, ',', '.') . '</td>
-                                    
+
                                 </tr>';
         }
 
@@ -607,7 +619,7 @@ class C_home extends Controller
         $temp_html .= '
                     </table>
                 </div>
-		
+
 				<div style="height:10px;"></div>
                 <table cellspacing="10" cellpadding="2" border="0">
                 <tr>';
@@ -646,7 +658,7 @@ class C_home extends Controller
           </head>
           <body>
               <div style="width: 100%;float:left">
-                  <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">        
+                  <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">
                       <tr>
                           <td style="padding: 3.5px;">Dear Bapak/Ibu ' . $DT_EMAIL[0]['USERNAME'] . ',</td>
                       </tr>
@@ -658,7 +670,7 @@ class C_home extends Controller
                       </tr>
                   </table>
               </div>
-              
+
               <div style="height:10px;"></div>
               ';
 
@@ -705,7 +717,7 @@ class C_home extends Controller
                           <td colspan="2"  >
                               <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['AMOUNT_PR'], 2, ',', '.') . '</font>
                           </td>
-                          
+
                       </tr>
                       <tr>
                           <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -713,8 +725,8 @@ class C_home extends Controller
                           </th>
                           <td colspan="2"  >
                               <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['AMOUNT_SETLE'], 2, ',', '.') . '</font>
-                          </td>   
-                          
+                          </td>
+
                       </tr>
                 <tr>
                           <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -723,7 +735,7 @@ class C_home extends Controller
                           <td colspan="2"  >
                               <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['AMOUNT_DIFF'], 2, ',', '.') . '</font>
                           </td>
-                          
+
                       </tr>
                       <tr>
                           <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -732,7 +744,7 @@ class C_home extends Controller
                           <td colspan="2"  >
                               <font face="Calibri" size="3">' . $DT_HEADER['TERBILANG'] . '</font>
                           </td>
-                          
+
                       </tr>
                       <tr>
                           <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -758,14 +770,14 @@ class C_home extends Controller
                               <font face="Calibri" size="3">' . $DT_HEADER['PRPOINVOICE'] . '</font>
                           </td>
                       </tr>
-                          
+
                   </table>
               </div>
-              
+
               <div style="width: 100%;float:left;">&nbsp;<div>
-              
+
               <div style="width: 100%;float:left;">
-                  <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">        
+                  <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">
                       <tr>
                       <td style="border: 2px solid; padding: 3.5px; width:4%;font-weight:bold;">No</td>
                       <td style="border: 2px solid; padding: 3.5px; width:15%;font-weight:bold;">G/L Account</td>
@@ -784,7 +796,7 @@ class C_home extends Controller
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['CC_NO'] . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['ITEM_DESCRIPTION'] . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['CURR'] . ' ' . number_format($item['CURR_AMOUNT'], 2, ',', '.') . '</td>
-                                  
+
                               </tr>';
         }
 
@@ -792,7 +804,7 @@ class C_home extends Controller
         $temp_html .= '
                   </table>
               </div>
-  
+
       <div style="height:10px;"></div>
               <table cellspacing="10" cellpadding="2" border="0">
               <tr>';
@@ -834,7 +846,7 @@ class C_home extends Controller
           </head>
           <body>
               <div style="width: 100%;float:left">
-                  <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">        
+                  <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">
                       <tr>
                           <td style="padding: 3.5px;">Dear Bapak/Ibu ' . $DT_EMAIL[0]['USERNAME'] . ',</td>
                       </tr>
@@ -846,7 +858,7 @@ class C_home extends Controller
                       </tr>
                   </table>
               </div>
-              
+
               <div style="height:10px;"></div>
               ';
 
@@ -893,7 +905,7 @@ class C_home extends Controller
                           <td colspan="2"  >
                               <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['PRAMOUNT'], 2, ',', '.') . '</font>
                           </td>
-                          
+
                       </tr>
                       <tr>
                           <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -902,7 +914,7 @@ class C_home extends Controller
                           <td colspan="2"  >
                               <font face="Calibri" size="3">' . $DT_HEADER['TERBILANG'] . '</font>
                           </td>
-                          
+
                       </tr>
                       <tr>
                           <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -914,11 +926,11 @@ class C_home extends Controller
                       </tr>
                   </table>
               </div>
-              
+
               <div style="width: 100%;float:left;">&nbsp;<div>
-              
+
               <div style="width: 60%; float:left;">
-                  <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">        
+                  <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">
                       <tr>
                       <td style="border: 2px solid; padding: 3.5px; width:4%;font-weight:bold;">No</td>
                       <td style="border: 2px solid; padding: 3.5px; width:16%;font-weight:bold;">Date</td>
@@ -938,7 +950,7 @@ class C_home extends Controller
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['USER_NAME'] . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['STATUS'] . '</td>
                                   <td style="border: 2px solid; padding: 3.5px;">' . $item['NOTES'] . '</td>
-                                  
+
                               </tr>';
             $count++;
         }
@@ -947,7 +959,7 @@ class C_home extends Controller
         $temp_html .= '
                   </table>
               </div>
-  
+
       <div style="height:10px;"></div>
               <table cellspacing="30" cellpadding="2" border="0">
               <tr>';
@@ -977,7 +989,7 @@ class C_home extends Controller
             </head>
             <body>
                 <div style="width: 100%;float:left">
-                    <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">        
+                    <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">
                         <tr>
                             <td style="padding: 3.5px;">Dear Bapak/Ibu ' . $DT_EMAIL[0]['USERNAME'] . ',</td>
                         </tr>
@@ -989,7 +1001,7 @@ class C_home extends Controller
                         </tr>
                     </table>
                 </div>
-                
+
                 <div style="height:10px;"></div>
 				';
 
@@ -1036,7 +1048,7 @@ class C_home extends Controller
                             <td colspan="2"  >
                                 <font face="Calibri" size="3">' . $DT_HEADER['PRCURR'] . ' ' . number_format($DT_HEADER['PRAMOUNT'], 2, ',', '.') . '</font>
                             </td>
-                            
+
                         </tr>
                         <tr>
                             <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -1045,7 +1057,7 @@ class C_home extends Controller
                             <td colspan="2"  >
                                 <font face="Calibri" size="3">' . $DT_HEADER['TERBILANG'] . '</font>
                             </td>
-                            
+
                         </tr>
                         <tr>
                             <th align="left" width="120px" bgcolor="#CFD8DC">
@@ -1071,12 +1083,12 @@ class C_home extends Controller
                                 <font face="Calibri" size="3">' . $DT_HEADER['PRPOINVOICE'] . '</font>
                             </td>
                         </tr>
-                            
+
                     </table>
                 </div>
-                
+
                 <div style="width: 100%;float:left;">&nbsp;<div>
-		
+
 				<div style="height:10px;"></div>
                 <table cellspacing="30" cellpadding="2" border="0">
                 <tr>';
@@ -1132,7 +1144,7 @@ class C_home extends Controller
             </head>
             <body>
                 <div style="width: 100%;float:left">
-                    <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">        
+                    <table  style="font-size: 10pt;  border-collapse: collapse; width: 100%;">
                         <tr>
                             <td style="padding: 3.5px;">Dear ' . $DT_EMAIL[0]['USERNAME'] . ',</td>
                         </tr>
@@ -1144,9 +1156,9 @@ class C_home extends Controller
                         </tr>
                     </table>
                 </div>
-                
+
                 <div style="width: 100%;float:left">
-                    <table  style="border: 2px solid; font-size: 10pt;  border-collapse: collapse; width: 100%;">        
+                    <table  style="border: 2px solid; font-size: 10pt;  border-collapse: collapse; width: 100%;">
                         <tr>
                             <td style=" padding: 3.5px; width:10%;font-weight:bold;">Document</td>
                             <td style=" padding: 3.5px; font-weight:bold;"></td>
@@ -1211,14 +1223,14 @@ class C_home extends Controller
                             <td style="padding: 3.5px;"></td>
                             <td style="padding: 3.5px;"></td>
                         </tr>
-                        
+
                     </table>
                 </div>
-                
+
                 <div style="width: 50%;float:left;">&nbsp;</div>
-                
+
                 <div style="width: 100%;float:left;">
-                    <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">        
+                    <table style="border: 2px solid; font-size: 10pt; border-collapse: collapse; width: 100%;">
                         <tr>
                         <td style="border: 2px solid; padding: 3.5px; width:4%;font-weight:bold;">No</td>
                         <td style="border: 2px solid; padding: 3.5px; width:15%;font-weight:bold;">G/L Account</td>
@@ -1244,7 +1256,7 @@ class C_home extends Controller
                 </div>
 
                 <div style="height:10px;"></div>
-                
+
                 <div class="button-container">
                     <a href="' . url('home/approve?' . $vlink) . '">
                         <button>Approve</button>

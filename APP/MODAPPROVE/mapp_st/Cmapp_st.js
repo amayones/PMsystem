@@ -74,7 +74,6 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
           try {
             var TDK_PROFILE = localStorage.getItem("TDK_PROFILE");
             var vprofile = Ext.decode(TDK_PROFILE)[0];
-            var FRM = Ext.ComponentQuery.query("FRMmapp_st form")[0];
             var dtval = FRMmapp_st.getValues(false, false, false, true);
             operation.setParams({
               method: "read_item",
@@ -272,36 +271,4 @@ Ext.define("TDK.MODAPPROVE.mapp_st.Cmapp_st", {
     }
   },
 
-  // tidak dipakai
-  // mapp_st_processdata: function (bstatus) {
-  //   try {
-  //     var me = this;
-
-  //     var GRIDmain = Ext.ComponentQuery.query("GRIDmapp_st grid[pid=GRIDmapp_st]")[0];
-  //     var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-
-  //     var popup = Ext.ComponentQuery.query("FRMmapp_st")[0];
-
-  //     var params = Ext.encode({
-  //       method: "process_data",
-  //       module: bstatus,
-  //       vdata: Ext.encode(vdt),
-  //       vitem: "{}",
-  //     });
-  //     var hasil = COMP.run.getservice(vconfig.service_api + "mapp_st/mapp_st", params, "POST", me.var_global.jwt);
-  //     hasil.then(function (content) {
-  //       var val = Ext.decode(content, true);
-  //       if (val.success === "true") {
-  //         //
-  //         COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-  //         GRIDmain.getStore().load();
-  //         popup.close();
-  //       } else {
-  //         COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
-  //       }
-  //     }, this);
-  //   } catch (ex) {
-  //     COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-  //   }
-  // },
 });

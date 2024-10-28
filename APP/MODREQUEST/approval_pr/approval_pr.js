@@ -24,7 +24,6 @@ Ext.define("TDK.MODREQUEST.approval_pr.approval_pr", {
         items: [
           //
           { xtype: "GRIDapproval_pr" },
-          // { xtype: "FRMapproval_pr" },
         ],
       });
   

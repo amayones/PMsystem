@@ -112,10 +112,11 @@ Ext.define("TDK.MODREQUEST.approval_st.Capproval_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btpdf_click: function () {
+  btpdf_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMapproval_st form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var dtval = FRM.getValues(false, false, false, true);
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;
@@ -165,13 +166,13 @@ Ext.define("TDK.MODREQUEST.approval_st.Capproval_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
     }
   },
-  FRMapproval_st_approve_click: function () {
+  FRMapproval_st_approve_click: function (cmp) {
     try {
       var me = this;
-      var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_st grid[pid=GRIDapproval_st]")[0];
+      var MODmain = me.getView();
+      var popup = cmp.up("window");
+      var GRIDmain = MODmain.query("grid[pid=GRIDapproval_st]")[0];
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-
-      var popup = Ext.ComponentQuery.query("FRMapproval_st")[0];
 
       var params = Ext.encode({
         method: "process_data",

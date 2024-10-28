@@ -41,13 +41,19 @@ Ext.define("TDK.MODAPPROVE.doc_outstanding.FRMdoc_outstanding_history", {
           },
         },
       },
-      columns: [
-        { header: "PR NUMBER", dataIndex: "PRNUMBER", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "REMARK", dataIndex: "REMARK", sortable: true, width: 300, filter: { xtype: "textfield" } },
-        { header: "CATEGORY", dataIndex: "CATEGORY", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-        { header: "SYSCREATEUSER", dataIndex: "SYSCREATEUSER", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-        { header: "SYSCREATEDATE", dataIndex: "SYSCREATEDATE", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-      ],
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
+        },
+        items: [
+          { header: "PR NUMBER", dataIndex: "PRNUMBER", width: 100 },
+          { header: "REMARK", dataIndex: "REMARK", width: 300 },
+          { header: "CATEGORY", dataIndex: "CATEGORY", flex: 1 },
+          { header: "SYSCREATEUSER", dataIndex: "SYSCREATEUSER", flex: 1 },
+          { header: "SYSCREATEDATE", dataIndex: "SYSCREATEDATE", flex: 1 },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,
