@@ -82,13 +82,5 @@ Ext.define("TDK.MODFINANCE.mglaccount.FRMmglaccount", {
         COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
       }
     },
-    close: function (formPanel) {
-      try {
-        var GRIDmain = Ext.ComponentQuery.query("GRIDmglaccount grid[pid=GRIDmglaccount]")[0];
-        GRIDmain.getStore().load();
-      } catch (ex) {
-        COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-      }
-    },
   },
 });

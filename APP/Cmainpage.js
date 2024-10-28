@@ -194,8 +194,9 @@ Ext.define("TDK.Cmainpage", {
       var hasil = COMP.run.gethide(vconfig.service_url, Ext.encode(params), "POST");
       hasil.then(function (content) {
         var val = Ext.decode(content, true);
+
         if (val.success === "true") {
-          COMP.TipToast.msgbox("success", val.messages, { cls: "success", delay: 3000 });
+          COMP.TipToast.msgbox("success", val.message, { cls: "success", delay: 3000 });
 
           localStorage.setItem("TDK_JWT", val.token);
           localStorage.setItem("TDK_PROFILE", val.profile);

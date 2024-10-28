@@ -158,53 +158,37 @@ Ext.define("TDK.MODFINANCE.rpt_pr.FRMrpt_pr", {
       },
       viewConfig: {},
       plugins: ["filterfield", "gridexporter"],
-      columns: [
-        { xtype: "rownumberer", width: 40 },
-        { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100, filter: { xtype: "textfield" } },
-        { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250, filter: { xtype: "textfield" } },
-        { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 120, filter: { xtype: "textfield" } },
-        { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
-        { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-        {
-          header: "AMOUNT",
-          dataIndex: "CURR_AMOUNT",
-          align: "right",
+      columns: {
+        defaults: {
           sortable: true,
-          width: 150,
-          summaryType: "sum",
-          renderer: function (value) {
-            var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
-            return text;
-          },
-          summaryRenderer: function (value, summaryData, dataIndex) {
-            var val = Ext.util.Format.number(value, "0,000.00/i");
-            return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
-          },
+          filter: { xtype: "textfield" },
         },
-      ],
-      listeners: {
-        datachanged: function (rec) {
-          try {
-            var VTOTAL_AMOUNT = 0;
-            var PRAMOUNT = Ext.ComponentQuery.query("FRMrpt_pr [name=PRAMOUNT]")[0];
-            var PR_TERBILANG = Ext.ComponentQuery.query("FRMrpt_pr [name=PR_TERBILANG]")[0];
-            var FORM = Ext.ComponentQuery.query("FRMrpt_pr form")[0];
-            var vdt = FORM.getValues(false, false, false, true);
-            Ext.each(rec.data.items, function (item) {
-              var dt = item.data;
-              VTOTAL_AMOUNT = VTOTAL_AMOUNT + parseFloat(dt.CURR_AMOUNT);
-            });
-            PRAMOUNT.setValue(VTOTAL_AMOUNT);
-            if (vdt.PRCURR === "IDR") {
-              PR_TERBILANG.setValue(COMP.run.getterbilang_idr_to_usd(VTOTAL_AMOUNT));
-            } else {
-              PR_TERBILANG.setValue(COMP.run.getterbilang_usd(VTOTAL_AMOUNT));
-            }
-          } catch (ex) {
-            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
-          }
-        },
+        items: [
+          { xtype: "rownumberer", width: 40, filter: false },
+          { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", width: 100 },
+          { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", width: 250 },
+          { header: "COST CENTER", dataIndex: "CC_NO", width: 120 },
+          { header: "COST CENTER NAME", dataIndex: "CTNAME", width: 250, hidden: true },
+          { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", flex: 1 },
+          {
+            header: "AMOUNT",
+            dataIndex: "CURR_AMOUNT",
+            align: "right",
+            width: 150,
+            summaryType: "sum",
+            filter: false,
+            renderer: function (value) {
+              var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+              return text;
+            },
+            summaryRenderer: function (value, summaryData, dataIndex) {
+              var val = Ext.util.Format.number(value, "0,000.00/i");
+              return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
+            },
+          },
+        ],
       },
+
       bbar: [
         { xtype: "textfield", name: "PR_TERBILANG", flex: 1, fieldLabel: "TOTAL", labelWidth: 75, fieldCls: "fieldlock", readOnly: true },
         "->",

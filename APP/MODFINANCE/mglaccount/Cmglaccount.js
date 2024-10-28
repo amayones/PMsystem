@@ -33,8 +33,6 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
   },
   btnew_click: function (cmp) {
     try {
-      // console.log(cmp.up().up());
-      // var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
       var popup = Ext.create("TDK.MODFINANCE.mglaccount.FRMmglaccount", {});
       var FRM = popup.query("form")[0];
       FRM.getForm().reset();
@@ -42,6 +40,20 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
       popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      popup.on(
+        "close",
+        function () {
+          try {
+            var me = this;
+            var MODmain = me.getView();
+            var GRIDmain = MODmain.query("grid")[0];
+            GRIDmain.getStore().load();
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -145,6 +157,20 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
       popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      popup.on(
+        "close",
+        function () {
+          try {
+            var me = this;
+            var MODmain = me.getView();
+            var GRIDmain = MODmain.query("grid")[0];
+            GRIDmain.getStore().load();
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
       popup.show();
       var load_edit = popup;
       if (load_edit) {
@@ -178,7 +204,9 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
   },
   GRIDmglaccount_itemdblClick: function (cmp, rec) {
     try {
-      var panel = Ext.ComponentQuery.query("mglaccount")[0];
+      var me = this;
+      var MODmain = me.getView();
+      var panel = MODmain;
       panel.setActiveItem(1);
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
