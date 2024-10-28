@@ -130,16 +130,18 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
               height: 64,
               listeners: {
                 el: {
-                  click: function (cmp) {
+                  click: function (e, el, eOpts) {
                     try {
-                      var FRMmain = cmp.up("window");
-                      var FRM = FRMmain.query("form")[0];
+                      var cmp = Ext.getCmp(el.id);
+                      var FRM = cmp.up("window").query("form")[0];
                       var vdt = FRM.getValues(false, false, false, true);
                       var nlampiran = vdt.LAMPIRAN ?? "";
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Attachment", link_lampiran);
+                        COMP.run.getviewpdf("Dokumen Lampiran", link_lampiran);
+                      } else {
+                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -179,7 +181,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                             LAMPIRAN: dtval.PRNUMBER.replace(/\./g, "") + ".pdf",
                           });
                         }
-                        COMP.run.uploadfile(vconfig.service_api + "settlement/settlement/uploadfile", params, field, localStorage.getItem("TDK_JWT"));
+                        COMP.run.uploadfile(vconfig.service_api + "settlement/settlement", params, field, localStorage.getItem("TDK_JWT"));
                         COMP.TipToast.msgbox("Success", "Upload File Success", { cls: "success", delay: 2000 });
                       } else {
                         COMP.TipToast.msgbox("Error", "File Does Not Match", { cls: "danger", delay: 2000 });
@@ -277,7 +279,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                         PR_TERBILANG.setValue(COMP.run.getterbilang_usd(VTOTAL_SETL));
                         PR_TERBILANG_DIF.setValue(COMP.run.getterbilang_usd(VDIFF));
                       } else {
-                       PR_TERBILANG.setValue(COMP.run.getterbilang_idr_to_usd(VTOTAL_SETL));
+                        PR_TERBILANG.setValue(COMP.run.getterbilang_idr_to_usd(VTOTAL_SETL));
                         PR_TERBILANG_DIF.setValue(COMP.run.getterbilang_idr_to_usd(VDIFF));
                       }
                     } catch (ex) {}
@@ -547,7 +549,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                     header: "AMOUNT",
                     dataIndex: "CURR_AMOUNT",
                     align: "right",
-
+                    sortable: true,
+                    filter: false,
                     width: 150,
                     summaryType: "sum",
                     renderer: function (value) {
@@ -650,6 +653,8 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                     dataIndex: "CURR_AMOUNT",
                     align: "right",
                     width: 150,
+                    sortable: true,
+                    filter: false,
                     summaryType: "sum",
                     renderer: function (value) {
                       var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");

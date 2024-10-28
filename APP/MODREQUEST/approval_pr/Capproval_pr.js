@@ -107,7 +107,8 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
   btpdf_click: function (cmp) {
     try {
       var me = this;
-      var FRM = Ext.ComponentQuery.query("FRMapproval_pr form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var dtval = FRM.getValues(false, false, false, true);
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;
@@ -160,11 +161,10 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
   FRMapproval_pr_approve_click: function (cmp) {
     try {
       var me = this;
-      var FRMmain = cmp.up("window");
-      var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_pr grid[pid=GRIDapproval_pr]")[0];
+      var MODmain = me.getView();
+      var popup = cmp.up("window");
+      var GRIDmain = MODmain.query("grid[pid=GRIDapproval_pr]")[0];
       var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-
-      var popup = Ext.ComponentQuery.query("FRMapproval_pr")[0];
 
       var params = Ext.encode({
         method: "process_data",
@@ -251,36 +251,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.Capproval_pr", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  approval_pr_processdata: function (bstatus) {
-    try {
-      var me = this;
-      var GRIDmain = Ext.ComponentQuery.query("GRIDapproval_pr grid[pid=GRIDapproval_pr]")[0];
-      var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
-
-      var popup = Ext.ComponentQuery.query("FRMapproval_pr")[0];
-
-      var params = Ext.encode({
-        method: "process_data",
-        module: bstatus,
-        vdata: Ext.encode(vdt),
-        vitem: "{}",
-      });
-      var hasil = COMP.run.getservice(vconfig.service_api + "approval_pr/approval_pr", params, "POST", me.var_global.jwt);
-      hasil.then(function (content) {
-        var val = Ext.decode(content, true);
-        if (val.success === "true") {
-          //
-          COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-          GRIDmain.getStore().load();
-          popup.close();
-        } else {
-          COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
-        }
-      }, this);
-    } catch (ex) {
-      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
-    }
-  },
+  
   FRMapproval_pr_popup_btunposting_click: function (btn) {
     try {
       var popup = Ext.create("TDK.MODREQUEST.approval_pr.FRMpopup_revise", {});

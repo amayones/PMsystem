@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 
 class Mdoc_pr extends Model
 {
@@ -23,7 +24,7 @@ class Mdoc_pr extends Model
     public static function read_data($param)
     {
         $query = DB::table('VW_PAYMENT_REQUEST AS A')
-        ->selectRaw("
+            ->selectRaw("
             PRID,
             PRNUMBER,
             PRDEPTCODE,
@@ -95,10 +96,10 @@ class Mdoc_pr extends Model
                 ELSE 'Approved'
             END as STDOKUMEN
         ")
-        ->join(DB::raw("(SELECT DISTINCT USERLOGIN, DEPTCODE FROM VW_APPROVAL WHERE USERLOGIN = '" . $param['VUSERLOGIN'] . "') AS B"), function($join) {
+        ->join(DB::raw("(SELECT DISTINCT USERLOGIN, DEPTCODE FROM VW_APPROVAL WHERE USERLOGIN = '" . $param['VUSERLOGIN'] . "') AS B"), function ($join) {
             $join->on('A.PRDEPTCODE', '=', 'B.DEPTCODE');
         })
-        ->where('A.PRSTATUS', 'POSTING');
+            ->where('A.PRSTATUS', 'POSTING');
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
@@ -198,128 +199,120 @@ class Mdoc_pr extends Model
         $result = DB::select($SQL_CALLSP, $data);
         return json_encode($result);
     }
-    // public static function download_file($param)
-    // {
 
-    //     $varlike = '';
-    //     $arr_field = array(
-    //         'PRNUMBER' => 'PRNUMBER',
-    //         'PRDATE' => 'PRDATE',
-    //         'PRREMARK' => 'PRREMARK',
-    //         'PRCURR' => 'PRCURR',
-    //         'PRAMOUNT' => 'PRAMOUNT',
-    //         'PRSTATUS' => 'PRSTATUS',
-    //         'PRSUPNAME' => 'PRSUPNAME',
-    //         'PRSUPCODE' => 'PRSUPCODE',
-    //         'STDOKUMEN' => 'STDOKUMEN',
-    //         'SYSCREATEUSER' => 'SYSCREATEUSER',
-    //         'SYSCREATEDATE' => 'SYSCREATEDATE',
-    //     );
+    public static function download_file($param)
+    {
+        $varlike = '';
+        $arr_field = [
+            'PRNUMBER' => 'PRNUMBER',
+            'PRDATE' => 'PRDATE',
+            'PRREMARK' => 'PRREMARK',
+            'PRCURR' => 'PRCURR',
+            'PRAMOUNT' => 'PRAMOUNT',
+            'PRSTATUS' => 'PRSTATUS',
+            'PRSUPNAME' => 'PRSUPNAME',
+            'PRSUPCODE' => 'PRSUPCODE',
+            'STDOKUMEN' => 'STDOKUMEN',
+            'SYSCREATEUSER' => 'SYSCREATEUSER',
+            'SYSCREATEDATE' => 'SYSCREATEDATE',
+        ];
 
-    //     if (array_key_exists('filter', $param)) {
-    //         $keyval = json_decode($param['filter'], true);
-    //         foreach ($keyval as $key => $val) {
-    //             //$this->db->like(array_search($val['property'],$arr_field),$val['value']);
-    //             $varlike = $varlike . " AND " . array_search($val['property'], $arr_field) . " like '%" . $val['value'] . "%'";
-    //         }
-    //     }
+        if (array_key_exists('filter', $param)) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $key => $val) {
+                $varlike = $varlike . " AND " . array_search($val['property'], $arr_field) . " like '%" . $val['value'] . "%'";
+            }
+        }
 
-    //     $this->load->database();
-    //     $SQL = "
-    //     SELECT
-    //     A.PRNUMBER,
-    //     A.PRDATE,
-    //     A.PRREMARK,
-    //     A.PRCURR,
-    //     A.PRAMOUNT,
-    //     A.PRSTATUS,
-    //     A.PRSUPNAME,
-    //     A.PRSUPCODE,
-    //     CASE
-    //         WHEN A.PRAPPROVAL1_USER ='' THEN concat('Waiting For Approval: ',(
-    //         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //         INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //         WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'
-    //         )
-    //         )
-    //         WHEN A.PRAPPROVAL2_USER ='' THEN concat('Waiting For Approval: ',(
-    //         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //         INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //         WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'
-    //         )
-    //         )
-    //         WHEN A.PRAPPROVAL3_USER ='' THEN concat('Waiting For Approval: ',(
-    //         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //         INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //         WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'
-    //         )
-    //         )
-    //         WHEN A.PRAPPROVAL4_USER ='' THEN concat('Waiting For Approval: ',(
-    //         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //         INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //         WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL4'
-    //         )
-    //         )
-    //         WHEN A.PRAPPROVAL5_USER ='' THEN concat('Waiting For Approval: ',(
-    //         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-    //         INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //         WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'
-    //         )
-    //         )
-    //         ELSE 'Approved'
-    //     END as STDOKUMEN,
-    //     A.SYSCREATEUSER,
-    //     FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
-    //     A.SYSUPDATEUSER,
-    //     FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE
+        $SQL =
+            "
+        SELECT
+        A.PRNUMBER,
+        A.PRDATE,
+        A.PRREMARK,
+        A.PRCURR,
+        A.PRAMOUNT,
+        A.PRSTATUS,
+        A.PRSUPNAME,
+        A.PRSUPCODE,
+        CASE
+            WHEN A.PRAPPROVAL1_USER ='' THEN concat('Waiting For Approval: ',(
+            SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+            INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
+            WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'
+            )
+            )
+            WHEN A.PRAPPROVAL2_USER ='' THEN concat('Waiting For Approval: ',(
+            SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+            INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
+            WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'
+            )
+            )
+            WHEN A.PRAPPROVAL3_USER ='' THEN concat('Waiting For Approval: ',(
+            SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+            INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
+            WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'
+            )
+            )
+            WHEN A.PRAPPROVAL4_USER ='' THEN concat('Waiting For Approval: ',(
+            SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+            INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
+            WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL4'
+            )
+            )
+            WHEN A.PRAPPROVAL5_USER ='' THEN concat('Waiting For Approval: ',(
+            SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+            INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN
+            WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'
+            )
+            )
+            ELSE 'Approved'
+        END as STDOKUMEN,
+        A.SYSCREATEUSER,
+        FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
+        A.SYSUPDATEUSER,
+        FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE
 
-    //     FROM VW_PAYMENT_REQUEST A
-    //     INNER JOIN (select distinct USERLOGIN,DEPTCODE FROM VW_APPROVAL where USERLOGIN='" . $param['VUSERLOGIN'] . "') B ON A.PRDEPTCODE = B.DEPTCODE
-    //     WHERE A.PRSTATUS='POSTING'
-    //     " . $varlike . "
-    //     ";
-    //     $query = $this->db->query($SQL);
-    //     $rows = $query->result_array();
+        FROM VW_PAYMENT_REQUEST A
+        INNER JOIN (
+                select distinct USERLOGIN,DEPTCODE
+                FROM VW_APPROVAL
+                where USERLOGIN='" . $param['VUSERLOGIN'] . "'
+            ) B ON A.PRDEPTCODE = B.DEPTCODE
+            WHERE A.PRSTATUS='POSTING' " . $varlike;
 
-    //     $spreadsheet = new Spreadsheet();
-    //     $worksheet = $spreadsheet->getActiveSheet();
+        $dateTime = new \DateTime();
+        $vfilename = 'download_pr_documents_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $directoryPath = base_path('z_download');
 
-    //     //nama kolom dari hasil Query
-    //     $header = $query->field_data();
+        if (!is_dir($directoryPath)) {
+            mkdir($directoryPath, 0775, true);
+        }
 
-    //     // Buat header kolom berdasarkan metadata
-    //     $columnIndex = 1;
-    //     foreach ($header as $field) {
-    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //         $worksheet->setCellValue($columnLetter . '1', $field->name);
-    //         $columnIndex++;
-    //     }
+        $filepath = $directoryPath . '/' . $vfilename;
 
-    //     // Isi data mulai dari baris ke-2
-    //     $rowIndex = 2;
-    //     foreach ($rows as $row) {
-    //         $columnIndex = 1;
-    //         foreach ($row as $cell) {
-    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //             $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
-    //             $columnIndex++;
-    //         }
-    //         $rowIndex++;
-    //     }
+        $rows = DB::select($SQL);
 
-    //     // Save the modified template as a new file
-    //     $date   = new DateTime();
-    //     $vfilename = "download_pr_documents_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-    //     $outputFilePath = FCPATH  . '../z_download/' . $vfilename;
-    //     $writer = new Xlsx($spreadsheet);
-    //     $writer->save($outputFilePath);
+        $writer = WriterEntityFactory::createXLSXWriter();
+        $writer->openToFile($filepath);
 
-    //     $hasil = array(
-    //         'success' => "true",
-    //         'remark' => 'File Download',
-    //         'filename' => 'z_download/' . $vfilename
-    //     );
-    //     $val  = json_encode($hasil);
-    //     return $val;
-    // }
+        $header = array_keys((array)$rows[0] ?? []);
+        $headerRow = WriterEntityFactory::createRowFromArray($header);
+        $writer->addRow($headerRow);
+
+        foreach ($rows as $row) {
+            $dataRow = WriterEntityFactory::createRowFromArray((array)$row);
+            $writer->addRow($dataRow);
+        }
+
+        $writer->close();
+
+        $hasil = [
+            'success' => "true",
+            'remark' => 'File Download',
+            'filename' => 'apservice/z_download/' . $vfilename
+        ];
+
+        return json_encode($hasil);
+    }
 }

@@ -24,7 +24,6 @@ Ext.define("TDK.MODAPPROVE.doc_shortage.doc_shortage", {
         items: [
           //
           { xtype: "GRIDdoc_shortage" },
-          { xtype: "FRMdoc_shortage" },
         ],
       });
   

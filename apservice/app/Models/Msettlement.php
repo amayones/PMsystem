@@ -25,7 +25,7 @@ class Msettlement extends Model
             case "view_pdf":
                 return self::view_pdf($param);
             case "uploadfile":
-                return self::uploadfile();
+                return self::uploadfile($param);
             default:
                 return false;
         }
@@ -564,52 +564,45 @@ class Msettlement extends Model
         ];
         return json_encode($hasil);
     }
-    // public static function uploadfile()
-    // {
-    //     $this->load->database();
-    //     $vjson = $this->input->post(NULL, TRUE);
-    //     $vparam = json_decode($vjson['params'], true);
-    //     $vdata = $vparam['vdata'];
+    public static function uploadfile($param)
+    {
+        $params = json_decode($param['params'], true);
+        $vdata = $params['vdata'];
+        $file = $param['file'];
 
-    //     $config['upload_path']          = FCPATH  . '../document/pdf_files/';
-    //     $config['file_name']            = str_replace('.', '', $vdata['PRNUMBER']);;
-    //     $config['allowed_types']        = 'pdf';
-    //     $config['max_size']             = 20480;
-    //     $config['max_width']            = 1024;
-    //     $config['overwrite'] = TRUE;
-    //     $this->load->library('upload', $config);
+        $fileName = str_replace('.', '', $vdata['PRNUMBER']) . '.' . $file->getClientOriginalExtension();
+        $filePath = base_path('../document/pdf_files/' . $fileName);
 
-    //     $nama_file = $_FILES['file']['name'];
-    //     $ext = pathinfo($nama_file, PATHINFO_EXTENSION);
+        if (file_exists($filePath)) {
+            unlink($filePath);
+        }
 
-    //     $filepath = $config['upload_path'] . $config['file_name'] . '.' . $ext;
-    //     if (file_exists($filepath)) {
+        $up = $file->move(base_path('../document/pdf_files'), $fileName);
+        if (!$up) {
+            return response()->json([
+                'success' => 'false',
+                'message' => 'Upload fail'
+            ]);
+        }
+        DB::beginTransaction();
 
-    //         unlink($filepath);
-    //     }
+        DB::table('SETTLEMENT_HEADER')
+        ->where('PRNUMBER', $vdata['PRNUMBER'])
+        ->update(['LAMPIRAN' => $fileName]);
 
-    //     if (! $this->upload->do_upload('file')) {
-    //         $hasil = array(
-    //             'success' => 'false',
-    //             'message' => $this->upload->display_errors()
-    //         );
-    //     } else {
-    //         $SQL1 = "
-    //             update SETTLEMENT_HEADER set LAMPIRAN='" . $config['file_name'] . '.' . $ext . "' where
-    //             PRNUMBER='" . $vdata['PRNUMBER'] . "';
-    //             update SHORTAGE_HEADER set LAMPIRAN='" . $config['file_name'] . '.' . $ext . "' where
-    //             PRNUMBER='" . $vdata['PRNUMBER'] . "';
-    //             update RECEIPT_HEADER set LAMPIRAN='" . $config['file_name'] . '.' . $ext . "' where
-    //             PRNUMBER='" . $vdata['PRNUMBER'] . "';
-    //         ";
+        DB::table('SHORTAGE_HEADER')
+        ->where('PRNUMBER', $vdata['PRNUMBER'])
+        ->update(['LAMPIRAN' => $fileName]);
 
-    //         $this->db->simple_query($SQL1);
-    //         $hasil = array(
-    //             'success' => 'true',
-    //             'message' => 'upload image success'
-    //         );
-    //     }
+        DB::table('RECEIPT_HEADER')
+        ->where('PRNUMBER', $vdata['PRNUMBER'])
+        ->update(['LAMPIRAN' => $fileName]);
 
-    //     return json_encode($hasil);
-    // }
+        DB::commit();
+
+        return response()->json([
+            'success' => 'true',
+            'message' => 'Upload successful'
+        ]);
+    }
 }

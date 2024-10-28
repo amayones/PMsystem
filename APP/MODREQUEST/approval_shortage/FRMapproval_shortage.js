@@ -227,6 +227,8 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
                   sortable: true,
                   width: 150,
                   summaryType: "sum",
+                  sortable: true,
+                  filter: false,
                   renderer: function (value) {
                     var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
                     return text;

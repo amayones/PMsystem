@@ -139,7 +139,7 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
                         COMP.run.getviewpdf("Dokumen Lampiran", link_lampiran);
-                      }else{
+                      } else {
                         COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
@@ -215,30 +215,37 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
                 },
               ],
               plugins: ["filterfield", "gridexporter"],
-              columns: [
-                { xtype: "rownumberer", width: 40 },
-                { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100, filter: { xtype: "textfield" } },
-                { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250, filter: { xtype: "textfield" } },
-                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 400, filter: { xtype: "textfield" } },
-                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
-                { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-                {
-                  header: "AMOUNT",
-                  dataIndex: "CURR_AMOUNT",
-                  align: "right",
+              columns: {
+                defaults: {
                   sortable: true,
-                  width: 150,
-                  summaryType: "sum",
-                  renderer: function (value) {
-                    var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
-                    return text;
-                  },
-                  summaryRenderer: function (value, summaryData, dataIndex) {
-                    var val = Ext.util.Format.number(value, "0,000.00/i");
-                    return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
-                  },
+                  filter: { xtype: "textfield" },
                 },
-              ],
+                items: [
+                  { xtype: "rownumberer", width: 40, filter: false },
+                  { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", width: 100 },
+                  { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", width: 250 },
+                  { header: "COST CENTER", dataIndex: "CC_NO", width: 400 },
+                  { header: "COST CENTER NAME", dataIndex: "CTNAME", width: 250, hidden: true },
+                  { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", flex: 1 },
+                  {
+                    header: "AMOUNT",
+                    dataIndex: "CURR_AMOUNT",
+                    align: "right",
+                    width: 150,
+                    summaryType: "sum",
+                    filter: false,
+
+                    renderer: function (value) {
+                      var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                      return text;
+                    },
+                    summaryRenderer: function (value, summaryData, dataIndex) {
+                      var val = Ext.util.Format.number(value, "0,000.00/i");
+                      return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
+                    },
+                  },
+                ],
+              },
               listeners: {
                 //
               },
@@ -296,27 +303,36 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.FRMmapp_shortage", {
                 },
               ],
               plugins: ["filterfield", "gridexporter"],
-              columns: [
-                { xtype: "rownumberer", width: 40 },
-                { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", sortable: true, width: 100, filter: { xtype: "textfield" } },
-                { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", sortable: true, width: 250, filter: { xtype: "textfield" } },
-                { header: "COST CENTER", dataIndex: "CC_NO", sortable: true, width: 120, filter: { xtype: "textfield" } },
-                { header: "COST CENTER NAME", dataIndex: "CTNAME", sortable: true, width: 250, hidden: true },
-                { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", sortable: true, flex: 1, filter: { xtype: "textfield" } },
-                {
-                  header: "AMOUNT",
-                  dataIndex: "CURR_AMOUNT",
-                  renderer: "formatamount",
-                  align: "right",
+              columns: {
+                defaults: {
                   sortable: true,
-                  width: 150,
-                  summaryType: "sum",
-                  summaryRenderer: function (value, summaryData, dataIndex) {
-                    var val = Ext.util.Format.number(value, "0,000.00/i");
-                    return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
-                  },
+                  filter: { xtype: "textfield" },
                 },
-              ],
+                items: [
+                  { xtype: "rownumberer", width: 40, filter: false },
+                  { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", width: 100 },
+                  { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", width: 250 },
+                  { header: "COST CENTER", dataIndex: "CC_NO", width: 120 },
+                  { header: "COST CENTER NAME", dataIndex: "CTNAME", width: 250, hidden: true },
+                  { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", flex: 1 },
+                  {
+                    header: "AMOUNT",
+                    dataIndex: "CURR_AMOUNT",
+                    align: "right",
+                    width: 150,
+                    summaryType: "sum",
+                    filter: false,
+                    renderer: function (value) {
+                      var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                      return text;
+                    },
+                    summaryRenderer: function (value, summaryData, dataIndex) {
+                      var val = Ext.util.Format.number(value, "0,000.00/i");
+                      return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
+                    },
+                  },
+                ],
+              },
               tbar: [
                 //
               ],

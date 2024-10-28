@@ -75,6 +75,7 @@ Ext.define("COMP.run", {
       var rawfile = file.fileInputEl.dom.files[0],
         data = new FormData();
       data.append("params", param);
+      data.append("method", "uploadfile");
       data.append("file", rawfile);
 
       Ext.Ajax.request({

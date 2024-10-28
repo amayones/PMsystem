@@ -574,10 +574,9 @@ class Mpettycash extends Model
 
     public static function uploadfile($param)
     {
-        $vparam = json_decode($param, true);
-        $vdata = $vparam['vdata'];
-
-        $file = $vparam['file'];
+        $params = json_decode($param['params'], true);
+        $vdata = $params['vdata'];
+        $file = $param['file'];
 
         if (!$file || $file->getClientOriginalExtension() !== 'pdf') {
             return response()->json([
@@ -587,13 +586,13 @@ class Mpettycash extends Model
         }
 
         $fileName = str_replace('.', '', $vdata['PRNUMBER']) . '.' . $file->getClientOriginalExtension();
-        $filePath = base_path('document/pdf_files/' . $fileName);
+        $filePath = base_path('../document/pdf_files/' . $fileName);
 
         if (file_exists($filePath)) {
             unlink($filePath);
         }
 
-        $file->move(base_path('document/pdf_files'), $fileName);
+        $file->move(base_path('../document/pdf_files'), $fileName);
 
         DB::table('PAYMENT_REQUEST')
             ->where('PRNUMBER', $vdata['PRNUMBER'])

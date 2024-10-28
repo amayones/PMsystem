@@ -24,7 +24,6 @@ Ext.define("TDK.MODAPPROVE.mapp_shortage.mapp_shortage", {
         items: [
           //
           { xtype: "GRIDmapp_shortage" },
-          { xtype: "FRMmapp_shortage" },
         ],
       });
   
