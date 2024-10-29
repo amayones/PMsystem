@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
+
 class Mmdepartment
 {
     public static function read($param)
@@ -13,6 +14,8 @@ class Mmdepartment
         switch ($param["method"]) {
             case "read_data":
                 return self::read_data($param);
+            case "list_groupdepartment":
+                return self::list_groupdepartment($param);
             default:
                 return false;
         }
@@ -67,6 +70,18 @@ class Mmdepartment
         ]);
     }
 
+    public static function list_groupdepartment($param)
+    {
+        $vdata = json_decode($param['vdata'], true);
+        $query = DB::table("VW_DEPARTMENT as A")
+        ->select(["A.*", "B.USERLOGIN", "B.USERDEPT"])
+        ->leftJoin('CPUSER as B', 'A.DEPTCODE', '=', 'B.USERDEPT')
+        ->where("B.USERLOGIN", $vdata['USERLOGIN']);
+
+        $rows = $query->get();
+        return json_encode($rows);
+    }
+
     public static function create($param)
     {
         $vdata = json_decode($param['data'], true);
@@ -80,8 +95,8 @@ class Mmdepartment
         $isExist =  DB::table('CPMATRIX')->where("DEFCODE", $vdata['DEFCODE'])->first();
         if ($isExist) {
             DB::table('CPMATRIX')
-            ->where("DEFCODE", $vdata['DEFCODE'])
-            ->update(array_filter($field));
+                ->where("DEFCODE", $vdata['DEFCODE'])
+                ->update(array_filter($field));
             return json_encode([
                 'success' => 'true',
                 'message' => 'Kode sudah ada, deskripsi berhasil diubah'

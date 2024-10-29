@@ -131,4 +131,72 @@ class Mcp_usergroup extends Model
 
         return json_encode($hasil);
     }
+
+    public static function create_group($param)
+    {
+        $SQL = "
+            declare @VGROUP varchar(20) = '" . $param['vdata'] . "';
+            SET @VGROUP = REPLACE(@VGROUP,' ','_');
+            IF NOT EXISTS (select top 1 * FROM VW_GROUPUSER WHERE GROUPNAME=@VGROUP)
+            BEGIN
+                insert into VW_GROUPUSER(DEFMODULE,DEFNAME,GROUPNAME)
+                VALUES('GROUP_USERLOGIN','',@VGROUP);
+            END
+        ";
+        $result = DB::select($SQL);
+        return json_encode($result);
+    }
+    public static function delete_group($param)
+    {
+        $SQL = "
+            declare @VGROUP varchar(20) = '" . $param['vdata'] . "';
+            SET @VGROUP = REPLACE(@VGROUP,' ','_');
+            IF EXISTS (select top 1 * FROM VW_GROUPUSER WHERE GROUPNAME=@VGROUP)
+            BEGIN
+                delete VW_GROUPUSER WHERE GROUPNAME=@VGROUP;
+                delete from CPMENUACCESS where RGROUP=@VGROUP;
+            END
+        ";
+        $result = DB::select($SQL);
+        return json_encode($result);
+    }
+
+    public static function list_menuaccess($param)
+    {
+
+        $vdata = json_decode($param['vdata'], true);
+        $vgroup_user = $vdata['GROUPNAME'] ?? '';
+        $SQL = "
+        WITH TBL_MENU as (
+            SELECT A.MCODE,A.MPARRENT,A.MMODULE,A.MNAME,A.MCONTROL,A.MCHILDREN,A.MEXPAND,A.MLEAF,A.MSHORT,A.MALLOWCLICK,A.MQTIP,
+            CASE
+                WHEN B.DEFSHORT is not NULL THEN B.DEFSHORT
+                ELSE 1000
+            END as MODULE_SHORT,
+            CASE
+                WHEN B.DEFNAME is not NULL THEN UPPER(B.DEFNAME)
+                ELSE ''
+            END as MODULE_NAME
+            FROM CPMENU as A
+            LEFT JOIN CPMATRIX as B on A.MMODULE = B.DEFCODE
+            ),
+            TBL_AKSES as (
+            SELECT DISTINCT A.RGROUP,A.RMENUID,B.MPARRENT FROM CPMENUACCESS A
+            LEFT JOIN CPMENU as B on A.RMENUID = B.MCODE
+            WHERE A.RGROUP='" . $vgroup_user . "' AND B.MCODE is not NULL
+            )
+            SELECT A.*,
+            CASE
+                WHEN B.RMENUID is NOT NULL THEN 'TRUE'
+                ELSE 'FALSE'
+            END as CHECKED,
+            '" . $vgroup_user . "' as GROUP_USER
+            FROM TBL_MENU A
+            LEFT JOIN TBL_AKSES B on A.MCODE = B.RMENUID
+
+
+        ";
+        $result = DB::select($SQL);
+        return json_encode($result);
+    }
 }
