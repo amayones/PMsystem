@@ -232,7 +232,6 @@ class Mrptpr extends Model
     {
         $query = DB::table(DB::raw(
             "(SELECT
-                A.PRID,
                 A.PRNUMBER,
                 A.PRDEPTCODE,
                 A.PRDEPTNAME,
