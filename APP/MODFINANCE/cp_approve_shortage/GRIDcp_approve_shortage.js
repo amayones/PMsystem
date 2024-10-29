@@ -43,17 +43,23 @@ Ext.define("TDK.MODFINANCE.cp_approve_shortage.GRIDcp_approve_shortage", {
       viewConfig: {
         enableTextSelection: true,
       },
-      columns: [
-        { xtype: "rownumberer", width: 50 },
-        { sortable: true, width: 150, filter: { xtype: "textfield" }, header: "USERNAME", dataIndex: "USERNAME" },
-        { sortable: true, width: 70, filter: { xtype: "textfield" }, header: "USERLOGIN", dataIndex: "USERLOGIN" },
-        { sortable: true, width: 65, filter: { xtype: "textfield" }, header: "DEPT", dataIndex: "DEPTCODE" },
-        { sortable: true, width: 200, filter: { xtype: "textfield" }, header: "DEPTNAME", dataIndex: "DEPTNAME" },
-        {
-          text: "KOLOM 1",
-          columns: [{ sortable: true, width: 100, header: "APPROVAL", dataIndex: "APPROVAL1" }],
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
         },
-      ],
+        items: [
+          { xtype: "rownumberer", width: 50, filter: false },
+          { width: 150, header: "USERNAME", dataIndex: "USERNAME" },
+          { width: 70, header: "USERLOGIN", dataIndex: "USERLOGIN" },
+          { width: 65, header: "DEPT", dataIndex: "DEPTCODE" },
+          { width: 200, header: "DEPTNAME", dataIndex: "DEPTNAME" },
+          {
+            text: "KOLOM 1",
+            columns: [{ width: 100, header: "APPROVAL", dataIndex: "APPROVAL1", filter: false }],
+          },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,

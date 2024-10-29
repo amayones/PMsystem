@@ -554,7 +554,7 @@ class Mdoc_st extends Model
     public static function download_file($param)
     {
         $query = DB::table('VW_SETTLEMENT AS A')
-        ->selectRaw( "
+            ->selectRaw("
             A.PRID,
             A.PRNUMBER,
             A.PRDEPTCODE,
@@ -691,7 +691,15 @@ class Mdoc_st extends Model
 
         $filepath = $directoryPath . '/' . $vfilename;
 
-        $rows = $query->get();
+        $rows = $query->get()->toArray();
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
+
+            return json_encode($hasil);
+        }
 
         $writer = WriterEntityFactory::createXLSXWriter();
         $writer->openToFile($filepath);

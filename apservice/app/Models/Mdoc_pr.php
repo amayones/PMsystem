@@ -292,7 +292,14 @@ class Mdoc_pr extends Model
         $filepath = $directoryPath . '/' . $vfilename;
 
         $rows = DB::select($SQL);
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
 
+            return json_encode($hasil);
+        }
         $writer = WriterEntityFactory::createXLSXWriter();
         $writer->openToFile($filepath);
 

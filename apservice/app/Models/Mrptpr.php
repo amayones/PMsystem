@@ -345,6 +345,15 @@ class Mrptpr extends Model
         $filepath = $directoryPath . '/' . $vfilename;
 
         $rows = $query->get()->toArray();
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
+
+            return json_encode($hasil);
+        }
+
         $writer = WriterEntityFactory::createXLSXWriter();
         $writer->openToFile($filepath);
 

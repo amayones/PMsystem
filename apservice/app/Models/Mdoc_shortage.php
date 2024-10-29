@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 
 class Mdoc_shortage extends Model
 {
@@ -529,148 +530,138 @@ class Mdoc_shortage extends Model
     }
 
 
-    // public static function download_file($param)
-    // {
-    //     $this->load->database();
+    public static function download_file($param)
+    {
+        $query = DB::table('VW_SHORTAGE_PAYMENT AS A')
+        ->selectRaw("
+           A.PRID,
+           A.PRNUMBER,
+           A.PRDEPTCODE,
+           A.PRDEPTNAME,
+           A.PRDATE,
+           A.PRSUPDUEDATE,
+           A.PRSUPCODE,
+           A.PRSUPNAME,
+           A.PRPOINVOICE,
+           A.PRPOINVOICE_DATE,
+           A.AMOUNT_PR,
+           A.AMOUNT_SETLE,
+           A.AMOUNT_DIFF,
+           A.SETLE_STATUS,
+           A.SETLE_DATE,
+           A.SETLE_NUMBER,
+           A.SHORTAGE_NUMBER,
+           A.TERBILANG as TERBILANG_DIF,
+           C.TERBILANG,
+           A.LAMPIRAN,
+           A.PRCURR,
+           A.PRREMARK,
+           A.PRSTATUS,
+           A.PRPOSTING_USER,
+           A.PRPOSTING_DATE,
+           A.PRCANCEL_USER,
+           A.PRCANCEL_DATE,
+           A.PRAPPROVAL1_USER,
+           A.PRAPPROVAL1_DATE,
+           A.PRAPPROVAL2_USER,
+           A.PRAPPROVAL2_DATE,
+           A.PRAPPROVAL3_USER,
+           A.PRAPPROVAL3_DATE,
+           A.PRAPPROVAL4_USER,
+           A.PRAPPROVAL4_DATE,
+           A.PRAPPROVAL5_USER,
+           A.PRAPPROVAL5_DATE,
+           A.SYSCREATEUSER,
+           FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
+           A.SYSUPDATEUSER,
+           FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE,
+           CASE
+               WHEN A.PRAPPROVAL1_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                   SELECT TOP 1 B.USERNAME
+                   FROM VW_APPROVAL
+                   INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                   WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'SHORTAGE' AND APPROVAL1 = 'PR_APPROVAL1'
+               ))
+               WHEN A.PRAPPROVAL2_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                   SELECT TOP 1 B.USERNAME
+                   FROM VW_APPROVAL
+                   INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                   WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'SHORTAGE' AND APPROVAL1 = 'PR_APPROVAL2'
+               ))
+               WHEN A.PRAPPROVAL3_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                   SELECT TOP 1 B.USERNAME
+                   FROM VW_APPROVAL
+                   INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                   WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'SHORTAGE' AND APPROVAL1 = 'PR_APPROVAL3'
+               ))
+               WHEN A.PRAPPROVAL4_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                   SELECT TOP 1 B.USERNAME
+                   FROM VW_APPROVAL
+                   INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                   WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'SHORTAGE' AND APPROVAL1 = 'PR_APPROVAL4'
+               ))
+               WHEN A.PRAPPROVAL5_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                   SELECT TOP 1 B.USERNAME
+                   FROM VW_APPROVAL
+                   INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                   WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'SHORTAGE' AND APPROVAL1 = 'PR_APPROVAL5'
+               ))
+               ELSE 'Approved'
+           END as STDOKUMEN
+       ")
+        ->join(DB::raw("(SELECT DISTINCT USERLOGIN, DEPTCODE FROM VW_APPROVAL WHERE USERLOGIN = '" . $param['VUSERLOGIN'] . "') AS B"), function ($join) {
+            $join->on('A.PRDEPTCODE', '=', 'B.DEPTCODE');
+        })
+            ->leftJoin('VW_SETTLEMENT AS C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
+            ->where('A.PRSTATUS', 'POSTING');
 
-    //     // Define fields for export
-    //     $arr_field = array(
-    //         'SETLE_STATUS' => 'SETLE_STATUS',
-    //         'PRNUMBER' => 'PRNUMBER',
-    //         'PRDATE' => 'PRDATE',
-    //         'SETLE_NUMBER' => 'SETLE_NUMBER',
-    //         'SETLE_DATE' => 'SETLE_DATE',
-    //         'SHORTAGE_NUMBER' => 'SHORTAGE_NUMBER',
-    //         'PRREMARK' => 'PRREMARK',
-    //         'PRCURR' => 'PRCURR',
-    //         'AMOUNT_PR' => 'AMOUNT_PR',
-    //         'AMOUNT_SETLE' => 'AMOUNT_SETLE',
-    //         'AMOUNT_DIFF' => 'AMOUNT_DIFF',
-    //         'PRPOINVOICE' => 'PRPOINVOICE',
-    //         'PRSTATUS' => 'PRSTATUS',
-    //         'PRSUPCODE' => 'PRSUPCODE',
-    //         'PRSUPNAME' => 'PRSUPNAME',
-    //         'STDOKUMEN' => 'STDOKUMEN',
-    //         'PAID_STATUS' => 'PAID_STATUS',
-    //         'PAID_DATE' => 'PAID_DATE',
-    //         'SYSCREATEUSER' => 'SYSCREATEUSER',
-    //         'SYSCREATEDATE' => 'SYSCREATEDATE',
-    //     );
+        if (array_key_exists('filter', $param)) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $val) {
+                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
+            }
+        }
 
-    //     // Start building the query
-    //     $this->db->select("
-    //     A.SETLE_STATUS,
-    //     A.PRNUMBER,
-    //     A.PRDATE,
-    //     A.SETLE_NUMBER,
-    //     A.SETLE_DATE,
-    //     A.SHORTAGE_NUMBER,
-    //     A.PRREMARK,
-    //     A.PRCURR,
-    //     A.AMOUNT_PR,
-    //     A.AMOUNT_SETLE,
-    //     A.AMOUNT_DIFF,
-    //     A.PRPOINVOICE,
-    //     A.PRSTATUS,
-    //     A.PRSUPCODE,
-    //     A.PRSUPNAME,
-    //     CASE
-    //         WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (
-    //             SELECT TOP 1 B.USERNAME
-    //             FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'SHORTAGE' AND APPROVAL1 = 'PR_APPROVAL1'
-    //         ))
-    //         WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (
-    //             SELECT TOP 1 B.USERNAME
-    //             FROM VW_APPROVAL
-    //             INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-    //             WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'SHORTAGE' AND APPROVAL1 = 'PR_APPROVAL2'
-    //         ))
-    //         -- Add further approval cases if needed
-    //         ELSE 'Approved'
-    //     END AS STDOKUMEN,
-    //     A.PAID_STATUS,
-    //     A.PAID_DATE,
-    //     A.SYSCREATEUSER,
-    //     FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSCREATEDATE,
-    //     A.SYSUPDATEUSER,
-    //     FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSUPDATEDATE
-    //     ", false);
+        $dateTime = new \DateTime();
+        $vfilename = 'download_report_by_shortage_payment_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $directoryPath = base_path('z_download');
 
-    //     $this->db->from("VW_SHORTAGE_PAYMENT A");
-    //     $this->db->join("(select distinct USERLOGIN,DEPTCODE FROM VW_APPROVAL where USERLOGIN='" . $this->db->escape_str($param['VUSERLOGIN']) . "') B", "A.PRDEPTCODE = B.DEPTCODE", "inner");
-    //     $this->db->join("VW_SETTLEMENT C", "A.PRNUMBER = C.PRNUMBER", "left");
-    //     $this->db->where("A.PRSTATUS='POSTING'");
+        if (!is_dir($directoryPath)) {
+            mkdir($directoryPath, 0775, true);
+        }
 
-    //     // Apply filters if provided
-    //     if (array_key_exists('filter', $param)) {
-    //         $keyval = json_decode($param['filter'], true);
-    //         foreach ($keyval as $val) {
-    //             if (isset($val['property']) && isset($val['value'])) {
-    //                 $field = $arr_field[$val['property']] ?? null;
-    //                 if ($field) {
-    //                     if (in_array($val['property'], ['SYSCREATEDATE', 'SYSUPDATEDATE'])) {
-    //                         $this->db->like("FORMAT(A." . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss')", $val['value']);
-    //                     } else {
-    //                         $escapedValue = $this->db->escape_like_str($val['value']);
-    //                         $this->db->like("UPPER(A." . $field . ")", strtoupper($escapedValue), 'both');
-    //                     }
-    //                 }
-    //             }
-    //         }
-    //     }
+        $filepath = $directoryPath . '/' . $vfilename;
 
-    //     $query = $this->db->get();
-    //     if (!$query) {
-    //         log_message('error', 'Database query failed: ' . $this->db->last_query());
-    //         return json_encode(array('success' => 'false', 'remark' => 'Database query failed.'));
-    //     }
-    //     $rows = $query->result_array();
+        $rows = $query->get()->toArray();
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
 
-    //     // Create Excel file
-    //     $spreadsheet = new Spreadsheet();
-    //     $worksheet = $spreadsheet->getActiveSheet();
+            return json_encode($hasil);
+        }
 
-    //     // Set column headers
-    //     $header = $query->field_data();
-    //     $columnIndex = 1;
-    //     foreach ($header as $field) {
-    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //         $worksheet->setCellValue($columnLetter . '1', $field->name);
-    //         $columnIndex++;
-    //     }
+        $writer = WriterEntityFactory::createXLSXWriter();
+        $writer->openToFile($filepath);
 
-    //     // Populate data
-    //     $rowIndex = 2;
-    //     foreach ($rows as $row) {
-    //         $columnIndex = 1;
-    //         foreach ($header as $field) {
-    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //             $worksheet->setCellValue($columnLetter . $rowIndex, $row[$field->name] ?? '');
-    //             $columnIndex++;
-    //         }
-    //         $rowIndex++;
-    //     }
+        $header = array_keys((array)$rows[0] ?? []);
+        $headerRow = WriterEntityFactory::createRowFromArray($header);
+        $writer->addRow($headerRow);
 
-    //     // Save the file
-    //     try {
-    //         $date = new DateTime();
-    //         $vfilename = "download_report_by_shortage_payment_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-    //         $outputFilePath = FCPATH . '../z_download/' . $vfilename;
-    //         $writer = new Xlsx($spreadsheet);
-    //         $writer->save($outputFilePath);
-    //     } catch (Exception $e) {
-    //         log_message('error', 'Failed to save Excel file: ' . $e->getMessage());
-    //         return json_encode(array('success' => 'false', 'remark' => 'Failed to save Excel file.'));
-    //     }
+        foreach ($rows as $row) {
+            $dataRow = WriterEntityFactory::createRowFromArray((array)$row);
+            $writer->addRow($dataRow);
+        }
 
-    //     // Return result
-    //     $hasil = array(
-    //         'success' => "true",
-    //         'remark' => 'File Download',
-    //         'filename' => 'z_download/' . $vfilename
-    //     );
-    //     return json_encode($hasil);
-    // }
+        $writer->close();
+
+        $hasil = [
+            'success' => "true",
+            'remark' => 'File Download',
+            'filename' => 'apservice/z_download/' . $vfilename
+        ];
+
+        return json_encode($hasil);
+    }
 }

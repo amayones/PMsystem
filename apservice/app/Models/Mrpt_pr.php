@@ -182,13 +182,63 @@ class Mrpt_pr
 
     public static function download_file($param)
     {
-        ini_set('max_execution_time', 240);
+        $query = DB::table('VW_PAYMENT_REQUEST as A')
+        ->select([
+            'A.PRID',
+            'A.PRNUMBER',
+            'A.PRDEPTCODE',
+            'A.PRDEPTNAME',
+            'A.PRDATE',
+            'A.PRSUPDUEDATE',
+            'A.PRSUPCODE',
+            'A.PRSUPNAME',
+            'A.PRPOINVOICE',
+            'A.PRPOINVOICE_DATE',
+            'A.PRAMOUNT',
+            'A.PRCURR',
+            'A.PRREMARK',
+            'A.TERBILANG',
+            'A.LAMPIRAN',
+            'A.PRSTATUS',
+            'A.PRPOSTING_USER',
+            'A.PRPOSTING_DATE',
+            'A.PRCANCEL_USER',
+            'A.PRCANCEL_DATE',
+            'A.PRAPPROVAL1_USER',
+            'A.PRAPPROVAL1_DATE',
+            'A.PRAPPROVAL2_USER',
+            'A.PRAPPROVAL2_DATE',
+            'A.PRAPPROVAL3_USER',
+            'A.PRAPPROVAL3_DATE',
+            'A.PRAPPROVAL4_USER',
+            'A.PRAPPROVAL4_DATE',
+            'A.PRAPPROVAL5_USER',
+            'A.PRAPPROVAL5_DATE',
+            'A.PAID_STATUS',
+            'A.PAID_DATE',
+            'A.SYSCREATEUSER',
+            DB::raw("FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
+            'A.SYSUPDATEUSER',
+            DB::raw("FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
+            DB::raw("CASE
+                WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'))
+                WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'))
+                WHEN A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'))
+                WHEN A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL4'))
+                WHEN A.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'))
+                ELSE 'Approved'
+            END as STDOKUMEN")
+        ])
+            ->where("A.PRSTATUS", '!=', 'OPEN')
+            ->where("A.PRSTATUS", '!=', 'REVISE');
 
-        // Query untuk mendapatkan data
-        $query = DB::table('VW_PAYMENT_REQUEST')
-            ->select("PRNUMBER", "PRDATE", "PRREMARK", "PRCURR", "PRAMOUNT", "PRSTATUS", "PRSUPNAME", "PRSUPCODE", "PAID_STATUS", "SYSCREATEUSER", "SYSCREATEDATE", "SYSUPDATEUSER", "SYSUPDATEDATE");
+        if (array_key_exists('keywhere', $param)) {
+            $keyval = json_decode($param['keywhere'], true);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+            }
+        }
 
-        // Menggunakan filter jika ada
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $val) {
@@ -196,59 +246,53 @@ class Mrpt_pr
             }
         }
 
-        // Menggunakan sort jika ada
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
-        // Mengambil data dari query
-        $rows = $query->get()->toArray();
+        $dateTime = new DateTime();
+        $vfilename = 'download_report_by_pr_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $directoryPath = base_path('z_download');
 
-        // Persiapan penulisan file Excel
+        if (!is_dir($directoryPath)) {
+            mkdir($directoryPath, 0775, true);
+        }
+
+        $filepath = $directoryPath . '/' . $vfilename;
+
+        $rows = $query->get();
+        if (!$rows || $rows->isEmpty()) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
+
+            return json_encode($hasil);
+        }
+        $header = $rows->isNotEmpty() ? array_keys((array)$rows[0]) : [];
+
         $writer = WriterEntityFactory::createXLSXWriter();
-        $date = new DateTime();
-        $vfilename = "Payment_Request_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-        $outputFilePath = storage_path($vfilename);
-        $writer->openToFile($outputFilePath);
+        $writer->openToFile($filepath);
 
-        // Menulis header
-        $headerRow = WriterEntityFactory::createRowFromArray([
-            'PRNUMBER',
-            'PRDATE',
-            'PRREMARK',
-            'PRCURR',
-            'PRAMOUNT',
-            'PRSTATUS',
-            'PRSUPNAME',
-            'PRSUPCODE',
-            'PAID_STATUS',
-            'SYSCREATEUSER',
-            'SYSCREATEDATE',
-            'SYSUPDATEUSER',
-            'SYSUPDATEDATE'
-        ]);
+        $headerRow = WriterEntityFactory::createRowFromArray($header);
         $writer->addRow($headerRow);
 
-        // Menulis data
         foreach ($rows as $row) {
-            $dataRow = [];
-            foreach ($row as $cell) {
-                $dataRow[] = WriterEntityFactory::createCell(trim(str_replace(array("\r", "\n"), '', $cell)));
-            }
-            $writer->addRow(WriterEntityFactory::createRowFromArray($dataRow));
+            $dataRow = WriterEntityFactory::createRowFromArray((array)$row);
+            $writer->addRow($dataRow);
         }
 
-        // Menutup penulisan file
         $writer->close();
 
-        // Menyiapkan hasil respons dalam format JSON
         $hasil = [
-            'success' => true,
+            'success' => 'true',
             'remark' => 'File Download',
-            'filename' => $vfilename,
+            'filename' => 'apservice/z_download/' . $vfilename
         ];
 
         return json_encode($hasil);

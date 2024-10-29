@@ -44,21 +44,22 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.Ccp_approve_user", {
       var vdt = xgrid.getStore().getAt(rowIndex).data;
       xgrid.getSelectionModel().select(rowIndex);
 
-      var FRM = Ext.ComponentQuery.query("FRMcp_approve_user form")[0];
+      var popup = Ext.create("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {});
+
+      var FRM = popup.query("form")[0];
       FRM.getForm().reset();
       FRM.getForm().setValues(vdt);
 
-      var GRIDapproval_pr = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_pr]")[0];
+      var GRIDapproval_pr = popup.query("grid[pid=GRIDapproval_pr]")[0];
       GRIDapproval_pr.getStore().load();
-      var GRIDapproval_st = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_st]")[0];
+      var GRIDapproval_st = popup.query("grid[pid=GRIDapproval_st]")[0];
       GRIDapproval_st.getStore().load();
-      var GRIDapproval_receipt = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_receipt]")[0];
+      var GRIDapproval_receipt = popup.query("grid[pid=GRIDapproval_receipt]")[0];
       GRIDapproval_receipt.getStore().load();
-      var GRIDapproval_shortage = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_shortage]")[0];
+      var GRIDapproval_shortage = popup.query("grid[pid=GRIDapproval_shortage]")[0];
       GRIDapproval_shortage.getStore().load();
 
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      COMP.run.getmodulepopup("FRMcp_approve_user", "TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", mainpanel);
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -67,8 +68,9 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.Ccp_approve_user", {
     try {
       var me = this;
       var GRIDname = "GRID" + cmp.modulname;
-      var GRID = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=" + GRIDname + "]")[0];
-      var FRM = Ext.ComponentQuery.query("FRMcp_approve_user form")[0];
+      var FRMmain = cmp.up("window");
+      var GRID = FRMmain.query("grid[pid=" + GRIDname + "]")[0];
+      var FRM = FRMmain.query("form")[0];
       var vdt = FRM.getValues(false, false, false, true);
       var params = Ext.encode({
         method: "process_data",
@@ -149,15 +151,16 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.Ccp_approve_user", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btrefresh_tabapproval_click: function () {
+  btrefresh_tabapproval_click: function (cmp) {
     try {
-      var GRIDapproval_pr = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_pr]")[0];
+      var FRMmain = cmp.up("window");
+      var GRIDapproval_pr = FRMmain.query("grid[pid=GRIDapproval_pr]")[0];
       GRIDapproval_pr.getStore().load();
-      var GRIDapproval_st = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_st]")[0];
+      var GRIDapproval_st = FRMmain.query("grid[pid=GRIDapproval_st]")[0];
       GRIDapproval_st.getStore().load();
-      var GRIDapproval_receipt = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_receipt]")[0];
+      var GRIDapproval_receipt = FRMmain.query("grid[pid=GRIDapproval_receipt]")[0];
       GRIDapproval_receipt.getStore().load();
-      var GRIDapproval_shortage = Ext.ComponentQuery.query("FRMcp_approve_user grid[pid=GRIDapproval_shortage]")[0];
+      var GRIDapproval_shortage = FRMmain.query("grid[pid=GRIDapproval_shortage]")[0];
       GRIDapproval_shortage.getStore().load();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });

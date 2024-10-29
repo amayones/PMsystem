@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 
 class Mmvendor extends Model
 {
@@ -148,82 +146,84 @@ class Mmvendor extends Model
         ]);
     }
 
-    // public static function download_file($param)
-    // {
-    //     $varlike = '';
-    //     $arr_field = [
-    //         'SUPCODE' => 'SUPCODE',
-    //         'SUPSNAME' => 'SUPSNAME',
-    //         'SUPNAME' => 'SUPNAME',
-    //         'SUPADDRESS' => 'SUPADDRESS',
-    //         'SUPPHONE1' => 'SUPPHONE1',
-    //         'SUPPHONE2' => 'SUPPHONE2',
-    //         'SUPCITY' => 'SUPCITY',
-    //         'SUPCOUNTRY' => 'SUPCOUNTRY',
-    //         'SUPCODEAREA' => 'SUPCODEAREA',
-    //         'SUPPOSTCODE' => 'SUPPOSTCODE',
-    //         'SUPNPWP' => 'SUPNPWP',
-    //         'SUPCONTACT' => 'SUPCONTACT',
-    //         'SUPEMAIL' => 'SUPEMAIL',
-    //         'SYSCREATEUSER' => 'SYSCREATEUSER',
-    //         'SYSCREATEDATE' => 'SYSCREATEDATE',
-    //         'SYSUPDATEUSER' => 'SYSUPDATEUSER',
-    //         'SYSUPDATEDATE' => 'SYSUPDATEDATE'
-    //     ];
+    public static function download_file($param)
+    {
+        $varlike = '';
+        $arr_field = [
+            'SUPCODE' => 'SUPCODE',
+            'SUPSNAME' => 'SUPSNAME',
+            'SUPNAME' => 'SUPNAME',
+            'SUPADDRESS' => 'SUPADDRESS',
+            'SUPPHONE1' => 'SUPPHONE1',
+            'SUPPHONE2' => 'SUPPHONE2',
+            'SUPCITY' => 'SUPCITY',
+            'SUPCOUNTRY' => 'SUPCOUNTRY',
+            'SUPCODEAREA' => 'SUPCODEAREA',
+            'SUPPOSTCODE' => 'SUPPOSTCODE',
+            'SUPNPWP' => 'SUPNPWP',
+            'SUPCONTACT' => 'SUPCONTACT',
+            'SUPEMAIL' => 'SUPEMAIL',
+            'SYSCREATEUSER' => 'SYSCREATEUSER',
+            'SYSCREATEDATE' => 'SYSCREATEDATE',
+            'SYSUPDATEUSER' => 'SYSUPDATEUSER',
+            'SYSUPDATEDATE' => 'SYSUPDATEDATE'
+        ];
 
-    //     if (array_key_exists('filter', $param)) {
-    //         $keyval = json_decode($param['filter'], true);
-    //         foreach ($keyval as $val) {
-    //             if (array_key_exists($val['property'], $arr_field)) {
-    //                 $varlike .= " AND " . $arr_field[$val['property']] . " LIKE '%" . $val['value'] . "%'";
-    //             }
-    //         }
-    //     }
+        if (array_key_exists('filter', $param)) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $val) {
+                if (array_key_exists($val['property'], $arr_field)) {
+                    $varlike .= " AND " . $arr_field[$val['property']] . " LIKE '%" . $val['value'] . "%'";
+                }
+            }
+        }
 
-    //     $SQL = "
-    //     SELECT
-    //     SUPCODE, SUPSNAME, SUPNAME, SUPADDRESS, SUPPHONE1, SUPPHONE2, SUPCITY, SUPCOUNTRY, SUPCODEAREA, SUPPOSTCODE, SUPNPWP, SUPCONTACT, SUPEMAIL, SYSCREATEUSER, SYSCREATEDATE, SYSUPDATEUSER, SYSUPDATEDATE
-    //     FROM MSUPPLIER
-    //     WHERE 1=1
-    //     " . $varlike;
+        $SQL = "
+        SELECT
+        SUPCODE, SUPSNAME, SUPNAME, SUPADDRESS, SUPPHONE1, SUPPHONE2, SUPCITY, SUPCOUNTRY, SUPCODEAREA, SUPPOSTCODE, SUPNPWP, SUPCONTACT, SUPEMAIL, SYSCREATEUSER, SYSCREATEDATE, SYSUPDATEUSER, SYSUPDATEDATE
+        FROM MSUPPLIER
+        WHERE 1=1
+        " . $varlike;
 
-    //     $rows = DB::select($SQL);
+        $dateTime = new \DateTime();
+        $vfilename = 'download_vendor_supplier_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $directoryPath = base_path('z_download');
 
-    //     $spreadsheet = new Spreadsheet();
-    //     $worksheet = $spreadsheet->getActiveSheet();
+        if (!is_dir($directoryPath)) {
+            mkdir($directoryPath, 0775, true);
+        }
 
-    //     // Buat header kolom
-    //     $header = array_keys((array)$rows[0]);
-    //     $columnIndex = 1;
-    //     foreach ($header as $field) {
-    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //         $worksheet->setCellValue($columnLetter . '1', $field);
-    //         $columnIndex++;
-    //     }
+        $filepath = $directoryPath . '/' . $vfilename;
 
-    //     // Isi data mulai dari baris ke-2
-    //     $rowIndex = 2;
-    //     foreach ($rows as $row) {
-    //         $columnIndex = 1;
-    //         foreach ($row as $cell) {
-    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //             $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
-    //             $columnIndex++;
-    //         }
-    //         $rowIndex++;
-    //     }
+        $rows = DB::select($SQL);
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
 
-    //     // Simpan file dengan nama yang dihasilkan berdasarkan waktu saat ini
-    //     $date = Date::now(); // Menggunakan fungsi Date::now()
-    //     $vfilename = "download_vendor_supplier_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-    //     $outputFilePath = base_path('../z_download/' . $vfilename); // Ganti dengan path sesuai kebutuhan
-    //     $writer = new Xlsx($spreadsheet);
-    //     $writer->save($outputFilePath);
+            return json_encode($hasil);
+        }
+        $writer = WriterEntityFactory::createXLSXWriter();
+        $writer->openToFile($filepath);
 
-    //     return json_encode([
-    //         'success' => "true",
-    //         'remark' => 'File Download',
-    //         'filename' => 'z_download/' . $vfilename
-    //     ]);
-    // }
+        $header = array_keys((array)$rows[0] ?? []);
+        $headerRow = WriterEntityFactory::createRowFromArray($header);
+        $writer->addRow($headerRow);
+
+        foreach ($rows as $row) {
+            $dataRow = WriterEntityFactory::createRowFromArray((array)$row);
+            $writer->addRow($dataRow);
+        }
+
+        $writer->close();
+
+        $hasil = [
+            'success' => "true",
+            'remark' => 'File Download',
+            'filename' => 'apservice/z_download/' . $vfilename
+        ];
+
+        return json_encode($hasil);
+    }
 }

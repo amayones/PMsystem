@@ -100,8 +100,8 @@ class Mcp_approve_user extends Model
     {
         $vdata = json_decode($param['vdata'] ?? "{}", true);
         $query = DB::table("VW_APPROVAL as A")
-            ->select("A.*")
-            ->where(["MODULNAME" => "RECEIPT", "USERLOGIN" => $vdata['USERLOGIN']]);
+        ->select("A.*")
+        ->where(["MODULNAME" => "RECEIPT", "USERLOGIN" => $vdata['USERLOGIN']]);
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
@@ -247,7 +247,7 @@ class Mcp_approve_user extends Model
         ";
 
         $dateTime = new \DateTime();
-        $vfilename = 'download_approve_by_user' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $vfilename = 'download_approve_by_user_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
         $directoryPath = base_path('z_download');
 
         if (!is_dir($directoryPath)) {
@@ -257,6 +257,14 @@ class Mcp_approve_user extends Model
         $filepath = $directoryPath . '/' . $vfilename;
 
         $rows = DB::select($SQL);
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
+
+            return json_encode($hasil);
+        }
 
         $writer = WriterEntityFactory::createXLSXWriter();
         $writer->openToFile($filepath);

@@ -43,29 +43,36 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.GRIDcp_approve_user", {
       viewConfig: {
         enableTextSelection: true,
       },
-      columns: [
-        { xtype: "rownumberer", width: 50 },
-        {
-          xtype: "actioncolumn",
-          width: 35,
-          align: "center",
-          menuDisabled: true,
-          sortable: false,
-          items: [
-            {
-              icon: vconfig.getstyle + "icon/grid.png",
-              handler: "btdetail_rows_click",
-              tooltip: "Detail Data",
-            },
-          ],
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
         },
-        { sortable: true, width: 100, filter: { xtype: "textfield" }, header: "LOGIN", dataIndex: "USERLOGIN" },
-        { sortable: true, width: 250, filter: { xtype: "textfield" }, header: "NAME", dataIndex: "USERNAME" },
-        { sortable: true, width: 100, filter: { xtype: "textfield" }, header: "GROUP", dataIndex: "USERGROUP" },
-        { sortable: true, width: 250, filter: { xtype: "textfield" }, header: "EMAIL", dataIndex: "USEREMAIL" },
-        { sortable: true, width: 250, filter: { xtype: "textfield" }, header: "DEPT", dataIndex: "USERDEPT" },
-        { sortable: true, width: 65, filter: { xtype: "textfield" }, header: "ACTIVE", dataIndex: "USERACTIVE" },
-      ],
+        items: [
+          { xtype: "rownumberer", width: 50, filter: false },
+          {
+            xtype: "actioncolumn",
+            width: 35,
+            align: "center",
+            menuDisabled: true,
+            sortable: false,
+            filter: false,
+            items: [
+              {
+                icon: vconfig.getstyle + "icon/grid.png",
+                handler: "btdetail_rows_click",
+                tooltip: "Detail Data",
+              },
+            ],
+          },
+          { width: 100, header: "LOGIN", dataIndex: "USERLOGIN" },
+          { width: 250, header: "NAME", dataIndex: "USERNAME" },
+          { width: 100, header: "GROUP", dataIndex: "USERGROUP" },
+          { width: 250, header: "EMAIL", dataIndex: "USEREMAIL" },
+          { width: 250, header: "DEPT", dataIndex: "USERDEPT" },
+          { width: 65, header: "ACTIVE", dataIndex: "USERACTIVE" },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,

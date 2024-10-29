@@ -4,10 +4,7 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
-
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 
 class Mcp_approve_receipt extends Model
 {
@@ -59,78 +56,76 @@ class Mcp_approve_receipt extends Model
         ];
         return json_encode($data);
     }
-    // public static function download_file($param)
-    // {
+    public static function download_file($param)
+    {
 
-    //     $varlike = '';
-    //     $arr_field = array(
-    //         'USERLOGIN' => 'USERLOGIN',
-    //         'USERNAME' => 'USERNAME',
-    //         'DEPTCODE' => 'DEPTCODE',
-    //         'DEPTNAME' => 'DEPTNAME',
-    //         'APPROVAL1' => 'APPROVAL1',
-    //     );
+        $varlike = '';
+        $arr_field = array(
+            'USERLOGIN' => 'USERLOGIN',
+            'USERNAME' => 'USERNAME',
+            'DEPTCODE' => 'DEPTCODE',
+            'DEPTNAME' => 'DEPTNAME',
+            'APPROVAL1' => 'APPROVAL1',
+        );
 
-    //     if (array_key_exists('filter', $param)) {
-    //         $keyval = json_decode($param['filter'], true);
-    //         foreach ($keyval as $key => $val) {
-    //             //$this->db->like(array_search($val['property'],$arr_field),$val['value']);
-    //             $varlike = $varlike . " AND " . array_search($val['property'], $arr_field) . " like '%" . $val['value'] . "%'";
-    //         }
-    //     }
+        if (array_key_exists('filter', $param)) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $key => $val) {
+                //$this->db->like(array_search($val['property'],$arr_field),$val['value']);
+                $varlike = $varlike . " AND " . array_search($val['property'], $arr_field) . " like '%" . $val['value'] . "%'";
+            }
+        }
 
-    //     $this->load->database();
-    //     $SQL = "
-    //     SELECT
-    //     B.USERNAME,
-    //     A.USERLOGIN,A.DEPTCODE,A.DEPTNAME,A.APPROVAL1
-    //     FROM VW_APPROVAL A
-    //     LEFT JOIN CPUSER B ON A.USERLOGIN = B.USERLOGIN
-    //     WHERE A.MODULNAME = 'RECEIPT'
-    //     " . $varlike . "
-    //     ";
-    //     $query = $this->db->query($SQL);
-    //     $rows = $query->result_array();
+        $SQL = "
+        SELECT
+        B.USERNAME,
+        A.USERLOGIN,A.DEPTCODE,A.DEPTNAME,A.APPROVAL1
+        FROM VW_APPROVAL A
+        LEFT JOIN CPUSER B ON A.USERLOGIN = B.USERLOGIN
+        WHERE A.MODULNAME = 'RECEIPT'
+        " . $varlike . "
+        ";
 
-    //     $spreadsheet = new Spreadsheet();
-    //     $worksheet = $spreadsheet->getActiveSheet();
+        $dateTime = new \DateTime();
+        $vfilename = 'download_approve_receipt_voucher_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $directoryPath = base_path('z_download');
 
-    //     //nama kolom dari hasil Query
-    //     $header = $query->field_data();
+        if (!is_dir($directoryPath)) {
+            mkdir($directoryPath, 0775, true);
+        }
 
-    //     // Buat header kolom berdasarkan metadata
-    //     $columnIndex = 1;
-    //     foreach ($header as $field) {
-    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //         $worksheet->setCellValue($columnLetter . '1', $field->name);
-    //         $columnIndex++;
-    //     }
+        $filepath = $directoryPath . '/' . $vfilename;
 
-    //     // Isi data mulai dari baris ke-2
-    //     $rowIndex = 2;
-    //     foreach ($rows as $row) {
-    //         $columnIndex = 1;
-    //         foreach ($row as $cell) {
-    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //             $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
-    //             $columnIndex++;
-    //         }
-    //         $rowIndex++;
-    //     }
+        $rows = DB::select($SQL);
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
 
-    //     // Save the modified template as a new file
-    //     $date   = new DateTime();
-    //     $vfilename = "download_approve_receipt_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-    //     $outputFilePath = FCPATH  . '../z_download/' . $vfilename;
-    //     $writer = new Xlsx($spreadsheet);
-    //     $writer->save($outputFilePath);
+            return json_encode($hasil);
+        }
 
-    //     $hasil = array(
-    //         'success' => "true",
-    //         'remark' => 'File Download',
-    //         'filename' => 'z_download/' . $vfilename
-    //     );
-    //     $val  = json_encode($hasil);
-    //     return $val;
-    // }
+        $writer = WriterEntityFactory::createXLSXWriter();
+        $writer->openToFile($filepath);
+
+        $header = array_keys((array)$rows[0] ?? []);
+        $headerRow = WriterEntityFactory::createRowFromArray($header);
+        $writer->addRow($headerRow);
+
+        foreach ($rows as $row) {
+            $dataRow = WriterEntityFactory::createRowFromArray((array)$row);
+            $writer->addRow($dataRow);
+        }
+
+        $writer->close();
+
+        $hasil = [
+            'success' => "true",
+            'remark' => 'File Download',
+            'filename' => 'apservice/z_download/' . $vfilename
+        ];
+
+        return json_encode($hasil);
+    }
 }

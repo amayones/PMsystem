@@ -90,7 +90,7 @@ class Mcp_usergroup extends Model
         ";
 
         $dateTime = new \DateTime();
-        $vfilename = 'download_user_group' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $vfilename = 'download_user_group_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
         $directoryPath = base_path('z_download');
 
         if (!is_dir($directoryPath)) {
@@ -100,6 +100,14 @@ class Mcp_usergroup extends Model
         $filepath = $directoryPath . '/' . $vfilename;
 
         $rows = DB::select($SQL);
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
+
+            return json_encode($hasil);
+        }
 
         $writer = WriterEntityFactory::createXLSXWriter();
         $writer->openToFile($filepath);

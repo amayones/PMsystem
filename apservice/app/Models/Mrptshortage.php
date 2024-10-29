@@ -633,6 +633,14 @@ class Mrptshortage extends Model
         $filepath = $directoryPath . '/' . $vfilename;
 
         $rows = $query->get();
+        if (!$rows || $rows->isEmpty()) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
+
+            return json_encode($hasil);
+        }
 
         $header = $rows->isNotEmpty() ? array_keys((array)$rows[0]) : [];
 

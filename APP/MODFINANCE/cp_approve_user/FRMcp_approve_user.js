@@ -6,7 +6,7 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {
   modal: true,
   closeAction: "hide",
   centered: true,
-  controller: "Ccp_approve_user",
+  // controller: "Ccp_approve_user",
   title: "Setting Approval BY USER",
   width: mainpanel.getWidth() * 0.98,
   height: mainpanel.getHeight() * 0.98,
