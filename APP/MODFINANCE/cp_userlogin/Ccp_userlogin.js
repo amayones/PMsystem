@@ -127,6 +127,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
     try {
       var FRMmain = cmp.up("window");
       var FRM = FRMmain.query("form")[0];
+
       var vdt = FRM.getValues(false, false, false, true);
       if (vdt.USERLOGIN === "") {
         COMP.TipToast.msgbox("Error", "Userlogin cannot be empty", { cls: "danger", delay: 2000 });
@@ -168,6 +169,17 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
     try {
       var vdt = FRM.getValues(false, false, false, true);
       var me = this;
+      var ndepartment = [];
+      var GRIDsetting_akses = popup.query("grid[pid=GRIDsetting_akses]")[0];
+      GRIDsetting_akses.getStore()
+        .getDataSource()
+        .each(function (record) {
+          ndepartment.push(record.data);
+        });
+      if (ndepartment.length < 1) {
+        COMP.TipToast.msgbox("Error", "Pilih Department lebih dulu", { cls: "danger", delay: 2000 });
+        return false;
+      }
       Ext.MessageBox.confirm(
         title,
         titledesc,
@@ -177,6 +189,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
               method: "process_data",
               module: vdt.DTPROCESS,
               vdata: Ext.encode(vdt),
+              vdept: Ext.encode(ndepartment),
             });
             var hasil = COMP.run.getservice(vconfig.service_api + "cp_userlogin/cp_userlogin", params, "POST", me.var_global.jwt);
             hasil.then(function (content) {

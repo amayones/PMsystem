@@ -30,7 +30,7 @@ class Mmdepartment
                 'A.DEPTNAME',
                 'B.DEFID',
                 'B.SYSCREATEDATE',
-            'B.SYSCREATEUSER',
+                'B.SYSCREATEUSER',
                 'B.SYSUPDATEDATE',
                 'B.SYSUPDATEUSER'
             ])
@@ -74,9 +74,9 @@ class Mmdepartment
     {
         $vdata = json_decode($param['vdata'], true);
         $query = DB::table("VW_DEPARTMENT as A")
-        ->select(["A.*", "B.USERLOGIN", "B.USERDEPT"])
-        ->leftJoin('CPUSER as B', 'A.DEPTCODE', '=', 'B.USERDEPT')
-        ->where("B.USERLOGIN", $vdata['USERLOGIN']);
+            ->select(["A.*", "B.USERLOGIN", "B.USERDEPT"])
+            ->leftJoin('CPUSER_DEPARTMENT as B', 'A.DEPTCODE', '=', 'B.USERDEPT')
+            ->where("B.USERLOGIN", $vdata['USERLOGIN']);
 
         $rows = $query->get();
         return json_encode($rows);
