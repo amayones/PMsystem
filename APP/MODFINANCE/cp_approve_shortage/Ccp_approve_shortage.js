@@ -31,7 +31,9 @@ Ext.define("TDK.MODFINANCE.cp_approve_shortage.Ccp_approve_shortage", {
   },
   btrefresh_click: function () {
     try {
-      var GRIDmain = Ext.ComponentQuery.query("GRIDcp_approve_shortage grid[pid=GRIDcp_approve_shortage]")[0];
+      var me = this;
+      var MODmain = me.getView();
+      var GRIDmain = MODmain.query("grid[pid=GRIDcp_approve_shortage]")[0];
       GRIDmain.getStore().load();
       GRIDmain.updateLayout();
     } catch (ex) {

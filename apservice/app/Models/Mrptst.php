@@ -591,21 +591,6 @@ class Mrptst extends Model
             ->whereRaw("A.PRDEPTCODE = B.USERDEPT")
             ->where("A.PRSTATUS", "POSTING");
 
-        // Menambahkan filter jika ada
-        if (array_key_exists('keywhere', $param)) {
-            $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $key => $val) {
-                $query->like("A." . $val['property'], $val['value']);
-            }
-        }
-        if (array_key_exists('filter', $param)) {
-            $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $query->like("A." . $val['property'], $val['value']);
-            }
-        }
-
-        // Menambahkan pengurutan jika ada
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $key => $val) {
@@ -615,14 +600,8 @@ class Mrptst extends Model
             $query->orderBy("SYSCREATEDATE", "desc");
         }
 
-        // Terapkan batasan dan offset jika ada
-        // if (array_key_exists('limit', $param)) {
-        //     $query->limit($param['limit'])->offset($param['start']);
-        // }
-
-        // Ambil data
         $dateTime = new \DateTime();
-        $vfilename = 'download_report_pr_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $vfilename = 'download_report_settlement_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
         $directoryPath = base_path('z_download');
 
         if (!is_dir($directoryPath)) {
@@ -631,21 +610,21 @@ class Mrptst extends Model
 
         $filepath = $directoryPath . '/' . $vfilename;
 
-        // Run the query to get rows
         $rows = $query->get();
+        if (!$rows || $rows->isEmpty()) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
 
-        // Ensure rows are available before processing
-        if ($rows->isNotEmpty()) {
-            $header = array_keys((array)$rows[0]);
-        } else {
-            // Define a default or empty header in case of no results
-            $header = [];
+            return json_encode($hasil);
         }
+
+        $header = $rows->isNotEmpty() ? array_keys((array)$rows[0]) : [];
 
         $writer = WriterEntityFactory::createXLSXWriter();
         $writer->openToFile($filepath);
 
-        $header = array_keys((array)$rows[0] ?? []);
         $headerRow = WriterEntityFactory::createRowFromArray($header);
         $writer->addRow($headerRow);
 
@@ -657,7 +636,7 @@ class Mrptst extends Model
         $writer->close();
 
         $hasil = [
-            'success' => "true",
+            'success' => 'true',
             'remark' => 'File Download',
             'filename' => 'apservice/z_download/' . $vfilename
         ];

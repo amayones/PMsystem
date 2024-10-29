@@ -88,7 +88,7 @@ class Mcp_approve_st extends Model
         ";
 
         $dateTime = new \DateTime();
-        $vfilename = 'download_approve_settlement' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $vfilename = 'download_approve_settlement_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
         $directoryPath = base_path('z_download');
 
         if (!is_dir($directoryPath)) {
@@ -98,6 +98,14 @@ class Mcp_approve_st extends Model
         $filepath = $directoryPath . '/' . $vfilename;
 
         $rows = DB::select($SQL);
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
+
+            return json_encode($hasil);
+        }
 
         $writer = WriterEntityFactory::createXLSXWriter();
         $writer->openToFile($filepath);

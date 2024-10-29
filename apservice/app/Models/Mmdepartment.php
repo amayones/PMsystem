@@ -4,10 +4,8 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 class Mmdepartment
 {
     public static function read($param)
@@ -142,86 +140,79 @@ class Mmdepartment
         ]);
     }
 
-    // public static function download_file($param)
-    // {
-    //     $varlike = '';
-    //     $arr_field = [
-    //         'DEPTCODE' => 'DEPTCODE',
-    //         'DEPTNAME' => 'DEPTNAME',
-    //         'SYSCREATEUSER' => 'SYSCREATEUSER',
-    //         'SYSCREATEDATE' => 'SYSCREATEDATE',
-    //         'SYSUPDATEUSER' => 'SYSUPDATEUSER',
-    //         'SYSUPDATEDATE' => 'SYSUPDATEDATE'
-    //     ];
+    public static function download_file($param)
+    {
+        $varlike = '';
+        $arr_field = [
+            'DEPTCODE' => 'DEPTCODE',
+            'DEPTNAME' => 'DEPTNAME',
+            'SYSCREATEUSER' => 'SYSCREATEUSER',
+            'SYSCREATEDATE' => 'SYSCREATEDATE',
+            'SYSUPDATEUSER' => 'SYSUPDATEUSER',
+            'SYSUPDATEDATE' => 'SYSUPDATEDATE'
+        ];
 
-    //     if (isset($param['filter'])) {
-    //         $keyval = json_decode($param['filter'], true);
-    //         foreach ($keyval as $val) {
-    //             if (array_key_exists($val['property'], $arr_field)) {
-    //                 $varlike .= " AND " . $arr_field[$val['property']] . " LIKE '%" . $val['value'] . "%'";
-    //             }
-    //         }
-    //     }
+        if (isset($param['filter'])) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $val) {
+                if (array_key_exists($val['property'], $arr_field)) {
+                    $varlike .= " AND " . $arr_field[$val['property']] . " LIKE '%" . $val['value'] . "%'";
+                }
+            }
+        }
 
-    //     $SQL = "
-    //         SELECT
-    //             A.DEPTCODE,
-    //             A.DEPTNAME,
-    //             B.SYSCREATEDATE,
-    //             B.SYSCREATEUSER,
-    //             B.SYSUPDATEDATE,
-    //             B.SYSUPDATEUSER
-    //         FROM VW_DEPARTMENT A
-    //         LEFT JOIN CPMATRIX B ON A.DEFID = B.DEFID
-    //         WHERE 1=1
-    //         " . $varlike;
+        $SQL = "
+            SELECT
+                A.DEPTCODE,
+                A.DEPTNAME,
+                B.SYSCREATEDATE,
+                B.SYSCREATEUSER,
+                B.SYSUPDATEDATE,
+                B.SYSUPDATEUSER
+            FROM VW_DEPARTMENT A
+            LEFT JOIN CPMATRIX B ON A.DEFID = B.DEFID
+            WHERE 1=1
+            " . $varlike;
 
-    //     $rows = DB::select($SQL);
+        $dateTime = new \DateTime();
+        $vfilename = 'download_department_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $directoryPath = base_path('z_download');
 
-    //     $spreadsheet = new Spreadsheet();
-    //     $worksheet = $spreadsheet->getActiveSheet();
+        if (!is_dir($directoryPath)) {
+            mkdir($directoryPath, 0775, true);
+        }
 
-    //     // Buat header kolom berdasarkan metadata
-    //     $header = [
-    //         'DEPTCODE',
-    //         'DEPTNAME',
-    //         'SYSCREATEUSER',
-    //         'SYSCREATEDATE',
-    //         'SYSUPDATEUSER',
-    //         'SYSUPDATEDATE'
-    //     ];
+        $filepath = $directoryPath . '/' . $vfilename;
 
-    //     // Menambahkan header kolom
-    //     $columnIndex = 1;
-    //     foreach ($header as $field) {
-    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //         $worksheet->setCellValue($columnLetter . '1', $field);
-    //         $columnIndex++;
-    //     }
+        $rows = DB::select($SQL);
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
 
-    //     // Isi data mulai dari baris ke-2
-    //     $rowIndex = 2;
-    //     foreach ($rows as $row) {
-    //         $columnIndex = 1;
-    //         foreach ($row as $cell) {
-    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //             $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
-    //             $columnIndex++;
-    //         }
-    //         $rowIndex++;
-    //     }
+            return json_encode($hasil);
+        }
+        $writer = WriterEntityFactory::createXLSXWriter();
+        $writer->openToFile($filepath);
 
-    //     // Simpan file dengan nama yang dihasilkan berdasarkan waktu saat ini
-    //     $date = Date::now();
-    //     $vfilename = "download_department_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-    //     $outputFilePath = storage_path('app/public/z_download/' . $vfilename);
-    //     $writer = new Xlsx($spreadsheet);
-    //     $writer->save($outputFilePath);
+        $header = array_keys((array)$rows[0] ?? []);
+        $headerRow = WriterEntityFactory::createRowFromArray($header);
+        $writer->addRow($headerRow);
 
-    //     return json_encode([
-    //         'success' => true,
-    //         'remark' => 'File Download',
-    //         'filename' => 'storage/z_download/' . $vfilename,
-    //     ]);
-    // }
+        foreach ($rows as $row) {
+            $dataRow = WriterEntityFactory::createRowFromArray((array)$row);
+            $writer->addRow($dataRow);
+        }
+
+        $writer->close();
+
+        $hasil = [
+            'success' => "true",
+            'remark' => 'File Download',
+            'filename' => 'apservice/z_download/' . $vfilename
+        ];
+
+        return json_encode($hasil);
+    }
 }

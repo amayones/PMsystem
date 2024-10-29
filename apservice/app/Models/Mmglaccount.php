@@ -5,10 +5,7 @@ namespace App\Models;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 class Mmglaccount extends Model
 {
     public static function read($param)
@@ -153,78 +150,74 @@ class Mmglaccount extends Model
         }
         return json_encode($out);
     }
-    // public static function download_file($param)
-    // {
+    public static function download_file($param)
+    {
 
-    //     $varlike = '';
-    //     $arr_field = array(
-    //         'CCODE' => 'CCODE',
-    //         'CNAME' => 'CNAME',
-    //         'SYSCREATEUSER' => 'SYSCREATEUSER',
-    //         'SYSCREATEDATE' => 'SYSCREATEDATE',
-    //         'SYSUPDATEUSER' => 'SYSUPDATEUSER',
-    //         'SYSUPDATEDATE' => 'SYSUPDATEDATE'
-    //     );
+        $varlike = '';
+        $arr_field = array(
+            'CCODE' => 'CCODE',
+            'CNAME' => 'CNAME',
+            'SYSCREATEUSER' => 'SYSCREATEUSER',
+            'SYSCREATEDATE' => 'SYSCREATEDATE',
+            'SYSUPDATEUSER' => 'SYSUPDATEUSER',
+            'SYSUPDATEDATE' => 'SYSUPDATEDATE'
+        );
 
-    //     if (array_key_exists('filter', $param)) {
-    //         $keyval = json_decode($param['filter'], true);
-    //         foreach ($keyval as $key => $val) {
-    //             //$this->db->like(array_search($val['property'],$arr_field),$val['value']);
-    //             $varlike = $varlike . " AND " . array_search($val['property'], $arr_field) . " like '%" . $val['value'] . "%'";
-    //         }
-    //     }
+        if (array_key_exists('filter', $param)) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $key => $val) {
+                //$this->db->like(array_search($val['property'],$arr_field),$val['value']);
+                $varlike = $varlike . " AND " . array_search($val['property'], $arr_field) . " like '%" . $val['value'] . "%'";
+            }
+        }
 
-    //     $this->load->database();
-    //     $SQL = "
-    //     select
-    //     CCODE,CNAME,SYSCREATEUSER,SYSCREATEDATE,SYSUPDATEUSER,SYSUPDATEDATE
-    //     from MCOANUMBER
-    //     where
-    //     CID<>''
-    //     " . $varlike . "
-    //     ";
-    //     $query = $this->db->query($SQL);
-    //     $rows = $query->result_array();
+        $SQL = "
+        select
+        CCODE,CNAME,SYSCREATEUSER,SYSCREATEDATE,SYSUPDATEUSER,SYSUPDATEDATE
+        from MCOANUMBER
+        where
+        CID<>''
+        " . $varlike . "
+        ";
+        $dateTime = new \DateTime();
+        $vfilename = 'download_account_gl_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
+        $directoryPath = base_path('z_download');
 
-    //     $spreadsheet = new Spreadsheet();
-    //     $worksheet = $spreadsheet->getActiveSheet();
+        if (!is_dir($directoryPath)) {
+            mkdir($directoryPath, 0775, true);
+        }
 
-    //     //nama kolom dari hasil Query
-    //     $header = $query->field_data();
+        $filepath = $directoryPath . '/' . $vfilename;
 
-    //     // Buat header kolom berdasarkan metadata
-    //     $columnIndex = 1;
-    //     foreach ($header as $field) {
-    //         $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //         $worksheet->setCellValue($columnLetter . '1', $field->name);
-    //         $columnIndex++;
-    //     }
+        $rows = DB::select($SQL);
+        if (!$rows) {
+            $hasil = [
+                'success' => "false",
+                'message' => 'Data to download empty',
+            ];
 
-    //     // Isi data mulai dari baris ke-2
-    //     $rowIndex = 2;
-    //     foreach ($rows as $row) {
-    //         $columnIndex = 1;
-    //         foreach ($row as $cell) {
-    //             $columnLetter = Coordinate::stringFromColumnIndex($columnIndex);
-    //             $worksheet->setCellValue($columnLetter . $rowIndex, $cell);
-    //             $columnIndex++;
-    //         }
-    //         $rowIndex++;
-    //     }
+            return json_encode($hasil);
+        }
+        $writer = WriterEntityFactory::createXLSXWriter();
+        $writer->openToFile($filepath);
 
-    //     // Save the modified template as a new file
-    //     $date   = new DateTime();
-    //     $vfilename = "download_account_gl_" . $date->format('Y_m_d_H_i_s') . ".xlsx";
-    //     $outputFilePath = FCPATH  . '../z_download/' . $vfilename;
-    //     $writer = new Xlsx($spreadsheet);
-    //     $writer->save($outputFilePath);
+        $header = array_keys((array)$rows[0] ?? []);
+        $headerRow = WriterEntityFactory::createRowFromArray($header);
+        $writer->addRow($headerRow);
 
-    //     $hasil = array(
-    //         'success' => "true",
-    //         'remark' => 'File Download',
-    //         'filename' => 'z_download/' . $vfilename
-    //     );
-    //     $val  = json_encode($hasil);
-    //     return $val;
-    // }
+        foreach ($rows as $row) {
+            $dataRow = WriterEntityFactory::createRowFromArray((array)$row);
+            $writer->addRow($dataRow);
+        }
+
+        $writer->close();
+
+        $hasil = [
+            'success' => "true",
+            'remark' => 'File Download',
+            'filename' => 'apservice/z_download/' . $vfilename
+        ];
+
+        return json_encode($hasil);
+    }
 }
