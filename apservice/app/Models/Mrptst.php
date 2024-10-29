@@ -28,7 +28,7 @@ class Mrptst extends Model
     public static function read_data($param)
     {
         $query = DB::table("VW_SETTLEMENT_TRANSACTION as A")
-        ->select("*")
+            ->select("*")
             ->where("A.USERLOGIN", $param['VUSERLOGIN']);
 
         if (array_key_exists('keywhere', $param)) {
@@ -79,14 +79,14 @@ class Mrptst extends Model
     {
         $vdata = json_decode($param['vdata'], true);
         $query = DB::table('SETTLEMENT_LOG AS A')
-        ->select([
-            'A.PRID',
-            'A.PRNUMBER',
-            'A.REMARK',
-            'A.CATEGORY',
-            'A.SYSCREATEUSER',
-            'A.SYSCREATEDATE'
-        ])
+            ->select([
+                'A.PRID',
+                'A.PRNUMBER',
+                'A.REMARK',
+                'A.CATEGORY',
+                'A.SYSCREATEUSER',
+                'A.SYSCREATEDATE'
+            ])
             ->where('A.PRNUMBER', '=', $vdata['PRNUMBER']);
 
         if (array_key_exists('keywhere', $param)) {
@@ -466,8 +466,7 @@ class Mrptst extends Model
     public static function download_file($param)
     {
         $query = DB::table("VW_SETTLEMENT as A")
-        ->selectRaw("
-            A.PRID,
+            ->selectRaw("
             A.PRNUMBER,
             A.PRDEPTCODE,
             A.PRDEPTNAME,
@@ -583,10 +582,10 @@ class Mrptst extends Model
                 ELSE 'Approved'
             END AS STDOKUMEN
         ")
-        ->leftJoin("CPUSER_DEPARTMENT as B", function ($join) use ($param) {
-            $join->on("A.PRDEPTCODE", "=", "B.USERDEPT")
-            ->where("B.USERLOGIN", DB::raw("'" . $param['VUSERLOGIN'] . "'"));
-        })
+            ->leftJoin("CPUSER_DEPARTMENT as B", function ($join) use ($param) {
+                $join->on("A.PRDEPTCODE", "=", "B.USERDEPT")
+                    ->where("B.USERLOGIN", DB::raw("'" . $param['VUSERLOGIN'] . "'"));
+            })
             ->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
             ->whereRaw("A.PRDEPTCODE = B.USERDEPT")
             ->where("A.PRSTATUS", "POSTING");

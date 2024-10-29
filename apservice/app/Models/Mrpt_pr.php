@@ -183,44 +183,43 @@ class Mrpt_pr
     public static function download_file($param)
     {
         $query = DB::table('VW_PAYMENT_REQUEST as A')
-        ->select([
-            'A.PRID',
-            'A.PRNUMBER',
-            'A.PRDEPTCODE',
-            'A.PRDEPTNAME',
-            'A.PRDATE',
-            'A.PRSUPDUEDATE',
-            'A.PRSUPCODE',
-            'A.PRSUPNAME',
-            'A.PRPOINVOICE',
-            'A.PRPOINVOICE_DATE',
-            'A.PRAMOUNT',
-            'A.PRCURR',
-            'A.PRREMARK',
-            'A.TERBILANG',
-            'A.LAMPIRAN',
-            'A.PRSTATUS',
-            'A.PRPOSTING_USER',
-            'A.PRPOSTING_DATE',
-            'A.PRCANCEL_USER',
-            'A.PRCANCEL_DATE',
-            'A.PRAPPROVAL1_USER',
-            'A.PRAPPROVAL1_DATE',
-            'A.PRAPPROVAL2_USER',
-            'A.PRAPPROVAL2_DATE',
-            'A.PRAPPROVAL3_USER',
-            'A.PRAPPROVAL3_DATE',
-            'A.PRAPPROVAL4_USER',
-            'A.PRAPPROVAL4_DATE',
-            'A.PRAPPROVAL5_USER',
-            'A.PRAPPROVAL5_DATE',
-            'A.PAID_STATUS',
-            'A.PAID_DATE',
-            'A.SYSCREATEUSER',
-            DB::raw("FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
-            'A.SYSUPDATEUSER',
-            DB::raw("FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
-            DB::raw("CASE
+            ->select([
+                'A.PRNUMBER',
+                'A.PRDEPTCODE',
+                'A.PRDEPTNAME',
+                'A.PRDATE',
+                'A.PRSUPDUEDATE',
+                'A.PRSUPCODE',
+                'A.PRSUPNAME',
+                'A.PRPOINVOICE',
+                'A.PRPOINVOICE_DATE',
+                'A.PRAMOUNT',
+                'A.PRCURR',
+                'A.PRREMARK',
+                'A.TERBILANG',
+                'A.LAMPIRAN',
+                'A.PRSTATUS',
+                'A.PRPOSTING_USER',
+                'A.PRPOSTING_DATE',
+                'A.PRCANCEL_USER',
+                'A.PRCANCEL_DATE',
+                'A.PRAPPROVAL1_USER',
+                'A.PRAPPROVAL1_DATE',
+                'A.PRAPPROVAL2_USER',
+                'A.PRAPPROVAL2_DATE',
+                'A.PRAPPROVAL3_USER',
+                'A.PRAPPROVAL3_DATE',
+                'A.PRAPPROVAL4_USER',
+                'A.PRAPPROVAL4_DATE',
+                'A.PRAPPROVAL5_USER',
+                'A.PRAPPROVAL5_DATE',
+                'A.PAID_STATUS',
+                'A.PAID_DATE',
+                'A.SYSCREATEUSER',
+                DB::raw("FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
+                'A.SYSUPDATEUSER',
+                DB::raw("FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
+                DB::raw("CASE
                 WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'))
                 WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'))
                 WHEN A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'))
@@ -228,7 +227,7 @@ class Mrpt_pr
                 WHEN A.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'))
                 ELSE 'Approved'
             END as STDOKUMEN")
-        ])
+            ])
             ->where("A.PRSTATUS", '!=', 'OPEN')
             ->where("A.PRSTATUS", '!=', 'REVISE');
 

@@ -504,51 +504,50 @@ class Mrpt_shortage extends Model
         );
 
         $query = DB::table('VW_SHORTAGE_PAYMENT as A')
-        ->select([
-            'A.PRID',
-            'A.PRNUMBER',
-            'A.PRDEPTCODE',
-            'A.PRDEPTNAME',
-            'A.PRDATE',
-            'A.PRSUPDUEDATE',
-            'A.PRSUPCODE',
-            'A.PRSUPNAME',
-            'A.PRPOINVOICE',
-            'A.PRPOINVOICE_DATE',
-            'A.AMOUNT_PR',
-            'A.AMOUNT_SETLE',
-            'A.AMOUNT_DIFF',
-            'A.SETLE_STATUS',
-            'A.SETLE_DATE',
-            'A.SETLE_NUMBER',
-            'A.SHORTAGE_NUMBER',
-            'A.TERBILANG as TERBILANG_DIF',
-            'C.TERBILANG',
-            'A.LAMPIRAN',
-            'A.PRCURR',
-            'A.PRREMARK',
-            'A.PRSTATUS',
-            'A.PRPOSTING_USER',
-            'A.PRPOSTING_DATE',
-            'A.PRCANCEL_USER',
-            'A.PRCANCEL_DATE',
-            'A.PRAPPROVAL1_USER',
-            'A.PRAPPROVAL1_DATE',
-            'A.PRAPPROVAL2_USER',
-            'A.PRAPPROVAL2_DATE',
-            'A.PRAPPROVAL3_USER',
-            'A.PRAPPROVAL3_DATE',
-            'A.PRAPPROVAL4_USER',
-            'A.PRAPPROVAL4_DATE',
-            'A.PRAPPROVAL5_USER',
-            'A.PRAPPROVAL5_DATE',
-            'A.PAID_STATUS',
-            'A.PAID_DATE',
-            'A.SYSCREATEUSER',
-            DB::raw("FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
-            'A.SYSUPDATEUSER',
-            DB::raw("FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
-            DB::raw("
+            ->select([
+                'A.PRNUMBER',
+                'A.PRDEPTCODE',
+                'A.PRDEPTNAME',
+                'A.PRDATE',
+                'A.PRSUPDUEDATE',
+                'A.PRSUPCODE',
+                'A.PRSUPNAME',
+                'A.PRPOINVOICE',
+                'A.PRPOINVOICE_DATE',
+                'A.AMOUNT_PR',
+                'A.AMOUNT_SETLE',
+                'A.AMOUNT_DIFF',
+                'A.SETLE_STATUS',
+                'A.SETLE_DATE',
+                'A.SETLE_NUMBER',
+                'A.SHORTAGE_NUMBER',
+                'A.TERBILANG as TERBILANG_DIF',
+                'C.TERBILANG',
+                'A.LAMPIRAN',
+                'A.PRCURR',
+                'A.PRREMARK',
+                'A.PRSTATUS',
+                'A.PRPOSTING_USER',
+                'A.PRPOSTING_DATE',
+                'A.PRCANCEL_USER',
+                'A.PRCANCEL_DATE',
+                'A.PRAPPROVAL1_USER',
+                'A.PRAPPROVAL1_DATE',
+                'A.PRAPPROVAL2_USER',
+                'A.PRAPPROVAL2_DATE',
+                'A.PRAPPROVAL3_USER',
+                'A.PRAPPROVAL3_DATE',
+                'A.PRAPPROVAL4_USER',
+                'A.PRAPPROVAL4_DATE',
+                'A.PRAPPROVAL5_USER',
+                'A.PRAPPROVAL5_DATE',
+                'A.PAID_STATUS',
+                'A.PAID_DATE',
+                'A.SYSCREATEUSER',
+                DB::raw("FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
+                'A.SYSUPDATEUSER',
+                DB::raw("FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
+                DB::raw("
                 CASE
                     WHEN A.PRAPPROVAL1_USER = '' THEN CONCAT('Waiting For Approval: ', (
                         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
@@ -588,7 +587,7 @@ class Mrpt_shortage extends Model
                     ELSE 'Approved'
                 END as STDOKUMEN
             ")
-        ])
+            ])
             ->leftJoin('VW_SETTLEMENT as C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
             ->where('A.PRSTATUS', 'POSTING');
 
@@ -606,10 +605,11 @@ class Mrpt_shortage extends Model
                 if ($val['property'] == 'STDOKUMEN') {
                     $query->whereRaw("UPPER(STDOKUMEN) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
                 } else {
-                    $query->whereRaw("UPPER({$val['property']}) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                    $query->whereRaw("UPPER(A.{$val['property']}) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
                 }
             }
         }
+
 
         $dateTime = new \DateTime();
         $vfilename = 'download_report_shortage_' . $dateTime->format('Y_m_d_H_i_s') . '.xlsx';
