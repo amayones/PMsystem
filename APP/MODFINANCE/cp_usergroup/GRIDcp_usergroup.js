@@ -43,11 +43,17 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.GRIDcp_usergroup", {
       viewConfig: {
         enableTextSelection: true,
       },
-      columns: [
-        { xtype: "rownumberer", width: 50 },
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
+        },
+        items: [
+          { xtype: "rownumberer", width: 50 },
 
-        { sortable: true, width: 110, filter: { xtype: "textfield" }, header: "GROUP NAME", dataIndex: "GROUPNAME" },
-      ],
+          { width: 110, header: "GROUP NAME", dataIndex: "GROUPNAME" },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,
