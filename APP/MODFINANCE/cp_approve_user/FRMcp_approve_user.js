@@ -327,7 +327,7 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {
           },
           tbar: [
             //
-            { xtype: "button", pid: "btaddData", text: "Add Data", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Data", handler: "btadd_approvalitem_click", modulname: "approval_pr" },
+            { xtype: "button", pid: "btaddData", text: "Add Data", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Data", modulname: "approval_pr" },
           ],
           listeners: {
             edit: "item_approval_edit",
@@ -601,7 +601,7 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {
           },
           tbar: [
             //
-            { xtype: "button", pid: "btaddData", text: "Add Data", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Data", handler: "btadd_approvalitem_click", modulname: "approval_st" },
+            { xtype: "button", pid: "btaddData", text: "Add Data", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Data", modulname: "approval_st" },
           ],
           listeners: {
             edit: "item_approval_edit",
@@ -874,7 +874,7 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {
           },
           tbar: [
             //
-            { xtype: "button", pid: "btaddData", text: "Add Data", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Data", handler: "btadd_approvalitem_click", modulname: "approval_receipt" },
+            { xtype: "button", pid: "btaddData", text: "Add Data", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Data", modulname: "approval_receipt" },
           ],
           listeners: {
             edit: "item_approval_edit",
@@ -1152,7 +1152,7 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {
           },
           tbar: [
             //
-            { xtype: "button", pid: "btaddData", text: "Add Data", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Data", handler: "btadd_approvalitem_click", modulname: "approval_shortage" },
+            { xtype: "button", pid: "btaddData", text: "Add Data", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Data", modulname: "approval_shortage" },
           ],
           listeners: {
             edit: "item_approval_edit",
@@ -1164,7 +1164,7 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {
   tbar: [
     //
     "-",
-    { xtype: "button", pid: "btrefresh", text: "Refresh", icon: vconfig.getstyle + "icon/update.ico", tooltip: "Refresh Data", handler: "btrefresh_tabapproval_click" },
+    { xtype: "button", pid: "btrefresh", text: "Refresh", icon: vconfig.getstyle + "icon/update.ico", tooltip: "Refresh Data" },
   ],
   listeners: {
     afterlayout: function (cmp) {

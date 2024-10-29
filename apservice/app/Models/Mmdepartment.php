@@ -16,6 +16,12 @@ class Mmdepartment
                 return self::read_data($param);
             case "list_groupdepartment":
                 return self::list_groupdepartment($param);
+            case "read_dept_approval":
+                return self::read_dept_approval($param);
+            case "list_userapproval":
+                return self::list_userapproval($param);
+            case "process_data":
+                return self::process_data($param);
             default:
                 return false;
         }
@@ -153,6 +159,61 @@ class Mmdepartment
             'success' => $result ? 'true' : 'false',
             'message' => $result ? 'Delete Data Success' : 'Delete Data Failed',
         ]);
+    }
+
+    public static function read_dept_approval($param)
+    {
+        $vdata = json_decode($param['vdata'], true);
+        $SQL = "
+        SELECT
+        A.DEFID,
+        A.DEPTCODE,
+        A.MODULNAME as MODULENAME,
+        A.APPROVAL1,
+        CONCAT('COLUMN_',
+			CASE
+				WHEN A.APPROVAL1 like '%PR_APPROVAL1%' THEN REPLACE('1', '', '')
+                WHEN A.APPROVAL1 like '%PR_APPROVAL2%' THEN REPLACE('2', '', '')
+                WHEN A.APPROVAL1 like '%PR_APPROVAL3%' THEN REPLACE('3', '', '')
+                WHEN A.APPROVAL1 like '%PR_APPROVAL4%' THEN REPLACE('4', '', '')
+                WHEN A.APPROVAL1 like '%PR_APPROVAL5%' THEN REPLACE('5', '', '')
+                ELSE '0'
+			END
+        ) as  APPROVAL,
+        A.USERLOGIN,
+        B.USERNAME FROM VW_APPROVAL as A
+        LEFT JOIN CPUSER B on A.USERLOGIN = B.USERLOGIN
+        WHERE A.MODULNAME='" . $vdata['MODULENAME'] . "' AND A.DEPTCODE='" . $vdata['DEPTCODE'] . "'
+        ";
+
+        $result = DB::select($SQL);
+        return json_encode($result);
+    }
+
+    public static function list_userapproval($param)
+    {
+        $SQL = "
+        select USERLOGIN,USERNAME,USERGROUP,USERACTIVE FROM CPUSER where USERACTIVE='YES'
+        ";
+
+        $result = DB::select($SQL);
+        return json_encode($result);
+    }
+
+    public static function process_data($param)
+    {
+        $SQL_CALLSP = "EXEC SP_MASTER_MDEPARTMENT
+        @VUSERLOGIN=?,
+        @VMODULE=?,
+        @VDATA=?
+        ";
+        $data = [
+            $param['VUSERLOGIN'],
+            $param['module'],
+            $param['vdata'],
+        ];
+        $result = DB::select($SQL_CALLSP, $data);
+        return json_encode($result);
     }
 
     public static function download_file($param)

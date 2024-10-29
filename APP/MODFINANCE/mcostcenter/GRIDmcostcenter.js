@@ -49,7 +49,7 @@ Ext.define("TDK.MODFINANCE.mcostcenter.GRIDmcostcenter", {
           filter: { xtype: "textfield" },
         },
         items: [
-          { xtype: "rownumberer", width: 50 },
+          { xtype: "rownumberer", width: 50, filter: false },
           {
             xtype: "actioncolumn",
             width: 35,
@@ -57,6 +57,7 @@ Ext.define("TDK.MODFINANCE.mcostcenter.GRIDmcostcenter", {
             align: "center",
             menuDisabled: true,
             sortable: false,
+            filter: false,
             items: [
               {
                 icon: vconfig.getstyle + "icon/grid.png",

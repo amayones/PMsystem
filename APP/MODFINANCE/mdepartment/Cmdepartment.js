@@ -33,7 +33,9 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
   },
   btnew_click: function () {
     try {
-      var popup = Ext.create("TDK.MODFINANCE.mdepartment.FRMmdepartment", {});
+      var popup = Ext.create("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
+        title: "Input Department Baru",
+      });
       var FRM = popup.query("form")[0];
       FRM.getForm().reset();
 
@@ -51,6 +53,29 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
           } catch (ex) {
             COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
           }
+        },
+        this
+      );
+      var GRIDarea_approval = popup.query("grid[pid=GRIDarea_approval]")[0];
+      GRIDarea_approval.on(
+        "itemdblclick",
+        function (xgrid, rec) {
+          var FRMmain = xgrid.up("window");
+          var FRM = FRMmain.query("form")[0];
+          var dtval = FRM.getValues(false, false, false, true);
+          var ndata = {
+            DEPTCODE: dtval.KODE1,
+            MODULENAME: rec.data.MODULE_CODE,
+          };
+          var npopup = Ext.create("TDK.MODFINANCE.mdepartment.FRMdept_approval", {
+            title: "Setting Approval (" + rec.data.MODULE_CODE + ")",
+          });
+          var GRIDsetting_approval = npopup.query("grid[pid=GRIDsetting_approval]")[0];
+          var btsave_approve = npopup.query("button[pid=btsave_approve]")[0];
+          btsave_approve.on("click", this.btsave_approve, this);
+          GRIDsetting_approval.nvdata = ndata;
+          GRIDsetting_approval.getStore().nvdata = ndata;
+          return npopup.show();
         },
         this
       );
@@ -152,7 +177,9 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
     try {
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
-      var popup = Ext.create("TDK.MODFINANCE.mdepartment.FRMmdepartment", {});
+      var popup = Ext.create("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
+        title: "Edit Department",
+      });
       popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
@@ -167,6 +194,31 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
           } catch (ex) {
             COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
           }
+        },
+        this
+      );
+      var GRIDarea_approval = popup.query("grid[pid=GRIDarea_approval]")[0];
+      GRIDarea_approval.on(
+        "itemdblclick",
+        function (xgrid, rec) {
+          var FRMmain = xgrid.up("window");
+          var FRM = FRMmain.query("form")[0];
+          var dtval = FRM.getValues(false, false, false, true);
+          console.log(dtval);
+          
+          var ndata = {
+            DEPTCODE: dtval.DEFCODE,
+            MODULENAME: rec.data.MODULE_CODE,
+          };
+          var npopup = Ext.create("TDK.MODFINANCE.mdepartment.FRMdept_approval", {
+            title: "Setting Approval (" + rec.data.MODULE_CODE + ")",
+          });
+          var GRIDsetting_approval = npopup.query("grid[pid=GRIDsetting_approval]")[0];
+          var btsave_approve = npopup.query("button[pid=btsave_approve]")[0];
+          btsave_approve.on("click", this.btsave_approve, this);
+          GRIDsetting_approval.nvdata = ndata;
+          GRIDsetting_approval.getStore().nvdata = ndata;
+          return npopup.show();
         },
         this
       );
@@ -233,6 +285,110 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
               }
             }, this);
           }
+        },
+        this
+      );
+    } catch (ex) {
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
+
+  btsave_approve: function (cmp) {
+    try {
+      var me = this;
+      var FRMmain = cmp.up("window");
+      var GRIDsetting_approval = FRMmain.query(
+        "grid[pid=GRIDsetting_approval]"
+      )[0];
+      var dtkolom_kosong = [];
+      var dtkolom_amount = [];
+      var dtkolom_terbalik = [];
+      var dtval = [];
+      GRIDsetting_approval.getStore()
+        .getDataSource()
+        .each(function (record) {
+          dtval.push(record.data);
+          if (record.data.APPROVAL === "" || record.data.APPROVAL === null) {
+            dtkolom_kosong.push(record.data);
+          }
+          if (
+            parseFloat(record.data.MIN_AMOUNT) === 0 &&
+            parseFloat(record.data.MAX_AMOUNT) === 0
+          ) {
+            dtkolom_amount.push(record.data);
+          }
+          if (
+            parseFloat(record.data.MIN_AMOUNT) >=
+            parseFloat(record.data.MAX_AMOUNT)
+          ) {
+            dtkolom_terbalik.push(record.data);
+          }
+        });
+      if (dtkolom_kosong.length > 0) {
+        COMP.TipToast.msgbox(
+          "Error",
+          "Periksa Kolom Approval, tidak boleh kosong",
+          { cls: "danger", delay: 2000 }
+        );
+        return false;
+      }
+      // if (dtkolom_amount.length > 0) {
+      //   COMP.TipToast.msgbox(
+      //     "Error",
+      //     "Periksa Kolom Amount, tidak boleh kosong",
+      //     { cls: "danger", delay: 2000 }
+      //   );
+      //   return false;
+      // }
+      // if (dtkolom_terbalik.length > 0) {
+      //   COMP.TipToast.msgbox(
+      //     "Error",
+      //     "Periksa Kolom Amount, (Minimum harus lebih kecil dari Maximum)",
+      //     { cls: "danger", delay: 2000 }
+      //   );
+      //   return false;
+      // }
+      Ext.MessageBox.show(
+        {
+          width: 500,
+          title: "Konfirmasi",
+          msg: "Konfirmasi Update User Approval",
+          buttons: Ext.MessageBox.YESNO,
+          defaultFocus: "no",
+          scope: this,
+          fn: function (btn, text) {
+            if (btn === "yes") {
+              var params = Ext.encode({
+                method: "process_data",
+                module: GRIDsetting_approval.nvdata.MODULENAME,
+                vdata: Ext.encode(dtval),
+              });
+
+              var hasil = COMP.run.getservice(
+                vconfig.service_api + "mdepartment/mdepartment",
+                params,
+                "POST",
+                me.var_global.jwt
+              );
+              hasil.then(function (content) {
+                var val = Ext.decode(content, true)[0];
+                if (val.success === "true") {
+                  COMP.TipToast.msgbox("success", val.message, {
+                    cls: "success",
+                    delay: 3000,
+                  });
+                  FRMmain.close();
+                } else {
+                  COMP.TipToast.msgbox("Error", val.message, {
+                    cls: "danger",
+                    delay: 3000,
+                  });
+                }
+              }, this);
+            }
+          },
+          icon: Ext.MessageBox.QUESTION,
+          maskClickAction: false,
         },
         this
       );

@@ -30,13 +30,13 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
           title: "",
           margin: 4,
           width: 475,
-          height: 220,
+          // height: 220,
           flex: 1,
           items: [
             {
               xtype: "container",
               layout: "vbox",
-              margin: "10 0 0 0",
+              margin: "0 0 0 0",
               items: [
                 {
                   xtype: "container",
@@ -45,9 +45,51 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
                     { xtype: "hidden", labelWidth: 120, width: 300, labelAlign: "left", fieldLabel: "DEFID", name: "DEFID", fieldCls: "fieldinput", readOnly: false },
                     { xtype: "hidden", labelWidth: 120, width: 300, labelAlign: "left", fieldLabel: "DEFMODULE", name: "DEFMODULE", value: "MDEPARTMENT", fieldCls: "fieldinput", readOnly: false },
                     { xtype: "textfield", labelWidth: 80, width: 200, fieldLabel: "CODE", name: "DEFCODE", fieldCls: "fieldinput", readOnly: false },
-                    { xtype: "textfield", labelWidth: 80, width: 300, fieldLabel: "DEPARTMENT", name: "DEFNAME", fieldCls: "fieldinput", readOnly: false },
+                    { xtype: "textfield", labelWidth: 80, width: 300, fieldLabel: "DEPARTMENT", name: "DEFNAME", fieldCls: "fieldinput", readOnly: false, margin: "5 10 5 0" },
                   ],
                 },
+              ],
+            },
+          ],
+        },
+        {
+          xtype: "grid",
+          pid: "GRIDarea_approval",
+          emptyText: "No Matching Records",
+          autoScroll: true,
+          flex: 1,
+          store: {
+            data: [
+              //
+              { MODULE_CODE: "PR" },
+              { MODULE_CODE: "SETTLEMENT" },
+              { MODULE_CODE: "RECEIPT" },
+              { MODULE_CODE: "SHORTAGE" },
+            ],
+          },
+          plugins: ["filterfield"],
+          viewConfig: {
+            enableTextSelection: true,
+          },
+          columns: {
+            default: {
+              width: 70,
+              sortable: true,
+            },
+            items: [
+              //
+              { xtype: "rownumberer" },
+              { text: "NAMA MODUL", dataIndex: "MODULE_CODE", flex: 1, sortable: false, menuDisabled: true },
+            ],
+          },
+          dockedItems: [
+            {
+              xtype: "toolbar",
+              height: 30,
+              dock: "top",
+              items: [
+                "-", //
+                { xtype: "component", html: "Hak Akses Modul Approval" },
               ],
             },
           ],

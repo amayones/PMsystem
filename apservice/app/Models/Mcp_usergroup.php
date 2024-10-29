@@ -14,6 +14,12 @@ class Mcp_usergroup extends Model
         switch ($param["method"]) {
             case "read_data":
                 return self::read_data($param);
+            case "create_group":
+                return self::create_group($param);
+            case "delete_group":
+                return self::delete_group($param);
+            case "update_groupaccess":
+                return self::update_groupaccess($param);
             default:
                 return false;
         }
@@ -139,11 +145,11 @@ class Mcp_usergroup extends Model
             SET @VGROUP = REPLACE(@VGROUP,' ','_');
             IF NOT EXISTS (select top 1 * FROM VW_GROUPUSER WHERE GROUPNAME=@VGROUP)
             BEGIN
-                insert into VW_GROUPUSER(DEFMODULE,DEFNAME,GROUPNAME)
-                VALUES('GROUP_USERLOGIN','',@VGROUP);
+                insert into VW_GROUPUSER(DEFMODULE,GROUPNAME)
+                VALUES('GROUP_USERLOGIN',@VGROUP);
             END
         ";
-        $result = DB::select($SQL);
+        $result = DB::statement($SQL);
         return json_encode($result);
     }
     public static function delete_group($param)
@@ -157,7 +163,7 @@ class Mcp_usergroup extends Model
                 delete from CPMENUACCESS where RGROUP=@VGROUP;
             END
         ";
-        $result = DB::select($SQL);
+        $result = DB::statement($SQL);
         return json_encode($result);
     }
 
@@ -198,5 +204,119 @@ class Mcp_usergroup extends Model
         ";
         $result = DB::select($SQL);
         return json_encode($result);
+    }
+
+    public static function update_groupaccess($param)
+    {
+        $vdata = json_decode($param['vdata'], true);
+        $vuser = $param['VUSERLOGIN'] ?? '';
+        $SQL = "
+            DECLARE @VJSONDATA nvarchar(max)='" . $param['vdata'] . "';
+            DECLARE @VGROUP_USER varchar(30);
+            SELECT TOP 1 @VGROUP_USER=GROUP_USER FROM OPENJSON(@VJSONDATA) WITH
+            (
+            GROUP_USER varchar(max),
+            MCODE varchar(max)
+            );
+
+
+            WITH TBL_JSON as (
+            SELECT GROUP_USER,MCODE FROM OPENJSON(@VJSONDATA) WITH
+            (
+            GROUP_USER varchar(max),
+            MCODE varchar(max)
+            )
+            ),
+            TBL_JOIN as (
+            SELECT A.GROUP_USER,B.MCODE,B.MMODULE
+            FROM TBL_JSON A
+            LEFT JOIN CPMENU B on A.MCODE = B.MCODE
+            WHERE B.MMODULE is not NULL
+            ),
+            TARGET as (
+            SELECT * FROM CPMENUACCESS WHERE RGROUP=@VGROUP_USER
+            )
+            MERGE INTO TARGET
+            USING TBL_JOIN  SOURCE
+            ON TARGET.RGROUP = SOURCE.GROUP_USER AND TARGET.RMODULE = SOURCE.MMODULE AND TARGET.RMENUID = SOURCE.MCODE
+            WHEN NOT MATCHED BY TARGET THEN
+            INSERT (
+            RGROUP,RMODULE,RMENUID
+            ) VALUES (
+            SOURCE.GROUP_USER,SOURCE.MMODULE,SOURCE.MCODE
+
+            )
+            WHEN NOT MATCHED BY SOURCE THEN
+            DELETE
+            ;
+
+            --===========================
+            -- VALIDASI ULANG
+            --===========================
+            DECLARE @NTBL_ACC as table(
+                RGROUP varchar(25),
+                RMENUID varchar(20),
+                RMODULE varchar(50)
+            );
+            WITH TBL_ACC as (
+            SELECT A.RGROUP,A.RMENUID,B.MPARRENT as MPARRENT1 FROM CPMENUACCESS A
+            LEFT JOIN CPMENU B on A.RMENUID = B.MCODE
+            WHERE RGROUP=@VGROUP_USER
+            ),
+            TBL_ACC2 as (
+            SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,B.MPARRENT as MPARRENT2 FROM TBL_ACC A
+            LEFT JOIN CPMENU B on A.MPARRENT1 = B.MCODE
+            WHERE RGROUP=@VGROUP_USER
+            ),
+            TBL_ACC3 as (
+            SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,A.MPARRENT2,B.MPARRENT as MPARRENT3 FROM TBL_ACC2 A
+            LEFT JOIN CPMENU B on A.MPARRENT2 = B.MCODE
+            WHERE RGROUP=@VGROUP_USER
+            ),
+            TBL_ACC4 as (
+            SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,A.MPARRENT2,A.MPARRENT3,B.MPARRENT as MPARRENT4 FROM TBL_ACC3 A
+            LEFT JOIN CPMENU B on A.MPARRENT3 = B.MCODE
+            WHERE RGROUP=@VGROUP_USER
+            )
+            INSERT INTO @NTBL_ACC (RGROUP,RMENUID)
+            SELECT RGROUP,RMENUID FROM TBL_ACC4 UNION ALL
+            SELECT RGROUP,MPARRENT1 FROM TBL_ACC4 UNION ALL
+            SELECT RGROUP,MPARRENT2 FROM TBL_ACC4 UNION ALL
+            SELECT RGROUP,MPARRENT3 FROM TBL_ACC4 UNION ALL
+            SELECT RGROUP,MPARRENT4 FROM TBL_ACC4 ;
+
+            DELETE FROM @NTBL_ACC WHERE RMENUID is NULL or RMENUID='0';
+
+            UPDATE T SET
+            T.RMODULE = S.MMODULE
+            FROM @NTBL_ACC T
+            INNER JOIN CPMENU S on T.RMENUID = S.MCODE;
+
+            WITH TARGET as (
+                SELECT * FROM CPMENUACCESS WHERE RGROUP=@VGROUP_USER
+            )
+            MERGE INTO TARGET
+            USING (
+                SELECT DISTINCT RGROUP,RMENUID,RMODULE FROM @NTBL_ACC
+                )   SOURCE
+            ON TARGET.RGROUP = SOURCE.RGROUP AND TARGET.RMENUID = SOURCE.RMENUID
+            WHEN NOT MATCHED BY TARGET THEN
+            INSERT (
+            RGROUP,RMODULE,RMENUID
+            ) VALUES (
+            SOURCE.RGROUP,SOURCE.RMODULE,SOURCE.RMENUID
+            )
+            ;
+
+
+
+        ";
+        DB::statement($SQL);
+        $hasil = array(
+            'success' => 'true',
+            'message' => 'Data berhasil di update'
+        );
+
+        return json_encode($hasil);
     }
 }
