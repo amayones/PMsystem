@@ -22,11 +22,11 @@ class Mcp_userlogin extends Model
     public static function read_data($param)
     {
         $query = DB::table("CPUSER as A")
-        ->select([
-            "A.*",
-            "B.DEPTCODE",
-            "B.DEPTNAME"
-        ])
+            ->select([
+                "A.*",
+                "B.DEPTCODE",
+                "B.DEPTNAME"
+            ])
             ->leftJoin('VW_DEPARTMENT as B', function ($join) use ($param) {
                 $join->on('A.USERDEPT', '=', 'B.DEPTCODE');
             });
@@ -63,12 +63,14 @@ class Mcp_userlogin extends Model
         $SQL_CALLSP = "EXEC SP_PROCESS_CP_USERLOGIN
         @VUSERLOGIN=?,
         @VMODULE=?,
-        @VDATA=?
+        @VDATA=?,
+        @VDEPT=?
         ";
         $data = [
             $param['VUSERLOGIN'] ?? "",
             $param['module'] ?? "",
-            $param['vdata'] ?? '{}'
+            $param['vdata'] ?? '{}',
+            $param['vdept'] ?? '{}'
         ];
         $result = DB::select($SQL_CALLSP, $data);
         return json_encode($result);
