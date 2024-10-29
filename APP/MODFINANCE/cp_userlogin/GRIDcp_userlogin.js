@@ -43,31 +43,38 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.GRIDcp_userlogin", {
       viewConfig: {
         enableTextSelection: true,
       },
-      columns: [
-        { xtype: "rownumberer", width: 50 },
-        {
-          xtype: "actioncolumn",
-          width: 35,
-          align: "center",
-          menuDisabled: true,
-          sortable: false,
-          items: [
-            {
-              icon: vconfig.getstyle + "icon/grid.png",
-              handler: "btrow_itemclick",
-              tooltip: "Data Details",
-            },
-          ],
+      columns: {
+        defaults: {
+          sortable: true,
+          filter: { xtype: "textfield" },
         },
-        { sortable: true, width: 50, filter: { xtype: "textfield" }, header: "ID", dataIndex: "USERID", hidden: true },
-        { sortable: true, width: 110, filter: { xtype: "textfield" }, header: "GROUP", dataIndex: "USERGROUP" },
-        { sortable: true, width: 100, filter: { xtype: "textfield" }, header: "USERLOGIN", dataIndex: "USERLOGIN" },
-        { sortable: true, width: 200, filter: { xtype: "textfield" }, header: "NAME", dataIndex: "USERNAME" },
-        { sortable: true, width: 80, filter: { xtype: "textfield" }, header: "DEPTCODE", dataIndex: "DEPTCODE" },
-        { sortable: true, width: 200, filter: { xtype: "textfield" }, header: "DEPARTMENT", dataIndex: "DEPTNAME" },
-        { sortable: true, width: 200, filter: { xtype: "textfield" }, header: "EMAIL", dataIndex: "USEREMAIL" },
-        { sortable: true, width: 65, filter: { xtype: "textfield" }, header: "AKTIF", dataIndex: "USERACTIVE" },
-      ],
+        items: [
+          { xtype: "rownumberer", width: 50, filter: false },
+          {
+            xtype: "actioncolumn",
+            width: 35,
+            align: "center",
+            menuDisabled: true,
+            sortable: false,
+            filter: false,
+            items: [
+              {
+                icon: vconfig.getstyle + "icon/grid.png",
+                handler: "btrow_itemclick",
+                tooltip: "Data Details",
+              },
+            ],
+          },
+          { width: 50, header: "ID", dataIndex: "USERID", hidden: true },
+          { width: 110, header: "GROUP", dataIndex: "USERGROUP" },
+          { width: 100, header: "USERLOGIN", dataIndex: "USERLOGIN" },
+          { width: 200, header: "NAME", dataIndex: "USERNAME" },
+          { width: 80, header: "DEPTCODE", dataIndex: "DEPTCODE" },
+          { width: 200, header: "DEPARTMENT", dataIndex: "DEPTNAME" },
+          { width: 200, header: "EMAIL", dataIndex: "USEREMAIL" },
+          { width: 65, header: "AKTIF", dataIndex: "USERACTIVE" },
+        ],
+      },
       bbar: {
         xtype: "pagingtoolbar",
         displayInfo: true,
@@ -84,7 +91,17 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.GRIDcp_userlogin", {
       items: [
         "-", //
         { xtype: "tbspacer", width: 5 },
-        { xtype: "button", text: "Refresh", pid: "btrefresh", icon: vconfig.getstyle + "icon/update.ico", tooltip: "Refresh Data" },
+        { xtype: "button", text: "Refresh", pid: "btrefresh", icon: vconfig.getstyle + "icon/update.ico", tooltip: "Refresh Data", handler: "btrefresh_click" },
+        { xtype: "button", pid: "btnew", text: "User Baru", icon: vconfig.getstyle + "icon/add.png", tooltip: "Create Term Baru", handler: "btnew_click" },
+        "-",
+        {
+          xtype: "button",
+          pid: "btgroup",
+          text: "Setting Group User",
+          icon: vconfig.getstyle + "icon/grid.png",
+          tooltip: "Setting Group User",
+          handler: "btsetting_group_click",
+        },
         "->",
         {
           xtype: "button_download",

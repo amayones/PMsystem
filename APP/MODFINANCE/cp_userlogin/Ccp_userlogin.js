@@ -2,10 +2,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
   extend: "Ext.app.ViewController",
   alias: "controller.Ccp_userlogin",
   init: function (view) {
-    this.control({
-      "GRIDcp_userlogin button[pid=btrefresh]": { click: this.btrefresh_click },
-      "GRIDcp_userlogin button[pid=btnew]": { click: this.btnew_click },
-    });
+    this.control({});
     this.listen({
       store: {},
     });
@@ -32,20 +29,61 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
   },
   btrefresh_click: function () {
     try {
-      var GRIDmain = Ext.ComponentQuery.query("GRIDcp_userlogin grid[pid=GRIDcp_userlogin]")[0];
+      var me = this;
+      var MODmain = me.getView();
+      var GRIDmain = MODmain.query("grid[pid=GRIDcp_userlogin]")[0];
       GRIDmain.getStore().load();
       GRIDmain.updateLayout();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
+  btsetting_group_click: function () {
+    try {
+      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
+      var MDLgroup_user = Ext.create("TDK.MODFINANCE.mgroup_user.mgroup_user", {});
+      var popup = Ext.create("Ext.window.Window", {
+        alias: "widget.FRMgroup_user",
+        reference: "FRMgroup_user",
+        title: "User Group Access",
+        modal: true,
+        closeAction: "destroy",
+        centered: true,
+        width: mainpanel.getWidth() * 0.8,
+        height: mainpanel.getHeight() * 0.9,
+        layout: "fit",
+        bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
+        items: [
+          //
+          { xtype: MDLgroup_user },
+        ],
+      });
+      return popup.show();
+    } catch (ex) {
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
   btnew_click: function () {
     try {
-      var FRM = Ext.ComponentQuery.query("FRMcp_userlogin form")[0];
-      FRM.getForm().reset();
       var me = this;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      COMP.run.getmodulepopup("FRMcp_userlogin", "TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", mainpanel);
+      var popup = Ext.create("TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", {});
+      popup.query("button[pid=btsave]")[0].on("click", this.btsave_click, this);
+      popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      popup.on(
+        "beforeclose",
+        function () {
+          try {
+            var me = this;
+            var MODmain = me.getView();
+            var GRIDmain = MODmain.query("grid[pid=GRIDcp_userlogin]")[0];
+            GRIDmain.getStore().load();
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
@@ -56,19 +94,39 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
       var vdt = xgrid.getStore().getAt(rowIndex).data;
       xgrid.getSelectionModel().select(rowIndex);
 
-      var FRM = Ext.ComponentQuery.query("FRMcp_userlogin form")[0];
+      var popup = Ext.create("TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", {});
+      popup.query("button[pid=btsave]")[0].on("click", this.btsave_click, this);
+      popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      var GRIDdept = popup.query("grid[pid=GRIDsetting_akses]")[0];
+      GRIDdept.getStore().nvdata = vdt;
+      GRIDdept.getStore().load();
+      popup.on(
+        "beforeclose",
+        function () {
+          try {
+            var me = this;
+            var MODmain = me.getView();
+            var GRIDmain = MODmain.query("grid[pid=GRIDcp_userlogin]")[0];
+            GRIDmain.getStore().load();
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+
+      var FRM = popup.query("form")[0];
       FRM.getForm().reset();
       FRM.getForm().setValues(vdt);
-      var me = this;
-      var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-      COMP.run.getmodulepopup("FRMcp_userlogin", "TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", mainpanel);
+      popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btsave_click: function () {
+  btsave_click: function (cmp) {
     try {
-      var FRM = Ext.ComponentQuery.query("FRMcp_userlogin form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       var vdt = FRM.getValues(false, false, false, true);
       if (vdt.USERLOGIN === "") {
         COMP.TipToast.msgbox("Error", "Userlogin cannot be empty", { cls: "danger", delay: 2000 });
@@ -101,15 +159,13 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
       FRM.getForm().setValues({
         DTPROCESS: vdt.USERID === 0 ? "create_user" : "update_user",
       });
-      return this.send_toserver("Save Data", "Confirm Save Data");
+      return this.send_toserver("Save Data", "Confirm Save Data", FRM, FRMmain);
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  send_toserver: function (title, titledesc) {
+  send_toserver: function (title, titledesc, FRM, popup) {
     try {
-      var FRM = Ext.ComponentQuery.query("FRMcp_userlogin form")[0];
-      var popup = Ext.ComponentQuery.query("FRMcp_userlogin")[0];
       var vdt = FRM.getValues(false, false, false, true);
       var me = this;
       Ext.MessageBox.confirm(
@@ -140,13 +196,14 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
-  btdelete_click: function () {
+  btdelete_click: function (cmp) {
     try {
-      var FRM = Ext.ComponentQuery.query("FRMcp_userlogin form")[0];
+      var FRMmain = cmp.up("window");
+      var FRM = FRMmain.query("form")[0];
       FRM.getForm().setValues({
         DTPROCESS: "delete_user",
       });
-      return this.send_toserver("Delete Data", "Confirm Delete data");
+      return this.send_toserver("Delete Data", "Confirm Delete data", FRM, FRMmain);
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }

@@ -24,7 +24,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.cp_userlogin", {
       items: [
         //
         { xtype: "GRIDcp_userlogin" },
-        { xtype: "FRMcp_userlogin" },
+        // { xtype: "FRMcp_userlogin" },
       ],
     });
 
