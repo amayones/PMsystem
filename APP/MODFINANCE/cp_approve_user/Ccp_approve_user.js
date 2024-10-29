@@ -47,6 +47,23 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.Ccp_approve_user", {
       xgrid.getSelectionModel().select(rowIndex);
 
       var popup = Ext.create("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {});
+      popup.query("button[pid=btrefresh]")[0].on("click", this.btrefresh_tabapproval_click, this);
+      const buttons = popup.query("button[pid=btaddData]");
+      buttons.forEach((button) => {
+        button.on("click", this.btadd_approvalitem_click, this);
+      });
+      const grids = popup.query("grid");
+      grids.forEach((grid) => {
+        grid.on(
+          "itemclick",
+          function (view, record, item, index, e, eOpts) {
+            if (e.target.classList.contains("x-action-col-icon")) {
+              this.rowdelete_approvalitem_click(view.ownerGrid, index);
+            }
+          },
+          this
+        );
+      });
 
       var FRM = popup.query("form")[0];
       FRM.getForm().reset();
