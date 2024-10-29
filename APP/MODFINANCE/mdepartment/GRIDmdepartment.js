@@ -43,18 +43,19 @@ Ext.define("TDK.MODFINANCE.mdepartment.GRIDmdepartment", {
         },
       },
       columns: {
-        default: {
+        defaults: {
           sortable: true,
           filter: { xtype: "textfield" },
         },
         items: [
-          { xtype: "rownumberer", width: 50 },
+          { xtype: "rownumberer", width: 50, filter: false },
           {
             xtype: "actioncolumn",
             width: 35,
             align: "center",
             menuDisabled: true,
             sortable: false,
+            filter: false,
             items: [
               {
                 icon: vconfig.getstyle + "icon/grid.png",
