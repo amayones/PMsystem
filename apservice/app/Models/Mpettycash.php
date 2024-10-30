@@ -103,10 +103,10 @@ class Mpettycash extends Model
                     ELSE 'Approved'
                 END AS STDOKUMEN
             FROM VW_PAYMENT_REQUEST AS A
-            LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT
+            LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT AND B.USERLOGIN='" . $param['VUSERLOGIN'] . "'
             WHERE A.PRSTATUS != 'REJECT' AND A.PRDEPTCODE = B.USERDEPT) AS temp_table"
         ))
-        ->select('*')
+            ->select('*')
         ->distinct();
 
         if (array_key_exists('filter', $param)) {

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
 use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
+
 class Mrptshortage extends Model
 {
     public static function read($param)
@@ -111,7 +112,7 @@ class Mrptshortage extends Model
                     ELSE 'Approved'
                 END AS STDOKUMEN
             FROM VW_SHORTAGE_PAYMENT AS A
-            LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT
+            LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT AND B.USERLOGIN='" . $param['VUSERLOGIN'] . "'
             LEFT JOIN VW_SETTLEMENT AS C ON A.PRNUMBER = C.PRNUMBER
             WHERE A.PRDEPTCODE = B.USERDEPT AND A.PRSTATUS = 'POSTING') AS temp_table"
         ))
@@ -596,9 +597,9 @@ class Mrptshortage extends Model
                 A.SYSUPDATEUSER,
                 FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE
             FROM VW_SHORTAGE_PAYMENT AS A
-            LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT
+            LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT AND B.USERLOGIN='" . $param['VUSERLOGIN'] . "'
             LEFT JOIN VW_SETTLEMENT AS C ON A.PRNUMBER = C.PRNUMBER
-            WHERE A.PRSTATUS = 'POSTING' AND A.PRDEPTCODE = B.USERDEPT) AS temp_table"
+            WHERE A.PRDEPTCODE = B.USERDEPT AND A.PRSTATUS = 'POSTING') AS temp_table"
         ))
             ->select('*')
             ->distinct();

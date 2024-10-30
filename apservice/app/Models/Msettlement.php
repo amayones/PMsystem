@@ -570,7 +570,7 @@ class Msettlement extends Model
         $vdata = $params['vdata'];
         $file = $param['file'];
 
-        $fileName = str_replace('.', '', $vdata['PRNUMBER']) . '.' . $file->getClientOriginalExtension();
+        $fileName = str_replace('.', '', $vdata['SETLE_NUMBER']) . '.' . $file->getClientOriginalExtension();
         $filePath = base_path('../document/pdf_files/' . $fileName);
 
         if (file_exists($filePath)) {

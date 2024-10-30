@@ -228,12 +228,10 @@ class Mrpt_outstanding_pr extends Model
                 ->where("C.USERLOGIN", DB::raw("'" . $param['VUSERLOGIN'] . "'"));
             })
             ->leftJoin("VW_SETTLEMENT as B", "A.PRNUMBER", "=", "B.PRNUMBER")
-            ->whereRaw("
-        B.PRNUMBER IS NULL AND
-        A.PRDEPTCODE = C.USERDEPT AND
-        A.PRSTATUS = 'POSTING' AND
-        A.PRAPPROVAL5_USER != ''
-    ");
+        ->whereNull('B.PRNUMBER')
+        ->where('A.PRDEPTCODE', '=', DB::raw('C.USERDEPT'))
+        ->where('A.PRSTATUS', '=', 'POSTING')
+        ->where('A.PRAPPROVAL5_USER', '!=', '');
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
