@@ -33,6 +33,7 @@ Ext.define("TDK.MODAPPROVE.doc_pr.GRIDdoc_pr", {
           url: vconfig.service_api + "doc_pr/doc_prs",
           extraParams: {
             method: "read_data",
+            VUSERLOGIN: Ext.decode(localStorage.getItem("TDK_PROFILE"))[0].USERLOGIN,
           },
           reader: {
             type: "json",

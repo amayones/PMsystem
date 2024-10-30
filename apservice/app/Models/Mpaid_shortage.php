@@ -67,11 +67,11 @@ class Mpaid_shortage
                 A.SYSUPDATEUSER,
                 FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSCREATEDATE
             ")
-            ->whereRaw("
-                A.PRSTATUS = 'POSTING' AND 
-                A.PRAPPROVAL5_USER != ' ' AND 
-                A.PAID_STATUS IS NULL
-            ");
+            ->where([
+                ['A.PRSTATUS', '=', 'POSTING'],
+                ['A.PRAPPROVAL5_USER', '!=', ' '],
+                ['A.PAID_STATUS', '=', null]
+            ]);
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);

@@ -178,7 +178,7 @@ Ext.define("TDK.MODREQUEST.settlement.FRMsettlement", {
                         });
                         if (dtval.LAMPIRAN === "") {
                           FRM.getForm().setValues({
-                            LAMPIRAN: dtval.PRNUMBER.replace(/\./g, "") + ".pdf",
+                            LAMPIRAN: dtval.SETLE_NUMBER.replace(/\./g, "") + ".pdf",
                           });
                         }
                         COMP.run.uploadfile(vconfig.service_api + "settlement/settlement", params, field, localStorage.getItem("TDK_JWT"));

@@ -110,10 +110,13 @@ class Mrptpr extends Model
                 END AS STDOKUMEN
             FROM VW_PAYMENT_REQUEST AS A
             LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT
-            WHERE A.PRSTATUS != 'REJECT'
+            AND B.USERLOGIN = '" . $param['VUSERLOGIN'] . "'
+            WHERE A.PRSTATUS != 'OPEN'
+            AND A.PRSTATUS != 'CLOSE'
             AND A.PRDEPTCODE = B.USERDEPT) AS temp_table"
         ))
-            ->select('*');
+            ->select('*')
+            ->distinct();
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -310,10 +313,13 @@ class Mrptpr extends Model
                 END AS STDOKUMEN
             FROM VW_PAYMENT_REQUEST AS A
             LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT
-            WHERE A.PRSTATUS != 'REJECT'
+            AND B.USERLOGIN = '" . $param['VUSERLOGIN'] . "'
+            WHERE A.PRSTATUS != 'OPEN'
+            AND A.PRSTATUS != 'CLOSE'
             AND A.PRDEPTCODE = B.USERDEPT) AS temp_table"
         ))
-            ->select('*');
+        ->select('*')
+        ->distinct();
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
