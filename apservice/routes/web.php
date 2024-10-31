@@ -18,6 +18,9 @@ $router->post('/auth', 'C_home@auth');
 
 $router->post('/send_email', 'C_home@send_email');
 $router->post('/check_token', 'C_home@check_token');
+$router->get('/home/approve', 'C_home@approve');
+$router->get('/home/revise', 'C_home@revise');
+$router->post('/home/revise_process', 'C_home@reviseProcess');
 $router->get('/check_db', 'C_home@check_db');
 
 $router->group(['middleware' => 'jwt'], function () use ($router) {

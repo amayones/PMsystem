@@ -10,7 +10,7 @@ class Mby_email extends Model
     // If you want to use a specific table, uncomment the line below
     // protected $table = 'your_table_name';
 
-    public function approve_data($param)
+    public static function approveData($param)
     {
         // Call the stored procedure and return results
         $result = DB::select("EXEC SP_PROCESS_APPROVAL_BYEMAIL @VDATA = ?", [$param]);
@@ -18,7 +18,7 @@ class Mby_email extends Model
         return json_encode($result);
     }
 
-    public function revise_data($param)
+    public static function reviseData($param)
     {
         // Call the stored procedure and return results
         $result = DB::select("EXEC SP_PROCESS_REVISE_BYEMAIL @VDATA = ?, @VREMARK = ?", [
