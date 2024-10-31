@@ -3,7 +3,7 @@ Ext.define("TDK.MODAPPROVE.doc_outstanding.FRMdoc_outstanding_history", {
   extend: "Ext.window.Window",
   alias: "widget.FRMdoc_outstanding_history",
   reference: "FRMdoc_outstanding_history",
-  modal: true,
+  title: "Document History",
   modal: true,
   closeAction: "destroy",
   centered: true,

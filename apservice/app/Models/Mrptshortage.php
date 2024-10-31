@@ -199,6 +199,8 @@ class Mrptshortage extends Model
             foreach ($keyval as $key => $val) {
                 $query->order_by($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $rows = $query->get();

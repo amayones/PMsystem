@@ -183,7 +183,9 @@ class Msettlement extends Model
             ->leftJoin("CPUSER_DEPARTMENT as C", "A.PRDEPTCODE", "=", "C.USERDEPT")
             ->where("C.USERLOGIN", $param['VUSERLOGIN'])
             ->leftJoin("SETTLEMENT_HEADER as B", "A.PRNUMBER", "=", "B.PRNUMBER")
-            ->whereRaw("
+            ->leftJoin("PAYMENT_REQUEST_LOG as D", "A.PRNUMBER", "=", "D.PRNUMBER")
+            ->whereRaw(
+                "
             B.PRNUMBER IS NULL AND
             A.PRDEPTCODE = C.USERDEPT AND
             A.PRSTATUS != 'REJECT' AND
@@ -191,8 +193,10 @@ class Msettlement extends Model
             A.PRAPPROVAL2_USER IS NOT NULL AND
             A.PRAPPROVAL3_USER IS NOT NULL AND
             A.PRAPPROVAL4_USER IS NOT NULL AND
-            A.PRAPPROVAL5_USER IS NOT NULL
-        ");
+            A.PRAPPROVAL5_USER IS NOT NULL AND
+            D.CATEGORY = 'Paid'
+            "
+        );
 
 
         if (array_key_exists('keywhere', $param)) {
