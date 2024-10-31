@@ -147,18 +147,20 @@ class Mdoc_outstanding extends Model
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $key => $val) {
-                $query->where($val['property'], $val['value']);
+            foreach ($keyval as $val) {
+                $query->where('A.' . $val['property'], 'LIKE', value: '%' . $val['value'] . '%');
             }
         }
+
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
+            foreach ($keyval as $val) {
+                $colname = ['SYSUPDATEDATE', 'SYSCREATEDATE'];
+
                 if (in_array($val['property'], $colname)) {
-                    $query->like("TO_CHAR(" . $val['property'] . ", 'YYYY-MM-DD HH24:MI:SS')", $val['value']);
+                    $query->whereRaw("FORMAT(A." . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ["%" . $val['value'] . "%"]);
                 } else {
-                    $query->like("UPPER(" . $val['property'] . ")", strtoupper($val['value']), 'both');
+                    $query->whereRaw("UPPER(A." . $val['property'] . ") LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
                 }
             }
         }

@@ -29,7 +29,8 @@ class Mrptst extends Model
     {
         $query = DB::table("VW_SETTLEMENT_TRANSACTION as A")
             ->select("*")
-            ->where("A.USERLOGIN", $param['VUSERLOGIN']);
+            ->where("A.USERLOGIN", $param['VUSERLOGIN'])
+            ->whereNotIn("A.PRSTATUS", ["OPEN", "REVISE"]);
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -91,22 +92,22 @@ class Mrptst extends Model
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $key => $val) {
-                $query->where($val['property'], $val['value']);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
+
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $key => $val) {
                 $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
                 if (in_array($val['property'], $colname)) {
-                    $query->like("TO_CHAR(" . $val['property'] . ", 'YYYY-MM-DD HH24:MI:SS')", $val['value']);
+                    $query->whereRaw("FORMAT(" . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ['%' . $val['value'] . '%']);
                 } else {
-                    $query->like("UPPER(" . $val['property'] . ")", strtoupper($val['value']), 'both');
+                    $query->whereRaw("UPPER(" . $val['property'] . ") LIKE ?", ['%' . strtoupper($val['value']) . '%']);
                 }
             }
         }
-
         $tempdb = clone $query;
         $count = $tempdb->count();
 
@@ -119,6 +120,8 @@ class Mrptst extends Model
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $rows = $query->get();
@@ -588,7 +591,8 @@ class Mrptst extends Model
             })
             ->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
             ->whereRaw("A.PRDEPTCODE = B.USERDEPT")
-            ->where("A.PRSTATUS", "POSTING");
+        ->whereNotIn("A.PRSTATUS", ["OPEN", "REVISE"]);
+
 
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
