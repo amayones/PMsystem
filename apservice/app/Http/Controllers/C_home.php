@@ -1279,7 +1279,7 @@ class C_home extends Controller
             $query_string = $request->getQueryString();
 
             // Decrypt parameter
-            $param = Crypt::decrypt(urldecode($query_string));
+            $param = Crypt::decrypt($query_string, false);
 
             // Approve data
             $data = Mby_email::approveData($param); // Adjust based on your model method
@@ -1301,7 +1301,7 @@ class C_home extends Controller
             $query_string = $request->getQueryString();
 
             // Decrypt parameter
-            $param = Crypt::decrypt(urldecode($query_string));
+            $param = Crypt::decrypt($query_string, false);
             $remark = $request->input('remark');
 
             $setdata = [
@@ -1326,9 +1326,9 @@ class C_home extends Controller
         // Get the current URL
         $url = $request->fullUrl();
         $query_string = $request->getQueryString();
-
         // Decrypt parameter
-        $param = Crypt::decrypt(urldecode($query_string));
+        $param = Crypt::decrypt($query_string, false);
+
         $data = [
             'link' => $query_string,
             'data' => json_decode($param, true)[0],
