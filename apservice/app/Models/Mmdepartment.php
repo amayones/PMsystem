@@ -243,10 +243,7 @@ class Mmdepartment
             SELECT
                 A.DEPTCODE,
                 A.DEPTNAME,
-                B.SYSCREATEDATE,
-                B.SYSCREATEUSER,
-                B.SYSUPDATEDATE,
-                B.SYSUPDATEUSER
+
             FROM VW_DEPARTMENT A
             LEFT JOIN CPMATRIX B ON A.DEFID = B.DEFID
             WHERE 1=1
