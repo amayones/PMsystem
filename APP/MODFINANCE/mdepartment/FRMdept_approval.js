@@ -9,7 +9,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMdept_approval", {
   centered: true,
   //y: -110,
   //bodyPadding: "5 5 5 5",
-  width: mainpanel.getWidth() * 0.8,
+  width: mainpanel.getWidth() * 0.6,
   height: mainpanel.getHeight() * 0.9,
   layout: { type: "vbox", pack: "start", align: "stretch" },
   bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
@@ -88,7 +88,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMdept_approval", {
         items: [
           //
           { xtype: "rownumberer" },
-          { text: "USER APPROVE", dataIndex: "USERLOGIN", width: 100, filter: { xtype: "textfield" } },
+          { text: "USER APPROVE", dataIndex: "USERLOGIN", flex: 1, filter: { xtype: "textfield" } },
           { text: "USER NAME", dataIndex: "USERNAME", width: 200, filter: { xtype: "textfield" } },
           { text: "NAMA MODUL", dataIndex: "MODULENAME", width: 150, filter: { xtype: "textfield" } },
           { text: "APPROVE DEPT", dataIndex: "DEPTCODE", width: 100, filter: { xtype: "textfield" } },
@@ -135,44 +135,6 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMdept_approval", {
                   }
                 },
               },
-            },
-          },
-          {
-            text: "MIN VALUE",
-            dataIndex: "MIN_AMOUNT",
-            flex: 1,
-            filter: { xtype: "textfield" },
-            renderer: function (value) {
-              var text = Ext.util.Format.number(value, "0,000/i");
-              return text;
-            },
-            editor: {
-              xtype: "numberfield",
-              margin: "0 0 0 0",
-              name: "INPMIN_AMOUNT",
-              hideTrigger: true,
-              allowBlank: false,
-              allowDecimals: false,
-              minValue: 0,
-            },
-          },
-          {
-            text: "MAX VALUE",
-            dataIndex: "MAX_AMOUNT",
-            flex: 1,
-            filter: { xtype: "textfield" },
-            renderer: function (value) {
-              var text = Ext.util.Format.number(value, "0,000/i");
-              return text;
-            },
-            editor: {
-              xtype: "numberfield",
-              margin: "0 0 0 0",
-              name: "INPMIN_AMOUNT",
-              hideTrigger: true,
-              allowBlank: false,
-              allowDecimals: false,
-              minValue: 0,
             },
           },
           {
