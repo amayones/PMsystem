@@ -164,7 +164,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
           filter: { xtype: "textfield" },
         },
         items: [
-          { xtype: "rownumberer", width: 40 },
+          { xtype: "rownumberer", width: 40, filter: false },
           { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", width: 100 },
           { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", width: 250 },
           { header: "COST CENTER", dataIndex: "CC_NO", width: 120 },

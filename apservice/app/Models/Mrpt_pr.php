@@ -87,7 +87,19 @@ class Mrpt_pr
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $val) {
-                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+                if ($val['property'] === 'STDOKUMEN') {
+
+                    $query->whereRaw("CASE
+                        WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'))
+                        WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'))
+                        WHEN A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'))
+                        WHEN A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL4'))
+                        WHEN A.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'))
+                        ELSE 'Approved'
+                    END LIKE ?", ['%' . $val['value'] . '%']);
+                } else {
+                    $query->where('A.' . $val['property'], 'LIKE', '%' . $val['value'] . '%');
+                }
             }
         }
 
@@ -129,18 +141,18 @@ class Mrpt_pr
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
             foreach ($keyval as $val) {
-                $query->where($val['property'], $val['value']);
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $val) {
-                $colname = ['SYSUPDATEDATE', 'SYSCREATEDATE'];
+            foreach ($keyval as $key => $val) {
+                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
                 if (in_array($val['property'], $colname)) {
-                    $query->where(DB::raw("TO_CHAR(" . $val['property'] . ", 'YYYY-MM-DD HH24:MI:SS')"), 'LIKE', '%' . $val['value'] . '%');
+                    $query->whereRaw("FORMAT(" . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ['%' . $val['value'] . '%']);
                 } else {
-                    $query->where(DB::raw("UPPER(" . $val['property'] . ")"), 'LIKE', '%' . strtoupper($val['value']) . '%');
+                    $query->whereRaw("UPPER(" . $val['property'] . ") LIKE ?", ['%' . strtoupper($val['value']) . '%']);
                 }
             }
         }
@@ -157,6 +169,8 @@ class Mrpt_pr
             foreach ($keyval as $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $rows = $query->get();

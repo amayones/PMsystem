@@ -177,6 +177,8 @@ class Mdoc_outstanding extends Model
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $rows = $query->get();
@@ -203,8 +205,7 @@ class Mdoc_outstanding extends Model
         );
 
         $query = DB::table('VW_PAYMENT_REQUEST AS A')
-        ->selectRaw("
-            A.PRID,
+            ->selectRaw("
             A.PRNUMBER,
             A.PRDEPTCODE,
             A.PRDEPTNAME,

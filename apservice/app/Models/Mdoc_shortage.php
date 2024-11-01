@@ -533,8 +533,7 @@ class Mdoc_shortage extends Model
     public static function download_file($param)
     {
         $query = DB::table('VW_SHORTAGE_PAYMENT AS A')
-        ->selectRaw("
-           A.PRID,
+            ->selectRaw("
            A.PRNUMBER,
            A.PRDEPTCODE,
            A.PRDEPTNAME,

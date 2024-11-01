@@ -185,7 +185,7 @@ class Msettlement extends Model
             ->leftJoin("SETTLEMENT_HEADER as B", "A.PRNUMBER", "=", "B.PRNUMBER")
             ->leftJoin("PAYMENT_REQUEST_LOG as D", "A.PRNUMBER", "=", "D.PRNUMBER")
             ->whereRaw(
-                "
+            "
             B.PRNUMBER IS NULL AND
             A.PRDEPTCODE = C.USERDEPT AND
             A.PRSTATUS != 'REJECT' AND
@@ -194,7 +194,7 @@ class Msettlement extends Model
             A.PRAPPROVAL3_USER IS NOT NULL AND
             A.PRAPPROVAL4_USER IS NOT NULL AND
             A.PRAPPROVAL5_USER IS NOT NULL AND
-            D.CATEGORY = 'Paid'
+            D.CATEGORY = 'Paid' 
             "
         );
 
