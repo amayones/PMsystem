@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\LazyCollection;
 
 use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 
@@ -154,6 +155,7 @@ class Mmdepartment
         $vdata = json_decode($param['data'], true);
 
         $result = DB::table('CPMATRIX')->where('DEFID', $vdata)->delete();
+        DB::table('CPUSER_DEPARTMENT')->where('USERDEPT', $vdata)->delete();
 
         return json_encode([
             'success' => $result ? 'true' : 'false',

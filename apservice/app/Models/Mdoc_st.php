@@ -555,7 +555,6 @@ class Mdoc_st extends Model
     {
         $query = DB::table('VW_SETTLEMENT AS A')
             ->selectRaw("
-            A.PRID,
             A.PRNUMBER,
             A.PRDEPTCODE,
             A.PRDEPTNAME,

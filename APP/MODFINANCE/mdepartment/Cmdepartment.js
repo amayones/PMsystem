@@ -269,13 +269,14 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
         function (button) {
           if (button === "yes") {
             var params = Ext.encode({
-              method: "delete",
-              module: "kurs",
-              data: Ext.encode(MAIN_dtval.DEFID),
+              method: "process_data",
+              module: "delete",
+              vdata: Ext.encode(MAIN_dtval.DEFID),
+              VUSERNAME: Ext.decode(this.var_global.vprofile)[0].USERNAME,
             });
             var hasil = COMP.run.getservice(vconfig.service_api + "mdepartment/mdepartment", params, "POST", me.var_global.jwt);
             hasil.then(function (content) {
-              var val = Ext.decode(content, true);
+              var val = Ext.decode(content, true)[0];
               if (val.success === "true") {
                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
                 FRM.reset();

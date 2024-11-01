@@ -28,126 +28,130 @@ class Mrpt_settle extends Model
 
     public static function read_data($param)
     {
-        $query = DB::table('VW_SETTLEMENT as A')
-            ->select(
-                'A.PRID',
-                'A.PRNUMBER',
-                'A.PRDEPTCODE',
-                'A.PRDEPTNAME',
-                'A.PRDATE',
-                'A.PRSUPDUEDATE',
-                'A.PRSUPCODE',
-                'A.PRSUPNAME',
-                'A.PRPOINVOICE',
-                'A.PRPOINVOICE_DATE',
-                'A.AMOUNT_PR',
-                'A.AMOUNT_SETLE',
-                'A.AMOUNT_DIFF',
-                'A.SETLE_STATUS',
-                'A.SETLE_DATE',
-                'A.SETLE_NUMBER',
-                'A.PRCURR',
-                'A.PRREMARK',
-                'A.PRSTATUS',
-                'A.LAMPIRAN',
-                'A.PRPOSTING_USER',
-                'A.PRPOSTING_DATE',
-                'A.PRCANCEL_USER',
-                'A.PRCANCEL_DATE',
-                'A.PRAPPROVAL1_USER',
-                'A.PRAPPROVAL1_DATE',
-                'A.PRAPPROVAL2_USER',
-                'A.PRAPPROVAL2_DATE',
-                'A.PRAPPROVAL3_USER',
-                'A.PRAPPROVAL3_DATE',
-                'A.PRAPPROVAL4_USER',
-                'A.PRAPPROVAL4_DATE',
-                'C.PRAPPROVAL1_USER',
-                'C.PRAPPROVAL1_DATE',
-                'C.PRAPPROVAL2_USER',
-                'C.PRAPPROVAL2_DATE',
-                'C.PRAPPROVAL3_USER',
-                'C.PRAPPROVAL3_DATE',
-                'C.PRAPPROVAL4_USER',
-                'C.PRAPPROVAL4_DATE',
-                'C.PRAPPROVAL5_USER',
-                'C.PRAPPROVAL5_DATE',
-                'A.SYSCREATEUSER',
-                DB::raw("FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
-                'A.SYSUPDATEUSER',
-                DB::raw("FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
-                DB::raw("
-                CASE
-                    WHEN A.PRSTATUS='OPEN' THEN '-'
-                    WHEN A.PRSTATUS='REVISE' THEN '-'
-                    WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL1'
-                    ))
-                    WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL2'
-                    ))
-                    WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL3'
-                    ))
-                    WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL4'
-                    ))
-                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL1'
-                    ))
-                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL2'
-                    ))
-                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL3'
-                    ))
-                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL4'
-                    ))
-                    WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ',(
-                        SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
-                        INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
-                        WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL5'
-                    ))
-                    ELSE 'Approved'
-                END as STDOKUMEN
-            ")
-            )
-            ->leftJoin('VW_SHORTAGE_PAYMENT as C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
-            ->where('A.PRSTATUS', 'POSTING');
+        $query = DB::table(DB::raw(
+            "(SELECT
+            A.PRID,
+            A.PRNUMBER,
+            A.PRDEPTCODE,
+            A.PRDEPTNAME,
+            A.PRDATE,
+            A.PRSUPDUEDATE,
+            A.PRSUPCODE,
+            A.PRSUPNAME,
+            A.PRPOINVOICE,
+            A.PRPOINVOICE_DATE,
+            A.AMOUNT_PR,
+            A.AMOUNT_SETLE,
+            A.AMOUNT_DIFF,
+            A.SETLE_STATUS,
+            A.SETLE_DATE,
+            A.SETLE_NUMBER,
+            A.PRCURR,
+            A.PRREMARK,
+            A.PRSTATUS,
+            A.LAMPIRAN,
+            A.PRPOSTING_USER,
+            A.PRPOSTING_DATE,
+            A.PRCANCEL_USER,
+            A.PRCANCEL_DATE,
+            A.PRAPPROVAL1_USER,
+            A.PRAPPROVAL1_DATE,
+            A.PRAPPROVAL2_USER,
+            A.PRAPPROVAL2_DATE,
+            A.PRAPPROVAL3_USER,
+            A.PRAPPROVAL3_DATE,
+            A.PRAPPROVAL4_USER,
+            A.PRAPPROVAL4_DATE,
+            C.PRAPPROVAL1_USER as C_PRAPPROVAL1_USER,
+            C.PRAPPROVAL1_DATE as C_PRAPPROVAL1_DATE,
+            C.PRAPPROVAL2_USER as C_PRAPPROVAL2_USER,
+            C.PRAPPROVAL2_DATE as C_PRAPPROVAL2_DATE,
+            C.PRAPPROVAL3_USER as C_PRAPPROVAL3_USER,
+            C.PRAPPROVAL3_DATE as C_PRAPPROVAL3_DATE,
+            C.PRAPPROVAL4_USER as C_PRAPPROVAL4_USER,
+            C.PRAPPROVAL4_DATE as C_PRAPPROVAL4_DATE,
+            C.PRAPPROVAL5_USER as C_PRAPPROVAL5_USER,
+            C.PRAPPROVAL5_DATE as C_PRAPPROVAL5_DATE,
+            A.SYSCREATEUSER,
+            FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
+            A.SYSUPDATEUSER,
+            FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE,
+           CASE
+                WHEN A.PRSTATUS='OPEN' THEN '-'
+                WHEN A.PRSTATUS='REVISE' THEN '-'
+                WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL1'
+                ))
+                WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL2'
+                ))
+                WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL3'
+                ))
+                WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SETTLEMENT' AND APPROVAL1='PR_APPROVAL4'
+                ))
+                WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL1'
+                ))
+                WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL2'
+                ))
+                WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL3'
+                ))
+                WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL4'
+                ))
+                WHEN A.SETLE_STATUS='SHORTAGE' AND C.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ',(
+                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='SHORTAGE' AND APPROVAL1='PR_APPROVAL5'
+                ))
+                ELSE 'Approved'
+            END as STDOKUMEN
+            FROM VW_SETTLEMENT as A
+            LEFT JOIN VW_SHORTAGE_PAYMENT as C ON A.PRNUMBER = C.PRNUMBER
+            WHERE A.PRSTATUS = 'POSTING'
+            ) as temp_table"
+        ))
+        ->select("*")
+        ->distinct();
 
-        // Applying keywhere filters
+
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
             foreach ($keyval as $val) {
-                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
-        // Applying filter if present
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $val) {
-                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
+            foreach ($keyval as $key => $val) {
+                if ($val['property'] == 'STDOKUMEN') {
+                    $query->whereRaw("UPPER(STDOKUMEN) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                } else {
+                    $query->whereRaw("UPPER({$val['property']}) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                }
             }
         }
-
 
         $count = $query->count();
 
@@ -187,23 +191,21 @@ class Mrpt_settle extends Model
             ])
             ->where('A.PRNUMBER', $vdata['PRNUMBER']);
 
-        // Applying keywhere filters if present
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
             foreach ($keyval as $val) {
-                $query->where($val['property'], $val['value']);
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
             }
         }
 
-        // Applying filters if present
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $val) {
-                $colname = ['SYSUPDATEDATE', 'SYSCREATEDATE'];
+            foreach ($keyval as $key => $val) {
+                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
                 if (in_array($val['property'], $colname)) {
-                    $query->whereRaw("TO_CHAR({$val['property']}, 'YYYY-MM-DD HH24:MI:SS') LIKE ?", ['%' . $val['value'] . '%']);
+                    $query->whereRaw("FORMAT(" . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ['%' . $val['value'] . '%']);
                 } else {
-                    $query->whereRaw("UPPER({$val['property']}) LIKE ?", ['%' . strtoupper($val['value']) . '%']);
+                    $query->whereRaw("UPPER(" . $val['property'] . ") LIKE ?", ['%' . strtoupper($val['value']) . '%']);
                 }
             }
         }
