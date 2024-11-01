@@ -141,8 +141,10 @@ class Mrpt_shortage extends Model
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $val) {
-                $query->orderBy("A." . $val['property'], $val['direction']);
+                $query->orderBy($val["property"], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $rows = $query->get();
@@ -489,72 +491,51 @@ class Mrpt_shortage extends Model
     }
     public static function download_file($param)
     {
-        $arr_field = array(
-            'SETLE_STATUS' => 'A.SETLE_STATUS',
-            'PRNUMBER' => 'A.PRNUMBER',
-            'PRDATE' => 'A.PRDATE',
-            'SETLE_NUMBER' => 'A.SETLE_NUMBER',
-            'SETLE_DATE' => 'A.SETLE_DATE',
-            'PRREMARK' => 'A.PRREMARK',
-            'PRCURR' => 'A.PRCURR',
-            'AMOUNT_PR' => 'A.AMOUNT_PR',
-            'AMOUNT_SETLE' => 'A.AMOUNT_SETLE',
-            'AMOUNT_DIFF' => 'A.AMOUNT_DIFF',
-            'PRPOINVOICE' => 'A.PRPOINVOICE',
-            'PRSTATUS' => 'A.PRSTATUS',
-            'PRSUPCODE' => 'A.PRSUPCODE',
-            'PRSUPNAME' => 'A.PRSUPNAME',
-            'STDOKUMEN' => 'STDOKUMEN',
-            'SYSCREATEUSER' => 'A.SYSCREATEUSER',
-            'SYSCREATEDATE' => 'A.SYSCREATEDATE',
-        );
-
-        $query = DB::table('VW_SHORTAGE_PAYMENT as A')
-            ->select([
-                'A.PRNUMBER',
-                'A.PRDEPTCODE',
-                'A.PRDEPTNAME',
-                'A.PRDATE',
-                'A.PRSUPDUEDATE',
-                'A.PRSUPCODE',
-                'A.PRSUPNAME',
-                'A.PRPOINVOICE',
-                'A.PRPOINVOICE_DATE',
-                'A.AMOUNT_PR',
-                'A.AMOUNT_SETLE',
-                'A.AMOUNT_DIFF',
-                'A.SETLE_STATUS',
-                'A.SETLE_DATE',
-                'A.SETLE_NUMBER',
-                'A.SHORTAGE_NUMBER',
-                'A.TERBILANG as TERBILANG_DIF',
-                'C.TERBILANG',
-                'A.LAMPIRAN',
-                'A.PRCURR',
-                'A.PRREMARK',
-                'A.PRSTATUS',
-                'A.PRPOSTING_USER',
-                'A.PRPOSTING_DATE',
-                'A.PRCANCEL_USER',
-                'A.PRCANCEL_DATE',
-                'A.PRAPPROVAL1_USER',
-                'A.PRAPPROVAL1_DATE',
-                'A.PRAPPROVAL2_USER',
-                'A.PRAPPROVAL2_DATE',
-                'A.PRAPPROVAL3_USER',
-                'A.PRAPPROVAL3_DATE',
-                'A.PRAPPROVAL4_USER',
-                'A.PRAPPROVAL4_DATE',
-                'A.PRAPPROVAL5_USER',
-                'A.PRAPPROVAL5_DATE',
-                'A.PAID_STATUS',
-                'A.PAID_DATE',
-                'A.SYSCREATEUSER',
-                DB::raw("FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
-                'A.SYSUPDATEUSER',
-                DB::raw("FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
-                DB::raw("
-                CASE
+        $query = DB::table(DB::raw(
+            "(SELECT
+                    A.PRNUMBER,
+                    A.PRDEPTCODE,
+                    A.PRDEPTNAME,
+                    A.PRDATE,
+                    A.PRSUPDUEDATE,
+                    A.PRSUPCODE,
+                    A.PRSUPNAME,
+                    A.PRPOINVOICE,
+                    A.PRPOINVOICE_DATE,
+                    A.AMOUNT_PR,
+                    A.AMOUNT_SETLE,
+                    A.AMOUNT_DIFF,
+                    A.SETLE_STATUS,
+                    A.SETLE_DATE,
+                    A.SETLE_NUMBER,
+                    A.SHORTAGE_NUMBER,
+                    A.TERBILANG AS TERBILANG_DIF,
+                    C.TERBILANG,
+                    A.LAMPIRAN,
+                    A.PRCURR,
+                    A.PRREMARK,
+                    A.PRSTATUS,
+                    A.PRPOSTING_USER,
+                    A.PRPOSTING_DATE,
+                    A.PRCANCEL_USER,
+                    A.PRCANCEL_DATE,
+                    A.PRAPPROVAL1_USER,
+                    A.PRAPPROVAL1_DATE,
+                    A.PRAPPROVAL2_USER,
+                    A.PRAPPROVAL2_DATE,
+                    A.PRAPPROVAL3_USER,
+                    A.PRAPPROVAL3_DATE,
+                    A.PRAPPROVAL4_USER,
+                    A.PRAPPROVAL4_DATE,
+                    A.PRAPPROVAL5_USER,
+                    A.PRAPPROVAL5_DATE,
+                    A.PAID_STATUS,
+                    A.PAID_DATE,
+                    A.SYSCREATEUSER,
+                    FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSCREATEDATE,
+                    A.SYSUPDATEUSER,
+                    FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSUPDATEDATE,
+                    CASE
                     WHEN A.PRAPPROVAL1_USER = '' THEN CONCAT('Waiting For Approval: ', (
                         SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
                         INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
@@ -592,11 +573,12 @@ class Mrpt_shortage extends Model
                     ))
                     ELSE 'Approved'
                 END as STDOKUMEN
-            ")
-            ])
-            ->leftJoin('VW_SETTLEMENT as C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
-            ->where('A.PRSTATUS', 'POSTING');
-
+                FROM VW_SHORTAGE_PAYMENT AS A
+                LEFT JOIN VW_SETTLEMENT AS C ON A.PRNUMBER = C.PRNUMBER
+                WHERE A.PRSTATUS = 'POSTING') AS temp_table"
+        ))
+            ->select('*')
+            ->distinct();
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -608,12 +590,22 @@ class Mrpt_shortage extends Model
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $key => $val) {
-                if ($val['property'] == 'STDOKUMEN') {
-                    $query->whereRaw("UPPER(STDOKUMEN) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
+                if (in_array($val['property'], $colname)) {
+                    $query->whereRaw("FORMAT(" . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ['%' . $val['value'] . '%']);
                 } else {
-                    $query->whereRaw("UPPER(A.{$val['property']}) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                    $query->whereRaw("UPPER(" . $val['property'] . ") LIKE ?", ['%' . strtoupper($val['value']) . '%']);
                 }
             }
+        }
+
+        if (array_key_exists('sort', $param)) {
+            $keyval = json_decode($param['sort'], true);
+            foreach ($keyval as $val) {
+                $query->orderBy($val["property"], $val['direction']);
+            }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
 
@@ -627,7 +619,7 @@ class Mrpt_shortage extends Model
 
         $filepath = $directoryPath . '/' . $vfilename;
 
-        $rows = $query->get()->toArray();
+        $rows = $query->get();
         if (!$rows) {
             $hasil = [
                 'success' => "false",

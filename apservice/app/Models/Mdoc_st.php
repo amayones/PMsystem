@@ -25,8 +25,10 @@ class Mdoc_st extends Model
     }
     public static function read_data($param)
     {
-        $query = DB::table('VW_SETTLEMENT AS A')
-            ->selectRaw("
+        $query = DB::table(DB::raw(
+            "
+    (
+        SELECT
             A.PRID,
             A.PRNUMBER,
             A.PRDEPTCODE,
@@ -59,16 +61,16 @@ class Mdoc_st extends Model
             A.PRAPPROVAL3_DATE,
             A.PRAPPROVAL4_USER,
             A.PRAPPROVAL4_DATE,
-            C.PRAPPROVAL1_USER,
-            C.PRAPPROVAL1_DATE,
-            C.PRAPPROVAL2_USER,
-            C.PRAPPROVAL2_DATE,
-            C.PRAPPROVAL3_USER,
-            C.PRAPPROVAL3_DATE,
-            C.PRAPPROVAL4_USER,
-            C.PRAPPROVAL4_DATE,
-            C.PRAPPROVAL5_USER,
-            C.PRAPPROVAL5_DATE,
+            C.PRAPPROVAL1_USER AS C_PRAPPROVAL1_USER,
+            C.PRAPPROVAL1_DATE AS C_PRAPPROVAL1_DATE,
+            C.PRAPPROVAL2_USER AS C_PRAPPROVAL2_USER,
+            C.PRAPPROVAL2_DATE AS C_PRAPPROVAL2_DATE,
+            C.PRAPPROVAL3_USER AS C_PRAPPROVAL3_USER,
+            C.PRAPPROVAL3_DATE AS C_PRAPPROVAL3_DATE,
+            C.PRAPPROVAL4_USER AS C_PRAPPROVAL4_USER,
+            C.PRAPPROVAL4_DATE AS C_PRAPPROVAL4_DATE,
+            C.PRAPPROVAL5_USER AS C_PRAPPROVAL5_USER,
+            C.PRAPPROVAL5_DATE AS C_PRAPPROVAL5_DATE,
             A.SYSCREATEUSER,
             FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
             A.SYSUPDATEUSER,
@@ -123,24 +125,22 @@ class Mdoc_st extends Model
                 ))
                 ELSE 'Approved'
             END as STDOKUMEN
-        ")
-            ->join(DB::raw("(SELECT DISTINCT USERLOGIN, DEPTCODE FROM VW_APPROVAL WHERE USERLOGIN = '" . $param['VUSERLOGIN'] . "') AS B"), function ($join) {
-                $join->on('A.PRDEPTCODE', '=', 'B.DEPTCODE');
-            })
-            ->leftJoin('VW_SHORTAGE_PAYMENT AS C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
-            ->where('A.PRSTATUS', 'POSTING');
+        FROM VW_SETTLEMENT AS A
+        LEFT JOIN VW_SHORTAGE_PAYMENT AS C ON A.PRNUMBER = C.PRNUMBER
+        INNER JOIN (SELECT DISTINCT USERLOGIN, DEPTCODE FROM VW_APPROVAL WHERE USERLOGIN = '" . $param['VUSERLOGIN'] . "') AS B
+            ON A.PRDEPTCODE = B.DEPTCODE
+        WHERE A.PRSTATUS = 'POSTING'
+    ) AS temp_table
+"
+        ))
+            ->select("*")
+            ->distinct();
 
-        if (array_key_exists('keywhere', $param)) {
-            $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $val) {
-                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
-            }
-        }
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $val) {
-                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
+            foreach ($keyval as $key => $val) {
+                $query->whereRaw("{$val['property']} LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
             }
         }
 
@@ -149,6 +149,8 @@ class Mdoc_st extends Model
             foreach ($keyval as $key => $val) {
                 $query->orderBy("A." . $val["property"], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $tempdb = clone $query;
@@ -553,8 +555,10 @@ class Mdoc_st extends Model
     }
     public static function download_file($param)
     {
-        $query = DB::table('VW_SETTLEMENT AS A')
-            ->selectRaw("
+        $query = DB::table(DB::raw(
+            "
+    (
+        SELECT
             A.PRNUMBER,
             A.PRDEPTCODE,
             A.PRDEPTNAME,
@@ -586,16 +590,16 @@ class Mdoc_st extends Model
             A.PRAPPROVAL3_DATE,
             A.PRAPPROVAL4_USER,
             A.PRAPPROVAL4_DATE,
-            C.PRAPPROVAL1_USER,
-            C.PRAPPROVAL1_DATE,
-            C.PRAPPROVAL2_USER,
-            C.PRAPPROVAL2_DATE,
-            C.PRAPPROVAL3_USER,
-            C.PRAPPROVAL3_DATE,
-            C.PRAPPROVAL4_USER,
-            C.PRAPPROVAL4_DATE,
-            C.PRAPPROVAL5_USER,
-            C.PRAPPROVAL5_DATE,
+            C.PRAPPROVAL1_USER AS C_PRAPPROVAL1_USER,
+            C.PRAPPROVAL1_DATE AS C_PRAPPROVAL1_DATE,
+            C.PRAPPROVAL2_USER AS C_PRAPPROVAL2_USER,
+            C.PRAPPROVAL2_DATE AS C_PRAPPROVAL2_DATE,
+            C.PRAPPROVAL3_USER AS C_PRAPPROVAL3_USER,
+            C.PRAPPROVAL3_DATE AS C_PRAPPROVAL3_DATE,
+            C.PRAPPROVAL4_USER AS C_PRAPPROVAL4_USER,
+            C.PRAPPROVAL4_DATE AS C_PRAPPROVAL4_DATE,
+            C.PRAPPROVAL5_USER AS C_PRAPPROVAL5_USER,
+            C.PRAPPROVAL5_DATE AS C_PRAPPROVAL5_DATE,
             A.SYSCREATEUSER,
             FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
             A.SYSUPDATEUSER,
@@ -650,34 +654,32 @@ class Mdoc_st extends Model
                 ))
                 ELSE 'Approved'
             END as STDOKUMEN
-        ")
-            ->join(DB::raw("(SELECT DISTINCT USERLOGIN, DEPTCODE FROM VW_APPROVAL WHERE USERLOGIN = '" . $param['VUSERLOGIN'] . "') AS B"), function ($join) {
-                $join->on('A.PRDEPTCODE', '=', 'B.DEPTCODE');
-        })
-            ->leftJoin('VW_SHORTAGE_PAYMENT AS C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
-            ->where('A.PRSTATUS', 'POSTING');
+        FROM VW_SETTLEMENT AS A
+        LEFT JOIN VW_SHORTAGE_PAYMENT AS C ON A.PRNUMBER = C.PRNUMBER
+        INNER JOIN (SELECT DISTINCT USERLOGIN, DEPTCODE FROM VW_APPROVAL WHERE USERLOGIN = '" . $param['VUSERLOGIN'] . "') AS B
+            ON A.PRDEPTCODE = B.DEPTCODE
+        WHERE A.PRSTATUS = 'POSTING'
+    ) AS temp_table
+"
+        ))
+            ->select("*")
+            ->distinct();
 
-        if (array_key_exists('keywhere', $param)) {
-            $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $val) {
-                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
-            }
-        }
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $val) {
-                $query->where("A." . $val['property'], 'LIKE', '%' . $val['value'] . '%');
+            foreach ($keyval as $key => $val) {
+                $query->whereRaw("{$val['property']} LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
             }
         }
 
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
-            foreach ($keyval as $key => $val) {
-                $query->orderBy('A.' . $val["property"], $val['direction']);
+            foreach ($keyval as $val) {
+                $query->orderBy($val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "desc");
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $dateTime = new \DateTime();

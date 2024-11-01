@@ -138,8 +138,10 @@ class Mrpt_outstanding extends Model
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $val) {
-                $query->orderBy("A." . $val['property'], $val['direction']);
+                $query->orderBy($val["property"], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $rows = $query->get();
@@ -153,91 +155,79 @@ class Mrpt_outstanding extends Model
     }
     public static function download_file($param)
     {
-        $arr_field = array(
-            'PRNUMBER' => 'A.PRNUMBER',
-            'PRDATE' => 'A.PRDATE',
-            'PRREMARK' => 'A.PRREMARK',
-            'PRCURR' => 'A.PRCURR',
-            'PRAMOUNT' => 'A.PRAMOUNT',
-            'PRSTATUS' => 'A.PRSTATUS',
-            'PRSUPNAME' => 'A.PRSUPNAME',
-            'PRSUPCODE' => 'A.PRSUPCODE',
-            'STDOKUMEN' => 'A.STDOKUMEN',
-            'PAID_STATUS' => 'A.PAID_STATUS',
-            'PAID_DATE' => 'A.PAID_DATE',
-            'SYSCREATEUSER' => 'A.SYSCREATEUSER',
-            'SYSCREATEDATE' => 'A.SYSCREATEDATE',
-        );
-
-        $query = DB::table('VW_PAYMENT_REQUEST as A')
-            ->select([
-                'A.PRNUMBER',
-                'A.PRDEPTCODE',
-                'A.PRDEPTNAME',
-                'A.PRDATE',
-                'A.PRSUPDUEDATE',
-                'A.PRSUPCODE',
-                'A.PRSUPNAME',
-                'A.PRPOINVOICE',
-                'A.PRPOINVOICE_DATE',
-                'A.PRAMOUNT',
-                'A.PRCURR',
-                'A.PRREMARK',
-                'A.TERBILANG',
-                'A.LAMPIRAN',
-                'A.PRSTATUS',
-                'A.PRPOSTING_USER',
-                'A.PRPOSTING_DATE',
-                'A.PRCANCEL_USER',
-                'A.PRCANCEL_DATE',
-                'A.PRAPPROVAL1_USER',
-                'A.PRAPPROVAL1_DATE',
-                'A.PRAPPROVAL2_USER',
-                'A.PRAPPROVAL2_DATE',
-                'A.PRAPPROVAL3_USER',
-                'A.PRAPPROVAL3_DATE',
-                'A.PRAPPROVAL4_USER',
-                'A.PRAPPROVAL4_DATE',
-                'A.PRAPPROVAL5_USER',
-                'A.PRAPPROVAL5_DATE',
-                'A.PAID_STATUS',
-                'A.PAID_DATE',
-                'A.SYSCREATEUSER',
-                DB::raw("FORMAT(A.SYSCREATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
-                'A.SYSUPDATEUSER',
-                DB::raw("FORMAT(A.SYSUPDATEDATE,'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
-                DB::raw("
+        $query = DB::table(DB::raw(
+            "(SELECT
+            A.PRNUMBER,
+            A.PRDEPTCODE,
+            A.PRDEPTNAME,
+            A.PRDATE,
+            A.PRSUPDUEDATE,
+            A.PRSUPCODE,
+            A.PRSUPNAME,
+            A.PRPOINVOICE,
+            A.PRPOINVOICE_DATE,
+            A.PRAMOUNT,
+            A.PRCURR,
+            A.PRREMARK,
+            A.TERBILANG,
+            A.LAMPIRAN,
+            A.PRSTATUS,
+            A.PRPOSTING_USER,
+            A.PRPOSTING_DATE,
+            A.PRCANCEL_USER,
+            A.PRCANCEL_DATE,
+            A.PRAPPROVAL1_USER,
+            A.PRAPPROVAL1_DATE,
+            A.PRAPPROVAL2_USER,
+            A.PRAPPROVAL2_DATE,
+            A.PRAPPROVAL3_USER,
+            A.PRAPPROVAL3_DATE,
+            A.PRAPPROVAL4_USER,
+            A.PRAPPROVAL4_DATE,
+            A.PRAPPROVAL5_USER,
+            A.PRAPPROVAL5_DATE,
+            A.PAID_STATUS,
+            A.PAID_DATE,
+            A.SYSCREATEUSER,
+            FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
+            A.SYSUPDATEUSER,
+            FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE,
             CASE
                 WHEN A.PRAPPROVAL1_USER = '' THEN CONCAT('Waiting For Approval: ', (
-                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
                     INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
                     WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
                     AND MODULNAME = 'PR'
                     AND APPROVAL1 = 'PR_APPROVAL1'
                 ))
                 WHEN A.PRAPPROVAL2_USER = '' THEN CONCAT('Waiting For Approval: ', (
-                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
                     INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
                     WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
                     AND MODULNAME = 'PR'
                     AND APPROVAL1 = 'PR_APPROVAL2'
                 ))
                 WHEN A.PRAPPROVAL3_USER = '' THEN CONCAT('Waiting For Approval: ', (
-                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
                     INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
                     WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
                     AND MODULNAME = 'PR'
                     AND APPROVAL1 = 'PR_APPROVAL3'
                 ))
                 WHEN A.PRAPPROVAL4_USER = '' THEN CONCAT('Waiting For Approval: ', (
-                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
                     INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
                     WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
                     AND MODULNAME = 'PR'
                     AND APPROVAL1 = 'PR_APPROVAL4'
                 ))
                 WHEN A.PRAPPROVAL5_USER = '' THEN CONCAT('Waiting For Approval: ', (
-                    SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
                     INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
                     WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
                     AND MODULNAME = 'PR'
@@ -245,12 +235,14 @@ class Mrpt_outstanding extends Model
                 ))
                 ELSE 'Approved'
             END as STDOKUMEN
-        ")
-            ])
-            ->leftJoin('VW_SETTLEMENT as B', 'A.PRNUMBER', '=', 'B.PRNUMBER')
-            ->whereNull('B.PRNUMBER')
-            ->where('A.PRSTATUS', 'POSTING')
-            ->whereNotNull('A.PRAPPROVAL5_USER');
+            FROM VW_PAYMENT_REQUEST as A
+            LEFT JOIN VW_SETTLEMENT as B ON A.PRNUMBER = B.PRNUMBER
+            WHERE B.PRNUMBER IS NULL
+            AND A.PRSTATUS = 'POSTING'
+            AND A.PRAPPROVAL5_USER IS NOT NULL
+            ) as temp_table"
+        ))->select("*")->distinct();
+
 
         if (array_key_exists('keywhere', $param)) {
             $keyval = json_decode($param['keywhere'], true);
@@ -262,12 +254,22 @@ class Mrpt_outstanding extends Model
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $key => $val) {
-                if ($val['property'] == 'STDOKUMEN') {
-                    $query->whereRaw("UPPER(STDOKUMEN) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                $colname = array('SYSUPDATEDATE', 'SYSCREATEDATE');
+                if (in_array($val['property'], $colname)) {
+                    $query->whereRaw("FORMAT(" . $val['property'] . ", 'yyyy-MM-dd HH:mm:ss') LIKE ?", ['%' . $val['value'] . '%']);
                 } else {
-                    $query->whereRaw("UPPER(A.{$val['property']}) LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+                    $query->whereRaw("UPPER(" . $val['property'] . ") LIKE ?", ['%' . strtoupper($val['value']) . '%']);
                 }
             }
+        }
+
+        if (array_key_exists('sort', $param)) {
+            $keyval = json_decode($param['sort'], true);
+            foreach ($keyval as $val) {
+                $query->orderBy($val["property"], $val['direction']);
+            }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
 

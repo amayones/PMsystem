@@ -88,26 +88,33 @@ class Mrpt_pr
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $val) {
                 if ($val['property'] === 'STDOKUMEN') {
-
-                    $query->whereRaw("CASE
-                        WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'))
-                        WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'))
-                        WHEN A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'))
-                        WHEN A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL4'))
-                        WHEN A.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'))
-                        ELSE 'Approved'
-                    END LIKE ?", ['%' . $val['value'] . '%']);
+                    $query->whereRaw(
+                        "(
+                        CASE
+                            WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL1'))
+                            WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL2'))
+                            WHEN A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL3'))
+                            WHEN A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL4'))
+                            WHEN A.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL5'))
+                            ELSE 'Approved'
+                        END
+                    ) LIKE ?",
+                        ['%' . $val['value'] . '%']
+                    );
                 } else {
                     $query->where('A.' . $val['property'], 'LIKE', '%' . $val['value'] . '%');
                 }
             }
         }
 
+
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $val) {
                 $query->orderBy($val["property"], $val['direction']);
             }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $count = clone $query;
@@ -197,7 +204,7 @@ class Mrpt_pr
     public static function download_file($param)
     {
         $query = DB::table('VW_PAYMENT_REQUEST as A')
-            ->select([
+            ->select(['A.PRID',
                 'A.PRNUMBER',
                 'A.PRDEPTCODE',
                 'A.PRDEPTNAME',
@@ -233,15 +240,14 @@ class Mrpt_pr
                 DB::raw("FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE"),
                 'A.SYSUPDATEUSER',
                 DB::raw("FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE"),
-                DB::raw("CASE
-                WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'))
-                WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'))
-                WHEN A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'))
-                WHEN A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL4'))
-                WHEN A.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'))
-                ELSE 'Approved'
-
-            END as STDOKUMEN")
+                DB::raw( "CASE
+                    WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL1'))
+                    WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL2'))
+                    WHEN A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL3'))
+                    WHEN A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL4'))
+                    WHEN A.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B on VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE=A.PRDEPTCODE AND MODULNAME='PR' AND APPROVAL1='PR_APPROVAL5'))
+                    ELSE 'Approved'
+                END as STDOKUMEN")
             ])
             ->where("A.PRSTATUS", '!=', 'OPEN')
             ->where("A.PRSTATUS", '!=', 'REVISE');
@@ -256,17 +262,34 @@ class Mrpt_pr
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
             foreach ($keyval as $val) {
-                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+                if ($val['property'] === 'STDOKUMEN') {
+                    $query->whereRaw(
+                        "(
+                        CASE
+                            WHEN A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL1'))
+                            WHEN A.PRAPPROVAL2_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL2'))
+                            WHEN A.PRAPPROVAL3_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL3'))
+                            WHEN A.PRAPPROVAL4_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL4'))
+                            WHEN A.PRAPPROVAL5_USER ='' THEN CONCAT('Waiting For Approval: ', (SELECT TOP 1 B.USERNAME FROM VW_APPROVAL INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE AND MODULNAME = 'PR' AND APPROVAL1 = 'PR_APPROVAL5'))
+                            ELSE 'Approved'
+                        END
+                    ) LIKE ?",
+                        ['%' . $val['value'] . '%']
+                    );
+                } else {
+                    $query->where('A.' . $val['property'], 'LIKE', '%' . $val['value'] . '%');
+                }
             }
         }
+
 
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $val) {
-                $query->orderBy($val['property'], $val['direction']);
+                $query->orderBy($val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "desc");
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $dateTime = new DateTime();
