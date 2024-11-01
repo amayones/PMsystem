@@ -17,6 +17,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", {
   items: [
     {
       xtype: "form",
+      pid: "frm_user_create",
       frame: false,
       border: false,
       bodyPadding: "5 5 5 5",
@@ -39,6 +40,8 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", {
               items: [
                 { xtype: "numberfield", name: "USERID", hidden: true, value: 0 },
                 { xtype: "textfield", name: "DTPROCESS", hidden: true, value: "" },
+                { xtype: "textfield", name: "USERDEPT", hidden: true, value: "" },
+
                 {
                   xtype: "container",
                   layout: "hbox",
@@ -214,6 +217,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", {
                       var MDLdepartment = Ext.create("TDK.MODFINANCE.mdepartment.GRIDmdepartment");
                       var GRIDdepartment = MDLdepartment.query("grid[pid=GRIDmdepartment]")[0];
                       var GRIDsetting_akses = cmp.up("window").query("grid[pid=GRIDsetting_akses]")[0];
+                      var FRMcreate_user = cmp.up("window").query("form[pid=frm_user_create]")[0];
 
                       GRIDdepartment.getStore().pageSize = 0;
                       GRIDdepartment.getStore().setRemoteSort(false);
@@ -289,6 +293,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", {
                                               DEPTCODE: record.data.DEPTCODE,
                                               DEPTNAME: record.data.DEPTNAME,
                                             });
+                                            // FRMcreate_user.query("field[name=USERDEPT]")[0].setValue(record.data.DEPTCODE);
                                           }
                                         }
                                       });

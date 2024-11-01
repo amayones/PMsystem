@@ -16,7 +16,7 @@ Ext.define("TDK.Vmainpage", {
       items: [
         {
           xtype: "container",
-          hidden: true,
+          // hidden: true,
           layout: { type: "vbox", pack: "start", align: "stretch" },
           items: [
             {
@@ -25,7 +25,7 @@ Ext.define("TDK.Vmainpage", {
               items: [
                 {
                   xtype: "image",
-                  //src:'',
+                  src: vconfig.basepath + "style/logo/avi.jpg",
                   height: 50,
                   width: 140,
                 },
@@ -41,12 +41,12 @@ Ext.define("TDK.Vmainpage", {
             {
               xtype: "container",
               layout: "hbox",
-              items: [{ xtype: "component", html: "<b>Stock Opname Kanban</b>" }],
+              items: [{ xtype: "component", html: "<b>AVI - Petty Cash</b>" }],
             },
             {
               xtype: "container",
               layout: "hbox",
-              items: [{ xtype: "component", html: "<b>PT. Subang Autocomp Indonesia</b>" }],
+              items: [{ xtype: "component", html: "<b>Version 2.0.0</b>" }],
             },
           ],
         },

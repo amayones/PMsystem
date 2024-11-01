@@ -113,15 +113,11 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMdept_approval", {
               store: new Ext.data.Store({
                 data: [
                   //
-                  { DEFCODE: "COLUMN_2" },
-                  { DEFCODE: "COLUMN_3" },
-                  { DEFCODE: "COLUMN_4" },
-                  { DEFCODE: "COLUMN_5" },
-                  { DEFCODE: "COLUMN_6" },
-                  { DEFCODE: "COLUMN_7" },
-                  { DEFCODE: "COLUMN_8" },
-                  { DEFCODE: "COLUMN_9" },
-                  { DEFCODE: "COLUMN_10" },
+                  { DEFCODE: "PR_APPROVAL1" },
+                  { DEFCODE: "PR_APPROVAL2" },
+                  { DEFCODE: "PR_APPROVAL3" },
+                  { DEFCODE: "PR_APPROVAL4" },
+                  { DEFCODE: "PR_APPROVAL5" },
                 ],
                 fields: ["DEFCODE"],
               }),
