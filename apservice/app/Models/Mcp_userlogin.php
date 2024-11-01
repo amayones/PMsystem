@@ -24,8 +24,8 @@ class Mcp_userlogin extends Model
         $query = DB::table("CPUSER as A")
             ->select([
                 "A.*",
-                "B.DEPTCODE",
-                "B.DEPTNAME"
+            DB::raw("ISNULL(B.DEPTCODE, '-') as DEPTCODE"),
+            DB::raw("ISNULL(B.DEPTNAME, '-') as DEPTNAME")
             ])
             ->leftJoin('VW_DEPARTMENT as B', function ($join) use ($param) {
                 $join->on('A.USERDEPT', '=', 'B.DEPTCODE');

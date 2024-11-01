@@ -141,10 +141,10 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
       //   COMP.TipToast.msgbox("Error", "Email cannot be empty", { cls: "danger", delay: 2000 });
       //   return false;
       // }
-      if (vdt.USERDEPT === "") {
-        COMP.TipToast.msgbox("Error", "Department cannot be empty", { cls: "danger", delay: 2000 });
-        return false;
-      }
+      // if (vdt.USERDEPT === "") {
+      //   COMP.TipToast.msgbox("Error", "Department cannot be empty", { cls: "danger", delay: 2000 });
+      //   return false;
+      // }
       if (vdt.USERACTIVE === "" || vdt.USERACTIVE === null) {
         COMP.TipToast.msgbox("Error", "Active Status cannot be empty", { cls: "danger", delay: 2000 });
         return false;
@@ -180,6 +180,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
         COMP.TipToast.msgbox("Error", "Pilih Department lebih dulu", { cls: "danger", delay: 2000 });
         return false;
       }
+      vdt.USERDEPT = ndepartment[0].USERDEPT;
       Ext.MessageBox.confirm(
         title,
         titledesc,

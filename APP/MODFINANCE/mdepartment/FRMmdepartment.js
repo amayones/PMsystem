@@ -9,7 +9,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
   centered: true,
   //y: -110,
   width: 500,
-  height: 300,
+  // height: 300,
   layout: { type: "vbox", pack: "start", align: "stretch" },
   bodyStyle: "background:#FFFFFF;background-color:#FFFFFF",
   bodyBorder: false,
