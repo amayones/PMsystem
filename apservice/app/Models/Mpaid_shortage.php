@@ -74,16 +74,16 @@ class Mpaid_shortage
             ]);
 
         if (array_key_exists('keywhere', $param)) {
-            $keyval = json_decode($param['keywhere'], true);
-            foreach ($keyval as $key => $val) {
-                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+            $keyWhere = json_decode($param['keywhere'], true);
+            foreach ($keyWhere as $key => $val) {
+                $query->where('A.' . $val['property'], 'like', '%' . $val['value'] . '%');
             }
         }
 
         if (array_key_exists('filter', $param)) {
-            $keyval = json_decode($param['filter'], true);
-            foreach ($keyval as $key => $val) {
-                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+            $filter = json_decode($param['filter'], true);
+            foreach ($filter as $key => $val) {
+                $query->where('A.' . $val['property'], 'like', '%' . $val['value'] . '%');
             }
         }
 
