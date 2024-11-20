@@ -19,6 +19,9 @@ Ext.define("TDK.MODFINANCE.mdepartment.GRIDmdepartment", {
       plugins: ["filterfield"],
       autoScroll: true,
       flex: 1,
+      viewConfig: {
+        enableTextSelection: true,
+      },
       store: {
         autoLoad: true,
         remoteSort: true,
@@ -64,8 +67,12 @@ Ext.define("TDK.MODFINANCE.mdepartment.GRIDmdepartment", {
               },
             ],
           },
-          { header: "CODE", dataIndex: "DEPTCODE", width: 80 },
+          { header: "CODE", dataIndex: "DEPTCODE", width: 100 },
           { header: "DEPARTMENT", dataIndex: "DEPTNAME", flex: 1 },
+          { header: "CREATE USER", dataIndex: "SYSCREATEUSER", width: 100 },
+          { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", width: 200 },
+          { header: "UPDATE USER", dataIndex: "SYSUPDATEUSER", width: 100 },
+          { header: "UPDATE DATE", dataIndex: "SYSUPDATEDATE", width: 200 },
         ],
       },
       bbar: {

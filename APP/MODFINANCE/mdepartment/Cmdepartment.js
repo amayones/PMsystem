@@ -39,7 +39,58 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
       var FRM = popup.query("form")[0];
       FRM.getForm().reset();
 
-      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click_reset, this);
+      popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
+      popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      popup.on(
+        "close",
+        function () {
+          try {
+            var me = this;
+            var MODmain = me.getView();
+            var GRIDmain = MODmain.query("grid[pid=GRIDmdepartment]")[0];
+            GRIDmain.getStore().load();
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      var GRIDarea_approval = popup.query("grid[pid=GRIDarea_approval]")[0];
+      GRIDarea_approval.on(
+        "itemdblclick",
+        function (xgrid, rec) {
+          var FRMmain = xgrid.up("window");
+          var FRM = FRMmain.query("form")[0];
+          var dtval = FRM.getValues(false, false, false, true);
+          var ndata = {
+            DEPTCODE: dtval.KODE1,
+            MODULENAME: rec.data.MODULE_CODE,
+          };
+          var npopup = Ext.create("TDK.MODFINANCE.mdepartment.FRMdept_approval", {
+            title: "Setting Approval (" + rec.data.MODULE_CODE + ")",
+          });
+          var GRIDsetting_approval = npopup.query("grid[pid=GRIDsetting_approval]")[0];
+          var btsave_approve = npopup.query("button[pid=btsave_approve]")[0];
+          btsave_approve.on("click", this.btsave_approve, this);
+          GRIDsetting_approval.nvdata = ndata;
+          GRIDsetting_approval.getStore().nvdata = ndata;
+          return npopup.show();
+        },
+        this
+      );
+      popup.show();
+    } catch (ex) {
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
+  btnew_click_reset: function (cmp) {
+    try {
+      var popup = cmp.up("window");
+      var FRM = popup.query("form")[0];
+      FRM.getForm().reset();
+
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click_reset, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
       popup.on(
@@ -205,7 +256,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
           var FRM = FRMmain.query("form")[0];
           var dtval = FRM.getValues(false, false, false, true);
           console.log(dtval);
-          
+
           var ndata = {
             DEPTCODE: dtval.DEFCODE,
             MODULENAME: rec.data.MODULE_CODE,
@@ -298,9 +349,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
     try {
       var me = this;
       var FRMmain = cmp.up("window");
-      var GRIDsetting_approval = FRMmain.query(
-        "grid[pid=GRIDsetting_approval]"
-      )[0];
+      var GRIDsetting_approval = FRMmain.query("grid[pid=GRIDsetting_approval]")[0];
       var dtkolom_kosong = [];
       var dtkolom_amount = [];
       var dtkolom_terbalik = [];
@@ -312,25 +361,15 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
           if (record.data.APPROVAL === "" || record.data.APPROVAL === null) {
             dtkolom_kosong.push(record.data);
           }
-          if (
-            parseFloat(record.data.MIN_AMOUNT) === 0 &&
-            parseFloat(record.data.MAX_AMOUNT) === 0
-          ) {
+          if (parseFloat(record.data.MIN_AMOUNT) === 0 && parseFloat(record.data.MAX_AMOUNT) === 0) {
             dtkolom_amount.push(record.data);
           }
-          if (
-            parseFloat(record.data.MIN_AMOUNT) >=
-            parseFloat(record.data.MAX_AMOUNT)
-          ) {
+          if (parseFloat(record.data.MIN_AMOUNT) >= parseFloat(record.data.MAX_AMOUNT)) {
             dtkolom_terbalik.push(record.data);
           }
         });
       if (dtkolom_kosong.length > 0) {
-        COMP.TipToast.msgbox(
-          "Error",
-          "Periksa Kolom Approval, tidak boleh kosong",
-          { cls: "danger", delay: 2000 }
-        );
+        COMP.TipToast.msgbox("Error", "Periksa Kolom Approval, tidak boleh kosong", { cls: "danger", delay: 2000 });
         return false;
       }
       // if (dtkolom_amount.length > 0) {
@@ -349,6 +388,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
       //   );
       //   return false;
       // }
+
       Ext.MessageBox.show(
         {
           width: 500,
@@ -365,12 +405,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
                 vdata: Ext.encode(dtval),
               });
 
-              var hasil = COMP.run.getservice(
-                vconfig.service_api + "mdepartment/mdepartment",
-                params,
-                "POST",
-                me.var_global.jwt
-              );
+              var hasil = COMP.run.getservice(vconfig.service_api + "mdepartment/mdepartment", params, "POST", me.var_global.jwt);
               hasil.then(function (content) {
                 var val = Ext.decode(content, true)[0];
                 if (val.success === "true") {
