@@ -33,7 +33,7 @@ Ext.define("TDK.MODAPPROVE.doc_st.FRMdoc_st_history", {
           noCache: false,
           headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
           actionMethods: { read: "POST" },
-          url: vconfig.service_api + "doc_shortage/doc_shortages",
+          url: vconfig.service_api + "doc_st/doc_sts",
           reader: {
             type: "json",
             rootProperty: "Rows",

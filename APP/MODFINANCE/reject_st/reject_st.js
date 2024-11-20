@@ -7,7 +7,6 @@ Ext.define("TDK.MODFINANCE.reject_st.reject_st", {
     //
     "TDK.MODFINANCE.reject_st.GRIDreject_st",
     "TDK.MODFINANCE.reject_st.Creject_st",
-    "TDK.MODFINANCE.reject_st.FRMreject_st",
   ],
   constructor: function (config) {
     return this.callParent(arguments);

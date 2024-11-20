@@ -42,6 +42,9 @@ Ext.define("TDK.MODFINANCE.rpt_shortage.GRIDrpt_shortage", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

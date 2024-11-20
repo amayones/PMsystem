@@ -17,9 +17,6 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.GRIDrpt_outstanding_pr", {
       pid: "GRIDrpt_outstanding_pr",
       emptyText: "No Matching Records",
       plugins: ["filterfield", "gridexporter"],
-      viewConfig: {
-        enableTextSelection: true,
-      },
       autoScroll: true,
       flex: 1,
       store: {
@@ -44,6 +41,9 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.GRIDrpt_outstanding_pr", {
             successProperty: "success",
           },
         },
+      },
+      viewConfig: {
+        enableTextSelection: true,
       },
       columns: {
         defaults: {

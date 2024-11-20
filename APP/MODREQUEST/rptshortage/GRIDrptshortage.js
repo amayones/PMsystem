@@ -17,9 +17,6 @@ Ext.define("TDK.MODREQUEST.rptshortage.GRIDrptshortage", {
       pid: "GRIDrptshortage",
       emptyText: "No Matching Records",
       plugins: ["filterfield"],
-      viewConfig: {
-        enableTextSelection: true,
-      },
       autoScroll: true,
       flex: 1,
       store: {
@@ -45,7 +42,9 @@ Ext.define("TDK.MODREQUEST.rptshortage.GRIDrptshortage", {
           },
         },
       },
-
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

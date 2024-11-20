@@ -5,7 +5,6 @@ Ext.define("TDK.MODAPPROVE.doc_st.doc_st", {
   config: {},
   requires: [
     //
-    "TDK.MODAPPROVE.doc_st.FRMdoc_st",
     "TDK.MODAPPROVE.doc_st.GRIDdoc_st",
     "TDK.MODAPPROVE.doc_st.Cdoc_st",
   ],

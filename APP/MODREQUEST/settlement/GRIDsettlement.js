@@ -17,9 +17,6 @@ Ext.define("TDK.MODREQUEST.settlement.GRIDsettlement", {
       pid: "GRIDsettlement",
       emptyText: "No Matching Records",
       plugins: ["filterfield"],
-      viewConfig: {
-        enableTextSelection: true,
-      },
       autoScroll: true,
       flex: 1,
       store: {
@@ -44,6 +41,9 @@ Ext.define("TDK.MODREQUEST.settlement.GRIDsettlement", {
             successProperty: "success",
           },
         },
+      },
+      viewConfig: {
+        enableTextSelection: true,
       },
       columns: {
         defaults: {

@@ -42,6 +42,9 @@ Ext.define("TDK.MODFINANCE.mvendor.GRIDmvendor", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

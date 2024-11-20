@@ -37,6 +37,9 @@ Ext.define("TDK.MODFINANCE.mglaccount.GRIDmglaccount", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

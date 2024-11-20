@@ -117,9 +117,9 @@ Ext.define("TDK.MODFINANCE.rpt_outstanding.FRMrpt_outstanding", {
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Dokumen Lampiran", link_lampiran);
+                        COMP.run.getviewpdf("Attachment Document", link_lampiran);
                       } else {
-                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan", { cls: "danger", delay: 2000 });
+                        COMP.TipToast.msgbox("Error", "Document not found", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -155,7 +155,9 @@ Ext.define("TDK.MODFINANCE.rpt_outstanding.FRMrpt_outstanding", {
           { name: "CURR_AMOUNT", type: "float" },
         ],
       },
-      viewConfig: {},
+      viewConfig: {
+        enableTextSelection: true,
+      },
       plugins: ["filterfield", "gridexporter"],
       columns: {
         defaults: {
@@ -185,7 +187,7 @@ Ext.define("TDK.MODFINANCE.rpt_outstanding.FRMrpt_outstanding", {
               return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
             },
           },
-        ]
+        ],
       },
       bbar: [
         { xtype: "textfield", name: "PR_TERBILANG", flex: 1, fieldLabel: "TOTAL", labelWidth: 75, fieldCls: "fieldlock", readOnly: true },

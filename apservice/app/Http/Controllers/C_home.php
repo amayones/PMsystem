@@ -445,12 +445,12 @@ class C_home extends Controller
                             <a href="' . url('home/revise?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Revise</a>
                         </td>
                         <td align="left" bgcolor="#b8adad" width="100px" style="padding: 10px 20px; text-align: center;">
-                            <a href="' . env('APP_URL') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black;">See Details</a>
+                            <a href="' . url("../") . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black;">See Details</a>
                         </td>';
         } else {
             $temp_html .= '
                         <td align="left" bgcolor="#226cff" width="100px" style="padding: 10px 20px; text-align: center;">
-                            <a href="' . env('APP_URL') . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Approve</a>
+                            <a href="' . url("../") . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Approve</a>
                         </td>';
         }
         $temp_html .= '
@@ -1274,22 +1274,22 @@ class C_home extends Controller
     public function approve(Request $request)
     {
         try {
-            
+
             // Get the current URL
             $url = $request->fullUrl();
             $query_string = $request->getQueryString();
-            
+
             // Decrypt parameter
             $param = Crypt::decrypt($query_string, false);
 
             // Approve data
             $data = Mby_email::approveData($param); // Adjust based on your model method
-            
+
             $hasil = json_decode($data, true)[0];
 
             // Return view with data
             return view('view_approval', $hasil);
-            
+
         } catch (Exception $e) {
             Log::error($e->getMessage());
             return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);

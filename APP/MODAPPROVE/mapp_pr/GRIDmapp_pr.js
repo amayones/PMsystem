@@ -58,6 +58,9 @@ Ext.define("TDK.MODAPPROVE.mapp_pr.GRIDmapp_pr", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: false,
