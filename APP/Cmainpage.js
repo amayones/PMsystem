@@ -12,11 +12,15 @@ Ext.define("TDK.Cmainpage", {
       "Vloginpage textfield[name=UserLogin]": { specialkey: this.dokeyUserLogin },
       "Vloginpage textfield[name=UserPassword]": { specialkey: this.dokeyUserPassword },
     });
+    this.tdk_aes = "app-tdk-2024";
     this.renderpage();
   },
   renderpage: function () {
     try {
       console.log("renderer mainpage");
+      console.log("Moment Version: " + moment.version);
+      console.log("Lodash Version: " + _.VERSION);
+
       var me = this;
       var mainpage = me.getView();
       mainpage.check_email = true;
@@ -183,6 +187,8 @@ Ext.define("TDK.Cmainpage", {
       });
 
       var dtval = FRM.getForm().getValues(false, false, false, true);
+      dtval.UserLogin = CryptoJS.AES.encrypt(dtval.UserLogin, me.tdk_aes).toString();
+      dtval.UserPassword = CryptoJS.AES.encrypt(dtval.UserPassword, me.tdk_aes).toString();
       var params = {
         method: "login",
         data: {
