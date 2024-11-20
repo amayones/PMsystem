@@ -457,7 +457,7 @@ Ext.define("TDK.MODFINANCE.rpt_receipt.FRMrpt_receipt", {
           xtype: "button",
           pid: "btdownload",
           text: "Download",
-          icon: vconfig.getstyle + "icon/Excel.ico",
+          icon: vconfig.getstyle + "icon/excel.ico",
           tooltip: "Download",
           handler: function (btn) {
             try {
