@@ -60,7 +60,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.GRIDmglaccount", {
             ],
           },
           { header: "ACCOUNT", dataIndex: "CCODE", width: 100 },
-          { header: "DESCRIPTION", dataIndex: "CNAME", width: 400 },
+          { header: "DESCRIPTION", dataIndex: "CNAME", flex: 1 },
           { header: "CREATE USER", dataIndex: "SYSCREATEUSER", width: 100 },
           { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", width: 200 },
           { header: "UPDATE USER", dataIndex: "SYSUPDATEUSER", width: 100 },

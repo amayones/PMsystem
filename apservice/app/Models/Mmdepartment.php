@@ -204,7 +204,7 @@ class Mmdepartment
 
     public static function process_data($param)
     {
-        $SQL_CALLSP = "EXEC SP_MASTER_MDEPARTMENT
+        $SQL_CALLSP = "EXEC SP_PROCESS_MDEPARTMENT
         @VUSERLOGIN=?,
         @VMODULE=?,
         @VDATA=?

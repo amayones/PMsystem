@@ -37,7 +37,35 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
       var FRM = popup.query("form")[0];
       FRM.getForm().reset();
 
-      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_reset_click, this);
+      popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
+      popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      popup.on(
+        "close",
+        function () {
+          try {
+            var me = this;
+            var MODmain = me.getView();
+            var GRIDmain = MODmain.query("grid")[0];
+            GRIDmain.getStore().load();
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      popup.show();
+    } catch (ex) {
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
+  btnew_reset_click: function (cmp) {
+    try {
+      var popup = cmp.up("window");
+      var FRM = popup.query("form")[0];
+      FRM.getForm().reset();
+
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_reset_click, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
       popup.on(
@@ -68,7 +96,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
       var FRM = FRMmain.query("form")[0];
       var MAIN_dtval = FRM.getValues(false, false, false, true);
       var vprofile = Ext.decode(this.var_global.vprofile)[0];
-      
+
       if (MAIN_dtval.CCODE === "") {
         COMP.TipToast.msgbox("Error", "Input Account first", { cls: "danger", delay: 2000 });
         return false;
@@ -86,7 +114,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
                 method: "updateacc",
                 module: "mglaccount",
                 data: Ext.encode(MAIN_dtval),
-                VUSERNAME: vprofile.USERNAME
+                VUSERNAME: vprofile.USERNAME,
               });
               var hasil = COMP.run.getservice(vconfig.service_api + "mglaccount/mglaccount", params, "POST", me.var_global.jwt);
               hasil.then(function (content) {
@@ -114,7 +142,7 @@ Ext.define("TDK.MODFINANCE.mglaccount.Cmglaccount", {
                 method: "create",
                 module: "mglaccount",
                 data: Ext.encode(MAIN_dtval),
-                VUSERNAME: vprofile.USERNAME
+                VUSERNAME: vprofile.USERNAME,
               });
               var hasil = COMP.run.getservice(vconfig.service_api + "mglaccount/mglaccount", params, "POST", me.var_global.jwt);
               hasil.then(function (content) {
