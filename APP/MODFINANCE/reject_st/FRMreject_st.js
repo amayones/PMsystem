@@ -208,7 +208,7 @@ Ext.define("TDK.MODFINANCE.reject_st.FRMreject_st", {
         //
         { xtype: "tbspacer", width: 10 },
         "-",
-        { xtype: "button", pid: "btreject", text: "Revise", icon: vconfig.getstyle + "icon/delete.ico", tooltip: "Revise Documents" },
+        { xtype: "button", pid: "btunposting", text: "Revise", icon: vconfig.getstyle + "icon/unlock.png", tooltip: "Revise Settlement" },
         "-",
         "->",
         { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
