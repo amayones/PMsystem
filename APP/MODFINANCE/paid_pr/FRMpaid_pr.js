@@ -5,7 +5,7 @@ Ext.define("TDK.MODFINANCE.paid_pr.FRMpaid_pr", {
   reference: "FRMpaid_pr",
   modal: true,
   title: "Document Details",
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
   //y: -110,
   width: mainpanel.getWidth() * 0.98,

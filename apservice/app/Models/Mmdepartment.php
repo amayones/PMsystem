@@ -242,7 +242,7 @@ class Mmdepartment
         $SQL = "
             SELECT
                 A.DEPTCODE,
-                A.DEPTNAME,
+                A.DEPTNAME
 
             FROM VW_DEPARTMENT A
             LEFT JOIN CPMATRIX B ON A.DEFID = B.DEFID
