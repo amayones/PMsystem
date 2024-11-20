@@ -42,13 +42,16 @@ Ext.define("TDK.MODFINANCE.rpt_outstanding.GRIDrpt_outstanding", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,
           filter: { xtype: "textfield" },
         },
         items: [
-          { xtype: "rownumberer", width: 40,filter: false  },
+          { xtype: "rownumberer", width: 40, filter: false },
           {
             xtype: "actioncolumn",
             width: 35,

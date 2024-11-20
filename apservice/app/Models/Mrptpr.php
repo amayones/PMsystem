@@ -37,6 +37,7 @@ class Mrptpr extends Model
                 A.PRDEPTNAME,
                 A.PRDATE,
                 A.PRSUPDUEDATE,
+                A.PRSTATUS,
                 A.PRSUPCODE,
                 A.PRSUPNAME,
                 A.PRPOINVOICE,
@@ -63,6 +64,7 @@ class Mrptpr extends Model
                 A.SYSUPDATEUSER,
                 FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSUPDATEDATE,
                 CASE
+                    WHEN A.PRSTATUS = 'REJECT' THEN '-'
                     WHEN A.PRAPPROVAL1_USER = '' THEN CONCAT('Waiting For Approval: ', (
                         SELECT TOP 1 B.USERNAME
                         FROM VW_APPROVAL
@@ -104,11 +106,8 @@ class Mrptpr extends Model
                         AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL5'
                     ))
                     ELSE 'Approved'
-                END AS STDOKUMEN,
-            CASE
-                WHEN A.PRSTATUS = 'REJECT' THEN '-'
-                ELSE A.PRSTATUS
-            END AS PRSTATUS
+                END AS STDOKUMEN
+
             FROM VW_PAYMENT_REQUEST AS A
             LEFT JOIN CPUSER_DEPARTMENT AS B ON A.PRDEPTCODE = B.USERDEPT
             AND B.USERLOGIN = '" . $param['VUSERLOGIN'] . "'

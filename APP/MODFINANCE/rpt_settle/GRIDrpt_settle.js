@@ -42,6 +42,9 @@ Ext.define("TDK.MODFINANCE.rpt_settle.GRIDrpt_settle", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

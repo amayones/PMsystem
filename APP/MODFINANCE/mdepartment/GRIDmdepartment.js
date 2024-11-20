@@ -19,9 +19,6 @@ Ext.define("TDK.MODFINANCE.mdepartment.GRIDmdepartment", {
       plugins: ["filterfield"],
       autoScroll: true,
       flex: 1,
-      viewConfig: {
-        enableTextSelection: true,
-      },
       store: {
         autoLoad: true,
         remoteSort: true,
@@ -44,6 +41,9 @@ Ext.define("TDK.MODFINANCE.mdepartment.GRIDmdepartment", {
             successProperty: "success",
           },
         },
+      },
+      viewConfig: {
+        enableTextSelection: true,
       },
       columns: {
         defaults: {

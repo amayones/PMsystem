@@ -118,9 +118,9 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Dokumen Lampiran", link_lampiran);
+                        COMP.run.getviewpdf("Attachment Document", link_lampiran);
                       } else {
-                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan", { cls: "danger", delay: 2000 });
+                        COMP.TipToast.msgbox("Error", "Document not founf", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -156,7 +156,9 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
           { name: "CURR_AMOUNT", type: "float" },
         ],
       },
-      viewConfig: {},
+      viewConfig: {
+        enableTextSelection: true,
+      },
       plugins: ["filterfield"],
       columns: {
         defaults: {

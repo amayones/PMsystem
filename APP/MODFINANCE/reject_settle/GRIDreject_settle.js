@@ -42,6 +42,9 @@ Ext.define("TDK.MODFINANCE.reject_settle.GRIDreject_settle", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

@@ -227,7 +227,7 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
         return false;
       }
       var GRIDitem = FRMmain.query("grid[pid=GRIDsettlement_item]")[0];
-      GRIDitem.getStore().add({
+      GRIDitem.getStore().insert(0, {
         ITEM_DESCRIPTION: "",
       });
     } catch (ex) {

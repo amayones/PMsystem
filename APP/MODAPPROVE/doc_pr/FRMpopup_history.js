@@ -18,9 +18,6 @@ Ext.define("TDK.MODAPPROVE.doc_pr.FRMpopup_history", {
       emptyText: "No Matching Records",
       flex: 1,
       plugins: ["filterfield"],
-      viewConfig: {
-        enableTextSelection: true,
-      },
       store: {
         autoLoad: true,
         remoteSort: true,
@@ -40,6 +37,9 @@ Ext.define("TDK.MODAPPROVE.doc_pr.FRMpopup_history", {
             successProperty: "success",
           },
         },
+      },
+      viewConfig: {
+        enableTextSelection: true,
       },
       columns: {
         defaults: {

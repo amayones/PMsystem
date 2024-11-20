@@ -76,6 +76,9 @@ Ext.define("TDK.MODREQUEST.settlement.FRMpopup_selectpr", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

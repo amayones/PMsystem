@@ -138,7 +138,9 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Attachment", link_lampiran);
+                        COMP.run.getviewpdf("Attachment Document", link_lampiran);
+                      } else {
+                        COMP.TipToast.msgbox("Error", "Document not founf", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -205,7 +207,9 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
                   },
                 },
               },
-              viewConfig: {},
+              viewConfig: {
+                enableTextSelection: true,
+              },
               features: [
                 {
                   ftype: "summary",
@@ -288,7 +292,9 @@ Ext.define("TDK.MODREQUEST.approval_shortage.FRMapproval_shortage", {
                   },
                 },
               },
-              viewConfig: {},
+              viewConfig: {
+                enableTextSelection: true,
+              },
               features: [
                 {
                   ftype: "summary",

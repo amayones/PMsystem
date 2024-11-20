@@ -4,7 +4,7 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {
   alias: "widget.FRMcp_approve_user",
   reference: "FRMcp_approve_user",
   modal: true,
-  closeAction: "hide",
+  closeAction: "destroy",
   centered: true,
   // controller: "Ccp_approve_user",
   title: "Setting Approval BY USER",
@@ -383,6 +383,9 @@ Ext.define("TDK.MODFINANCE.cp_approve_user.FRMcp_approve_user", {
               clicksToEdit: 1,
             },
           ],
+          viewConfig: {
+            enableTextSelection: true,
+          },
           columns: [
             { xtype: "rownumberer", width: 50 },
             {

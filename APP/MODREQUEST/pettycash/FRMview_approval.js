@@ -66,6 +66,9 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMview_approval", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

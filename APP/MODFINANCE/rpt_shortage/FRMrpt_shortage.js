@@ -138,9 +138,9 @@ Ext.define("TDK.MODFINANCE.rpt_shortage.FRMrpt_shortage", {
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Dokumen Lampiran", link_lampiran);
+                        COMP.run.getviewpdf("Attachment Document", link_lampiran);
                       } else {
-                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan", { cls: "danger", delay: 2000 });
+                        COMP.TipToast.msgbox("Error", "Document not found", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -207,7 +207,9 @@ Ext.define("TDK.MODFINANCE.rpt_shortage.FRMrpt_shortage", {
                   },
                 },
               },
-              viewConfig: {},
+              viewConfig: {
+                enableTextSelection: true,
+              },
               features: [
                 {
                   ftype: "summary",
@@ -294,7 +296,9 @@ Ext.define("TDK.MODFINANCE.rpt_shortage.FRMrpt_shortage", {
                   },
                 },
               },
-              viewConfig: {},
+              viewConfig: {
+                enableTextSelection: true,
+              },
               features: [
                 {
                   ftype: "summary",

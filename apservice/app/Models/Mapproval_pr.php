@@ -12,6 +12,8 @@ class Mapproval_pr extends Model
         switch ($param["method"]) {
             case "read_data":
                 return self::read_data($param);
+            case "read_data_approval_pr":
+                return self::read_data_approval_pr($param);
             case "process_approval":
                 return self::process_data($param);
             default:
@@ -97,6 +99,61 @@ class Mapproval_pr extends Model
 
         if (array_key_exists('limit', $param)) {
             $query->limit($param['limit'])->offset($param['start']);
+        }
+
+        $rows = $query->get();
+        $data = [
+            'TotalRows' => $count,
+            'Rows' => $rows
+        ];
+        return json_encode($data);
+    }
+    public static function read_data_approval_pr($param)
+    {
+        $VUSERLOGIN = $param['VUSERLOGIN'];
+
+        $query = DB::table(DB::raw('(
+            SELECT DISTINCT DEPTCODE, APPROVAL1
+            FROM VW_APPROVAL
+            WHERE USERLOGIN = ? AND MODULNAME = \'SHORTAGE\'
+        ) AS A'))
+        ->select('C.*', 'D.TERBILANG as TERBILANG_DIF')
+        ->join('VW_CHECK_APPROVAL_SHORTAGE AS B', function ($join) {
+            $join->on('A.APPROVAL1', '=', 'B.COLAPPROVE')
+            ->on('A.DEPTCODE', '=', 'B.PRDEPTCODE');
+        })
+            ->join('VW_SETTLEMENT AS C', 'B.PRNUMBER', '=', 'C.PRNUMBER')
+            ->leftJoin('VW_SHORTAGE_PAYMENT AS D', 'B.PRNUMBER', '=', 'D.PRNUMBER')
+            ->where('C.PRSTATUS', 'POSTING')
+            ->where('C.SETLE_STATUS', 'SHORTAGE')
+            ->addBinding($VUSERLOGIN);
+
+        if (isset($param['keywhere'])) {
+            $keyval = json_decode($param['keywhere'], true);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+            }
+        }
+
+        if (isset($param['filter'])) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $val) {
+                $query->where($val['property'], 'LIKE', '%' . $val['value'] . '%');
+            }
+        }
+
+        if (isset($param['sort'])) {
+            $keyval = json_decode($param['sort'], true);
+            foreach ($keyval as $val) {
+                $query->orderBy($val['property'], $val['direction']);
+            }
+        }
+
+        $count = $query->count();
+
+        if (isset($param['limit'])) {
+            $query->limit($param['limit'])
+            ->offset($param['start'] ?? 0);
         }
 
         $rows = $query->get();

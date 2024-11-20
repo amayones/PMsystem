@@ -208,8 +208,6 @@ class Mcp_usergroup extends Model
 
     public static function update_groupaccess($param)
     {
-        $vdata = json_decode($param['vdata'], true);
-        $vuser = $param['VUSERLOGIN'] ?? '';
         $SQL = "
             DECLARE @VJSONDATA nvarchar(max)='" . $param['vdata'] . "';
             DECLARE @VGROUP_USER varchar(30);
