@@ -105,7 +105,7 @@ class Mrpt_outstanding extends Model
             LEFT JOIN VW_SETTLEMENT as B ON A.PRNUMBER = B.PRNUMBER
             WHERE B.PRNUMBER IS NULL
             AND A.PRSTATUS = 'POSTING'
-            AND A.PRAPPROVAL5_USER IS NOT NULL
+            AND A.PRAPPROVAL5_USER != ''
             ) as temp_table"
         ))->select("*")->distinct();
 
@@ -239,7 +239,7 @@ class Mrpt_outstanding extends Model
             LEFT JOIN VW_SETTLEMENT as B ON A.PRNUMBER = B.PRNUMBER
             WHERE B.PRNUMBER IS NULL
             AND A.PRSTATUS = 'POSTING'
-            AND A.PRAPPROVAL5_USER IS NOT NULL
+            AND A.PRAPPROVAL5_USER != ''
             ) as temp_table"
         ))->select("*")->distinct();
 
