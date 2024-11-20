@@ -17,6 +17,9 @@ Ext.define("TDK.MODREQUEST.rptpr.GRIDrptpr", {
       pid: "GRIDrptpr",
       emptyText: "No Matching Records",
       plugins: ["filterfield"],
+      viewConfig: {
+        enableTextSelection: true,
+      },
       autoScroll: true,
       flex: 1,
       store: {
@@ -42,6 +45,7 @@ Ext.define("TDK.MODREQUEST.rptpr.GRIDrptpr", {
           },
         },
       },
+
       columns: {
         defaults: {
           sortable: true,
