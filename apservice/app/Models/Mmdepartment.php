@@ -204,7 +204,7 @@ class Mmdepartment
 
     public static function process_data($param)
     {
-        $SQL_CALLSP = "EXEC SP_MASTER_MDEPARTMENT
+        $SQL_CALLSP = "EXEC SP_PROCESS_MDEPARTMENT
         @VUSERLOGIN=?,
         @VMODULE=?,
         @VDATA=?
@@ -242,7 +242,7 @@ class Mmdepartment
         $SQL = "
             SELECT
                 A.DEPTCODE,
-                A.DEPTNAME,
+                A.DEPTNAME
 
             FROM VW_DEPARTMENT A
             LEFT JOIN CPMATRIX B ON A.DEFID = B.DEFID
