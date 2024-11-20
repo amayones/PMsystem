@@ -46,7 +46,7 @@ Ext.define("TDK.MODFINANCE.reject_st.Creject_st", {
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
       var popup = Ext.create("TDK.MODFINANCE.reject_st.FRMreject_st", {});
-      popup.query("button[pid=btreject]")[0].on("click", this.btreject_click, this);
+      popup.query("button[pid=btunposting]")[0].on("click", this.FRMreject_st_popup_btunposting_click, this);
       popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
 
       var GRIDitem = popup.query("grid[pid=GRIDreject_st_item]")[0];
@@ -102,24 +102,46 @@ Ext.define("TDK.MODFINANCE.reject_st.Creject_st", {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
     }
   },
-  btreject_click: function (cmp) {
+  FRMreject_st_popup_btunposting_click: function (btn) {
+    try {
+      var popup = Ext.create("TDK.MODFINANCE.reject_st.FRMpopup_revise", {});
+      var btrevise = popup.query("button[pid=btunposting]")[0].on("click", this.FRMbtunposting_click, this);
+      btrevise.popup_before = btn.up("window");
+      popup.show();
+    } catch (ex) {
+      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
+  FRMbtunposting_click: function (cmp) {
     try {
       var me = this;
       var MODmain = me.getView();
-      var GRIDmain = MODmain.query("grid[pid=GRIDreject_st]")[0];
-      var vdt = GRIDmain.getSelectionModel().getSelection()[0].data;
+      var popup_aproval = cmp.popup_before;
+      var GRID = MODmain.query("grid[pid=GRIDreject_st]")[0];
+      var vdt = GRID?.getSelectionModel().getSelection()[0].data;
 
-      var popup = cmp.up("window");
+      var popup_revise = cmp.up("window");
+      var FRM = popup_revise.query("form")[0];
+
+      var dtval = FRM.getValues(false, false, false, true);
+      dtval.PRNUMBER = vdt.PRNUMBER;
+      if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
+        return false;
+      }
+      if (dtval.REVISI === "" || dtval.REVISI === null) {
+        COMP.TipToast.msgbox("Error", "Note cannot be empty", { cls: "danger", delay: 3000 });
+        return false;
+      }
 
       var params = Ext.encode({
         method: "process_data",
-        module: "reject_st",
-        vdata: Ext.encode(vdt),
+        module: "revise_st",
+        vdata: Ext.encode(dtval),
         vitem: "{}",
       });
       Ext.MessageBox.confirm(
         "Confirmation",
-        "Confirm Reject Settlement Document No: " + vdt.PRNUMBER,
+        "Confirm Revise Document No: " + vdt.PRNUMBER,
         function (button) {
           if (button === "yes") {
             var hasil = COMP.run.getservice(vconfig.service_api + "reject_st/reject_st", params, "POST", me.var_global.jwt);
@@ -128,8 +150,10 @@ Ext.define("TDK.MODFINANCE.reject_st.Creject_st", {
               if (val.success === "true") {
                 //
                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
-                GRIDmain.getStore().load();
-                popup.close();
+                GRID.getStore().load();
+                FRM.getForm().reset();
+                popup_revise.close();
+                popup_aproval.close();
               } else {
                 COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
               }

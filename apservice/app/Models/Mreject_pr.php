@@ -107,6 +107,8 @@ class Mreject_pr extends Model
             WHERE B.PRNUMBER IS NULL
             AND A.PRSTATUS = 'POSTING'
             AND A.PRAPPROVAL5_USER != ''
+            AND A.PAID_STATUS != 'paid'
+            AND PAID_DATE IS NULL
             ) as temp_table"
         ))->select("*")->distinct();
 

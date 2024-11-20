@@ -23,7 +23,8 @@ class Mreject_st extends Model
     public static function readData($param)
     {
         $query = DB::table("VW_SETTLEMENT as A")
-            ->selectRaw("
+            ->selectRaw(
+            "
             A.PRNUMBER,
             A.PRDEPTCODE,
             A.PRDEPTNAME,
@@ -61,11 +62,12 @@ class Mreject_st extends Model
             FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
             A.SYSUPDATEUSER,
             FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE
-
-        ")
-            ->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
-            // ->where('A.PRAPPROVAL5_USER', '!=', '')
-            ->whereNotIn("A.PRSTATUS", ["OPEN", "REVISE"]);
+        "
+        )->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
+        ->where('C.PRAPPROVAL5_USER', '!=', '')
+        ->where('C.PAID_DATE', '=', null)
+        ->where('C.PAID_STATUS', '=', null)
+        ->where('A.PRSTATUS', '=', 'POSTING');
 
         // Apply filters
         if (array_key_exists('keywhere', $param)) {
