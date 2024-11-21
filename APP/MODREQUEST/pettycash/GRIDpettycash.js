@@ -33,6 +33,7 @@ Ext.define("TDK.MODREQUEST.pettycash.GRIDpettycash", {
           url: vconfig.service_api + "pettycash/pettycashs",
           extraParams: {
             method: "read_data",
+            VUSERLOGIN: Ext.decode(localStorage.getItem("TDK_PROFILE"))[0].USERLOGIN,
           },
           reader: {
             type: "json",
