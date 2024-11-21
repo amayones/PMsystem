@@ -150,7 +150,7 @@ class Mdoc_st extends Model
                 $query->orderBy("A." . $val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "asc");
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
         $tempdb = clone $query;

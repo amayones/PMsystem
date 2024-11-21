@@ -42,6 +42,9 @@ Ext.define("TDK.MODAPPROVE.doc_st.GRIDdoc_st", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,
