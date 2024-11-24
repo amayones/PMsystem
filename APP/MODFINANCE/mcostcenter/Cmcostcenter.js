@@ -153,7 +153,7 @@ Ext.define("TDK.MODFINANCE.mcostcenter.Cmcostcenter", {
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
       var popup = Ext.create("TDK.MODFINANCE.mcostcenter.FRMmcostcenter", {});
-      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_reset_click, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
       popup.show();
