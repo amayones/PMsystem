@@ -132,7 +132,6 @@ class C_home extends Controller
         $result = $model->uploadfile($inputData);
 
         return $result;
-
     }
 
     public function auth(Request $request)
@@ -1289,7 +1288,6 @@ class C_home extends Controller
 
             // Return view with data
             return view('view_approval', $hasil);
-
         } catch (Exception $e) {
             Log::error($e->getMessage());
             return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);

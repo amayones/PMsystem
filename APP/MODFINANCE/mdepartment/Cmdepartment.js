@@ -231,7 +231,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
       var popup = Ext.create("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
         title: "Edit Department",
       });
-      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click_reset, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
       popup.on(
