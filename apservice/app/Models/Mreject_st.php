@@ -90,7 +90,10 @@ class Mreject_st extends Model
             foreach ($sort as $key => $val) {
                 $query->orderBy($val["property"], $val['direction']);
             }
+        } else {
+            $query->orderBy("A.SYSCREATEDATE", "DESC");
         }
+
 
         // Get total count before applying limit
         $totalRows = $query->count();
