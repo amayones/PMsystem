@@ -114,7 +114,7 @@ class Mdoc_outstanding extends Model
                 $query->orderBy($val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "asc");
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
 
@@ -276,6 +276,15 @@ class Mdoc_outstanding extends Model
             foreach ($keyval as $key => $val) {
                 $query->whereRaw("{$val['property']} LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
             }
+        }
+
+        if (array_key_exists('sort', $param)) {
+            $keyval = json_decode($param['sort'], true);
+            foreach ($keyval as $val) {
+                $query->orderBy($val["property"], $val['direction']);
+            }
+        } else {
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
         $dateTime = new \DateTime();
