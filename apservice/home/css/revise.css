@@ -1,0 +1,43 @@
+.container {
+    text-align: center;
+    margin-top: 50px;
+}
+
+.input-box {
+    width: 500px;
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1); /* Menambahkan shadow */
+    border-radius: 8px;
+    display: inline-block;
+    text-align: left; /* Agar teks dalam kotak berada di kiri */
+    margin-bottom: 20px;
+}
+
+.input-box input[type="text"],
+.input-box textarea {
+    width: calc(100% - 40px); /* Lebar input = 100% - padding kiri dan kanan */
+    margin-bottom: 10px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; /* Memastikan padding tidak menambah lebar */
+}
+
+.input-box textarea {
+    height: 100px; /* Atur tinggi textarea */
+}
+
+.submit-button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.submit-button:hover {
+    background-color: #45a049;
+}
