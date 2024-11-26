@@ -402,6 +402,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
                 method: "process_data",
                 module: GRIDsetting_approval.nvdata.MODULENAME,
                 vdata: Ext.encode(dtval),
+                VUSERLOGIN: Ext.decode(this.var_global.vprofile)[0].USERLOGIN,
               });
 
               var hasil = COMP.run.getservice(vconfig.service_api + "mdepartment/mdepartment", params, "POST", me.var_global.jwt);

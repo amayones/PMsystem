@@ -5,8 +5,8 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.cp_usergroup", {
   config: {},
   requires: [
     //
-    "TDK.MODFINANCE.cp_usergroup.GRIDcp_usergroup",
     "TDK.MODFINANCE.cp_usergroup.Ccp_usergroup",
+    "TDK.MODFINANCE.cp_usergroup.FRMcp_usergroup",
   ],
   constructor: function (config) {
     return this.callParent(arguments);
@@ -22,7 +22,7 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.cp_usergroup", {
       border: false,
       items: [
         //
-        { xtype: "GRIDcp_usergroup" },
+        { xtype: "FRMcp_usergroup" },
       ],
     });
 
