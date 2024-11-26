@@ -208,202 +208,118 @@ class Mcp_usergroup extends Model
 
     public static function update_groupaccess($param)
     {
-        try {
-            $vdata = json_decode($param['vdata'], true);
-            $groupUser = $vdata[0]['GROUP_USER'] ?? null;
+        $SQL = "
+            DECLARE @VJSONDATA nvarchar(max)='" . $param['vdata'] .
+        "';
+            DECLARE @VGROUP_USER varchar(30);
+            SELECT TOP 1 @VGROUP_USER=GROUP_USER FROM (
+                SELECT StringValue, NAME
+                FROM dbo.ALM_PARSEJSON(@VJSONDATA)
+            ) d
+            PIVOT
+            (
+                MAX(StringValue)
+                FOR NAME IN (GROUP_USER, MCODE)
+            ) piv;
 
-            DB::beginTransaction();
+            WITH TBL_JSON as (
+            SELECT GROUP_USER,MCODE FROM (
+                SELECT StringValue, NAME
+                FROM dbo.ALM_PARSEJSON(@VJSONDATA)
+            ) d
+            PIVOT
+            (
+                MAX(StringValue)
+                FOR NAME IN (GROUP_USER, MCODE)
+            ) piv
+            ),
+            TBL_JOIN as (
+            SELECT A.GROUP_USER,B.MCODE,B.MMODULE
+            FROM TBL_JSON A
+            LEFT JOIN CPMENU B on A.MCODE = B.MCODE
+            WHERE B.MMODULE is not NULL
+            ),
+            TARGET as (
+            SELECT * FROM CPMENUACCESS WHERE RGROUP=@VGROUP_USER
+            )
+            MERGE INTO TARGET
+            USING TBL_JOIN  SOURCE
+            ON TARGET.RGROUP = SOURCE.GROUP_USER AND TARGET.RMODULE = SOURCE.MMODULE AND TARGET.RMENUID = SOURCE.MCODE
+            WHEN NOT MATCHED BY TARGET THEN
+            INSERT (
+            RGROUP,RMODULE,RMENUID
+            ) VALUES (
+            SOURCE.GROUP_USER,SOURCE.MMODULE,SOURCE.MCODE
 
-            $validMenus = collect($vdata)->map(function ($item) {
-                return $item['MCODE'];
-            })->filter()->toArray();
+            )
+            WHEN NOT MATCHED BY SOURCE THEN
+            DELETE
+            ;
 
-            $menuData = DB::table('CPMENU')
-                ->whereIn('MCODE', $validMenus)
-                ->whereNotNull('MMODULE')
-                ->select('MCODE', 'MMODULE')
-                ->get();
+            --===========================
+            -- VALIDASI ULANG
+            --===========================
+            DECLARE @NTBL_ACC as table(
+                RGROUP varchar(25),
+                RMENUID varchar(20),
+                RMODULE varchar(50)
+            );
+            WITH TBL_ACC as (
+            SELECT A.RGROUP,A.RMENUID,B.MPARRENT as MPARRENT1 FROM CPMENUACCESS A
+            LEFT JOIN CPMENU B on A.RMENUID = B.MCODE
+            WHERE RGROUP=@VGROUP_USER
+            ),
+            TBL_ACC2 as (
+            SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,B.MPARRENT as MPARRENT2 FROM TBL_ACC A
+            LEFT JOIN CPMENU B on A.MPARRENT1 = B.MCODE
+            WHERE RGROUP=@VGROUP_USER
+            ),
+            TBL_ACC3 as (
+            SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,A.MPARRENT2,B.MPARRENT as MPARRENT3 FROM TBL_ACC2 A
+            LEFT JOIN CPMENU B on A.MPARRENT2 = B.MCODE
+            WHERE RGROUP=@VGROUP_USER
+            ),
+            TBL_ACC4 as (
+            SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,A.MPARRENT2,A.MPARRENT3,B.MPARRENT as MPARRENT4 FROM TBL_ACC3 A
+            LEFT JOIN CPMENU B on A.MPARRENT3 = B.MCODE
+            WHERE RGROUP=@VGROUP_USER
+            )
+            INSERT INTO @NTBL_ACC (RGROUP,RMENUID)
+            SELECT RGROUP,RMENUID FROM TBL_ACC4 UNION ALL
+            SELECT RGROUP,MPARRENT1 FROM TBL_ACC4 UNION ALL
+            SELECT RGROUP,MPARRENT2 FROM TBL_ACC4 UNION ALL
+            SELECT RGROUP,MPARRENT3 FROM TBL_ACC4 UNION ALL
+            SELECT RGROUP,MPARRENT4 FROM TBL_ACC4 ;
 
-            DB::table('CPMENUACCESS')
-            ->where('RGROUP', $groupUser)
-                ->whereNotIn('RMENUID', $validMenus)
-                ->delete();
+            DELETE FROM @NTBL_ACC WHERE RMENUID is NULL or RMENUID='0';
 
-            foreach ($menuData as $menu) {
-                DB::table('CPMENUACCESS')
-                ->updateOrInsert(
-                    [
-                        'RGROUP' => $groupUser,
-                        'RMENUID' => $menu->MCODE
-                    ],
-                    [
-                        'RMODULE' => $menu->MMODULE
-                    ]
-                );
-            }
+            UPDATE T SET
+            T.RMODULE = S.MMODULE
+            FROM @NTBL_ACC T
+            INNER JOIN CPMENU S on T.RMENUID = S.MCODE;
 
-            $parentMenus = [];
-            $processedMenus = [];
+            WITH TARGET as (
+                SELECT * FROM CPMENUACCESS WHERE RGROUP=@VGROUP_USER
+            )
+            MERGE INTO TARGET
+            USING (
+                SELECT DISTINCT RGROUP,RMENUID,RMODULE FROM @NTBL_ACC
+                )   SOURCE
+            ON TARGET.RGROUP = SOURCE.RGROUP AND TARGET.RMENUID = SOURCE.RMENUID
+            WHEN NOT MATCHED BY TARGET THEN
+            INSERT (
+            RGROUP,RMODULE,RMENUID
+            ) VALUES (
+            SOURCE.RGROUP,SOURCE.RMODULE,SOURCE.RMENUID
+            )
+            ;
+        ";
+        DB::statement($SQL);
+        $hasil = array(
+            'success' => 'true',
+            'message' => 'Data berhasil di update'
+        );
 
-            for ($level = 0; $level < 4; $level++) {
-                $currentMenus = $level === 0 ? $validMenus : array_keys($processedMenus);
-
-                $parents = DB::table('CPMENU')
-                    ->whereIn('MCODE', $currentMenus)
-                    ->whereNotNull('MPARRENT')
-                    ->where('MPARRENT', '!=', '0')
-                    ->select('MPARRENT', 'MMODULE')
-                    ->get();
-
-                foreach ($parents as $parent) {
-                    if (!isset($processedMenus[$parent->MPARRENT])) {
-                        $parentMenus[] = [
-                            'RGROUP' => $groupUser,
-                            'RMENUID' => $parent->MPARRENT,
-                            'RMODULE' => $parent->MMODULE
-                        ];
-                        $processedMenus[$parent->MPARRENT] = true;
-                    }
-                }
-            }
-
-            if (!empty($parentMenus)) {
-                foreach ($parentMenus as $parentMenu) {
-                    DB::table('CPMENUACCESS')
-                    ->updateOrInsert(
-                        [
-                            'RGROUP' => $parentMenu['RGROUP'],
-                            'RMENUID' => $parentMenu['RMENUID']
-                        ],
-                        [
-                            'RMODULE' => $parentMenu['RMODULE']
-                        ]
-                    );
-                }
-            }
-
-            DB::commit();
-
-            return json_encode([
-                'success' => 'true',
-                'message' => 'Data berhasil di update'
-            ]);
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            return json_encode([
-                'success' => 'false',
-                'message' => 'Error: ' . $e->getMessage()
-            ]);
-        }
+        return json_encode($hasil);
     }
-    // error incorrect syntax near keyword 'with'
-    // public static function update_groupaccess($param)
-    // {
-    //     $SQL = "
-    //         DECLARE @VJSONDATA nvarchar(max)='" . $param['vdata'] . "';
-    //         DECLARE @VGROUP_USER varchar(30);
-    //         SELECT TOP 1 @VGROUP_USER=GROUP_USER FROM OPENJSON(@VJSONDATA) WITH
-    //         (
-    //         GROUP_USER varchar(max),
-    //         MCODE varchar(max)
-    //         );
-
-
-    //         WITH TBL_JSON as (
-    //         SELECT GROUP_USER,MCODE FROM OPENJSON(@VJSONDATA) WITH
-    //         (
-    //         GROUP_USER varchar(max),
-    //         MCODE varchar(max)
-    //         )
-    //         ),
-    //         TBL_JOIN as (
-    //         SELECT A.GROUP_USER,B.MCODE,B.MMODULE
-    //         FROM TBL_JSON A
-    //         LEFT JOIN CPMENU B on A.MCODE = B.MCODE
-    //         WHERE B.MMODULE is not NULL
-    //         ),
-    //         TARGET as (
-    //         SELECT * FROM CPMENUACCESS WHERE RGROUP=@VGROUP_USER
-    //         )
-    //         MERGE INTO TARGET
-    //         USING TBL_JOIN  SOURCE
-    //         ON TARGET.RGROUP = SOURCE.GROUP_USER AND TARGET.RMODULE = SOURCE.MMODULE AND TARGET.RMENUID = SOURCE.MCODE
-    //         WHEN NOT MATCHED BY TARGET THEN
-    //         INSERT (
-    //         RGROUP,RMODULE,RMENUID
-    //         ) VALUES (
-    //         SOURCE.GROUP_USER,SOURCE.MMODULE,SOURCE.MCODE
-
-    //         )
-    //         WHEN NOT MATCHED BY SOURCE THEN
-    //         DELETE
-    //         ;
-
-    //         --===========================
-    //         -- VALIDASI ULANG
-    //         --===========================
-    //         DECLARE @NTBL_ACC as table(
-    //             RGROUP varchar(25),
-    //             RMENUID varchar(20),
-    //             RMODULE varchar(50)
-    //         );
-    //         WITH TBL_ACC as (
-    //         SELECT A.RGROUP,A.RMENUID,B.MPARRENT as MPARRENT1 FROM CPMENUACCESS A
-    //         LEFT JOIN CPMENU B on A.RMENUID = B.MCODE
-    //         WHERE RGROUP=@VGROUP_USER
-    //         ),
-    //         TBL_ACC2 as (
-    //         SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,B.MPARRENT as MPARRENT2 FROM TBL_ACC A
-    //         LEFT JOIN CPMENU B on A.MPARRENT1 = B.MCODE
-    //         WHERE RGROUP=@VGROUP_USER
-    //         ),
-    //         TBL_ACC3 as (
-    //         SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,A.MPARRENT2,B.MPARRENT as MPARRENT3 FROM TBL_ACC2 A
-    //         LEFT JOIN CPMENU B on A.MPARRENT2 = B.MCODE
-    //         WHERE RGROUP=@VGROUP_USER
-    //         ),
-    //         TBL_ACC4 as (
-    //         SELECT A.RGROUP,A.RMENUID,A.MPARRENT1,A.MPARRENT2,A.MPARRENT3,B.MPARRENT as MPARRENT4 FROM TBL_ACC3 A
-    //         LEFT JOIN CPMENU B on A.MPARRENT3 = B.MCODE
-    //         WHERE RGROUP=@VGROUP_USER
-    //         )
-    //         INSERT INTO @NTBL_ACC (RGROUP,RMENUID)
-    //         SELECT RGROUP,RMENUID FROM TBL_ACC4 UNION ALL
-    //         SELECT RGROUP,MPARRENT1 FROM TBL_ACC4 UNION ALL
-    //         SELECT RGROUP,MPARRENT2 FROM TBL_ACC4 UNION ALL
-    //         SELECT RGROUP,MPARRENT3 FROM TBL_ACC4 UNION ALL
-    //         SELECT RGROUP,MPARRENT4 FROM TBL_ACC4 ;
-
-    //         DELETE FROM @NTBL_ACC WHERE RMENUID is NULL or RMENUID='0';
-
-    //         UPDATE T SET
-    //         T.RMODULE = S.MMODULE
-    //         FROM @NTBL_ACC T
-    //         INNER JOIN CPMENU S on T.RMENUID = S.MCODE;
-
-    //         WITH TARGET as (
-    //             SELECT * FROM CPMENUACCESS WHERE RGROUP=@VGROUP_USER
-    //         )
-    //         MERGE INTO TARGET
-    //         USING (
-    //             SELECT DISTINCT RGROUP,RMENUID,RMODULE FROM @NTBL_ACC
-    //             )   SOURCE
-    //         ON TARGET.RGROUP = SOURCE.RGROUP AND TARGET.RMENUID = SOURCE.RMENUID
-    //         WHEN NOT MATCHED BY TARGET THEN
-    //         INSERT (
-    //         RGROUP,RMODULE,RMENUID
-    //         ) VALUES (
-    //         SOURCE.RGROUP,SOURCE.RMODULE,SOURCE.RMENUID
-    //         )
-    //         ;
-    //     ";
-    //     DB::statement($SQL);
-    //     $hasil = array(
-    //         'success' => 'true',
-    //         'message' => 'Data berhasil di update'
-    //     );
-
-    //     return json_encode($hasil);
-    // }
 }

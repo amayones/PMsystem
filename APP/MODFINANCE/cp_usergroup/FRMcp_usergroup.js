@@ -168,7 +168,7 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.FRMcp_usergroup", {
         },
         items: [
           { xtype: "treecolumn", text: "MENU AKSES", dataIndex: "MENU_AKSES", flex: 2, sortable: false },
-          { text: "MODULE", dataIndex: "MODULE_NAME", flex: 1 },
+          { text: "MODULE", dataIndex: "MMODULE", flex: 1 },
           { text: "CONTROL", dataIndex: "MCONTROL", flex: 1 },
           { text: "MENU NAME", dataIndex: "MNAME", flex: 1 },
           { text: "CODE", dataIndex: "MCODE", width: 75 },
@@ -195,8 +195,8 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.FRMcp_usergroup", {
                   var treepanel = FRM.query("treepanel")[0];
                   var checkedNodes = treepanel.getChecked();
                   var vdt = checkedNodes.map(function (node) {
-                    var { GROUP_USER, MCODE, MCONTROL, MENU_AKSES, MNAME, MODULE_NAME } = node.data;
-                    return { GROUP_USER, MCODE, MCONTROL, MENU_AKSES, MNAME, MODULE_NAME };
+                    var { GROUP_USER, MCODE, MCONTROL, MENU_AKSES, MNAME, MMODULE } = node.data;
+                    return { GROUP_USER, MCODE, MCONTROL, MENU_AKSES, MNAME, MMODULE };
                   });
 
                   if (vdt.length < 1) {

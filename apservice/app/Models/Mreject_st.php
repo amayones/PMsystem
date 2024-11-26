@@ -64,9 +64,7 @@ class Mreject_st extends Model
             FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE
         "
         )->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
-        ->where('C.PRAPPROVAL5_USER', '!=', '')
-        ->where('C.PAID_DATE', '=', null)
-        ->where('C.PAID_STATUS', '=', null)
+            ->where('C.PRAPPROVAL5_USER', '!=', '')
         ->where('A.PRSTATUS', '=', 'POSTING');
 
         // Apply filters

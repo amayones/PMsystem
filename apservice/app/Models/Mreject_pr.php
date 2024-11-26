@@ -65,8 +65,7 @@ class Mreject_pr extends Model
         )
         ->where([
             ['A.PRSTATUS', '=', 'POSTING'],
-            ['A.PRAPPROVAL5_USER', '!=', ' '],
-            ['A.PAID_STATUS', '=', null]
+            ['A.PRAPPROVAL5_USER', '!=', ' ']
         ]);
 
         if (array_key_exists('keywhere', $param)) {

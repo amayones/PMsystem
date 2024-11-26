@@ -83,7 +83,7 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.Ccp_usergroup", {
               Ext.Array.each(GROUP_TURUNAN3, function (item) {
                 turunan3.push({
                   MENU_AKSES: item.MNAME,
-                  MODULE_NAME: item.MODULE_NAME,
+                  MMODULE: item.MMODULE,
                   MCONTROL: item.MCONTROL,
                   MNAME: item.MNAME,
                   MQTIP: item.MQTIP,
@@ -97,7 +97,7 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.Ccp_usergroup", {
               });
               turunan2.push({
                 MENU_AKSES: item.MNAME,
-                MODULE_NAME: item.MODULE_NAME,
+                MMODULE: item.MMODULE,
                 MCONTROL: item.MCONTROL,
                 MNAME: item.MNAME,
                 MQTIP: item.MQTIP,
@@ -111,7 +111,7 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.Ccp_usergroup", {
             });
             turunan1.push({
               MENU_AKSES: item.MNAME,
-              MODULE_NAME: item.MODULE_NAME,
+              MMODULE: item.MMODULE,
               MCONTROL: item.MCONTROL,
               MNAME: item.MNAME,
               MQTIP: item.MQTIP,
@@ -126,7 +126,7 @@ Ext.define("TDK.MODFINANCE.cp_usergroup.Ccp_usergroup", {
 
           hasil_menu.push({
             MENU_AKSES: item[0].MODULE_NAME,
-            MODULE_NAME: item[0].MODULE_NAME,
+            MMODULE: item[0].MMODULE,
             MCONTROL: "",
             MNAME: "",
             MQTIP: "",
