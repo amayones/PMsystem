@@ -209,29 +209,21 @@ class Mcp_usergroup extends Model
     public static function update_groupaccess($param)
     {
         $SQL = "
-            DECLARE @VJSONDATA nvarchar(max)='" . $param['vdata'] .
-        "';
+            DECLARE @VJSONDATA nvarchar(max)='" . $param['vdata'] . "';
             DECLARE @VGROUP_USER varchar(30);
-            SELECT TOP 1 @VGROUP_USER=GROUP_USER FROM (
-                SELECT StringValue, NAME
-                FROM dbo.ALM_PARSEJSON(@VJSONDATA)
-            ) d
-            PIVOT
+            SELECT TOP 1 @VGROUP_USER=GROUP_USER FROM OPENJSON(@VJSONDATA) WITH
             (
-                MAX(StringValue)
-                FOR NAME IN (GROUP_USER, MCODE)
-            ) piv;
+            GROUP_USER varchar(max),
+            MCODE varchar(max)
+            );
+
 
             WITH TBL_JSON as (
-            SELECT GROUP_USER,MCODE FROM (
-                SELECT StringValue, NAME
-                FROM dbo.ALM_PARSEJSON(@VJSONDATA)
-            ) d
-            PIVOT
+            SELECT GROUP_USER,MCODE FROM OPENJSON(@VJSONDATA) WITH
             (
-                MAX(StringValue)
-                FOR NAME IN (GROUP_USER, MCODE)
-            ) piv
+            GROUP_USER varchar(max),
+            MCODE varchar(max)
+            )
             ),
             TBL_JOIN as (
             SELECT A.GROUP_USER,B.MCODE,B.MMODULE
@@ -313,6 +305,9 @@ class Mcp_usergroup extends Model
             SOURCE.RGROUP,SOURCE.RMODULE,SOURCE.RMENUID
             )
             ;
+
+
+
         ";
         DB::statement($SQL);
         $hasil = array(

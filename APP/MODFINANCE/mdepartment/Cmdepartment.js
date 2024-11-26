@@ -51,7 +51,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
             var GRIDmain = MODmain.query("grid[pid=GRIDmdepartment]")[0];
             GRIDmain.getStore().load();
           } catch (ex) {
-            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
           }
         },
         this
@@ -60,6 +60,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
       GRIDarea_approval.on(
         "itemdblclick",
         function (xgrid, rec) {
+          return COMP.TipToast.msgbox("Error", "Please save data before setting approval", { cls: "danger", delay: 2000 });
           var FRMmain = xgrid.up("window");
           var FRM = FRMmain.query("form")[0];
           var dtval = FRM.getValues(false, false, false, true);
@@ -102,7 +103,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
             var GRIDmain = MODmain.query("grid[pid=GRIDmdepartment]")[0];
             GRIDmain.getStore().load();
           } catch (ex) {
-            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
           }
         },
         this
@@ -243,7 +244,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
             var GRIDmain = MODmain.query("grid[pid=GRIDmdepartment]")[0];
             GRIDmain.getStore().load();
           } catch (ex) {
-            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
           }
         },
         this

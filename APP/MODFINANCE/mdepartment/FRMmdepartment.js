@@ -63,7 +63,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
               //
               { MODULE_CODE: "PR" },
               { MODULE_CODE: "SETTLEMENT" },
-              { MODULE_CODE: "RECEIPT" },
+              // { MODULE_CODE: "RECEIPT" },
               { MODULE_CODE: "SHORTAGE" },
             ],
           },
