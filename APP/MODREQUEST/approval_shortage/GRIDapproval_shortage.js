@@ -89,7 +89,6 @@ Ext.define("TDK.MODREQUEST.approval_shortage.GRIDapproval_shortage", {
           { header: "PR DATE", dataIndex: "PRDATE", width: 80 },
           { header: "SETTLE NO", dataIndex: "SETLE_NUMBER", width: 95 },
           { header: "SETTLE DATE", dataIndex: "SETLE_DATE", width: 80 },
-          { header: "SHORTAGE NO", dataIndex: "SHORTAGE_NUMBER", width: 95 },
           { header: "REMARK", dataIndex: "PRREMARK", width: 200 },
           { header: "CURR", dataIndex: "PRCURR", width: 50 },
           { header: "PR", dataIndex: "AMOUNT_PR", align: "right", renderer: "formatamount", width: 90 },
