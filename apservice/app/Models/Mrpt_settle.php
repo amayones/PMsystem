@@ -165,7 +165,7 @@ class Mrpt_settle extends Model
                 $query->orderBy($val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "asc");
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
         $rows = $query->get();
@@ -226,7 +226,7 @@ class Mrpt_settle extends Model
                 $query->orderBy($val['property'], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "desc");
+            $query->orderBy("SYSCREATEDATE", "asc");
         }
 
         $rows = $query->get();

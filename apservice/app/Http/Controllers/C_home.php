@@ -627,7 +627,7 @@ class C_home extends Controller
                       <td align="left" bgcolor="#226cff"  width="100px" style="padding: 10px 20px; text-align: center;">
                           <a href="' . url('home/approve?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Approve</a>
                       </td>
-                      <td align="left" bgcolor="#E81C1C"  width="100px">
+                      <td align="left" bgcolor="#E81C1C"  width="100px" style="padding: 10px 20px; text-align: center;">
                           <a href="' . url('home/revise?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Revise</a>
                       </td>
                       <td align="left" bgcolor="#b8adad"  width="100px" style="padding: 10px 20px; text-align: center;">
@@ -800,35 +800,37 @@ class C_home extends Controller
         }
 
 
-        $temp_html .= '
-                  </table>
-              </div>
+        $temp_html .=
+        '
+                </table>
+            </div>
 
-      <div style="height:10px;"></div>
-              <table cellspacing="10" cellpadding="2" border="0">
-              <tr>';
+            <div style="height:10px;"></div>
+            <table cellspacing="10" cellpadding="2" border="0">
+            <tr>';
         if ($DT_EMAIL[0]['BTAPPROVE'] == 'YES') {
             $temp_html .= '
-                    <td align="left" bgcolor="#226cff" width="100px" style="padding: 10px 20px; text-align: center;">
-                        <a href="' . url('home/approve?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Approve</a>
-                    </td>
-                    <td align="left" bgcolor="#E81C1C" width="100px">
-                        <a href="' . url('home/revise?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Revise</a>
-                    </td>
-                    <td align="left" bgcolor="#b8adad" width="100px" style="padding: 10px 20px; text-align: center;">
-                        <a href="' . url("../") . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black;">See Details</a>
-                    </td>';
+                <td align="left" bgcolor="#226cff"  width="100px" style="padding: 10px 20px; text-align: center;">
+                    <a href="' . url('home/approve?' . $vlink) . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Approve</a>
+                </td>
+                <td align="left" bgcolor="#E81C1C"  width="100px" style="padding: 10px 20px; text-align: center;">
+                    <a href="' . url('home/revise?' . $vlink) .
+            '"  style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Revise</a>
+                </td>
+                <td align="left" bgcolor="#b8adad"  width="100px" style="padding: 10px 20px; text-align: center;">
+                    <a href="' . url("../") . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black; ">See Details</a>
+                </td>';
         } else {
-            $temp_html .= '
-                    <td align="left" bgcolor="#226cff" width="100px" style="padding: 10px 20px; text-align: center;">
-                        <a href="' . url("../") . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white;">Approve</a>
-                    </td>';
+            $temp_html .=
+                '
+                <td align="left" bgcolor="#226cff"  width="100px" style="padding: 10px 20px; text-align: center;">
+                    <a href="' . url("../") . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Approve</a>
+                </td>';
         }
-
-        $temp_html .= '
-      </tr>
-              </table>';
-
+        $temp_html .=
+        '
+            </tr>
+            </table> ';
         return $temp_html;
     }
 
