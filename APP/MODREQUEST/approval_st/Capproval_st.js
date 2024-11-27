@@ -224,6 +224,7 @@ Ext.define("TDK.MODREQUEST.approval_st.Capproval_st", {
         COMP.TipToast.msgbox("Error", "Note cannot be empty", { cls: "danger", delay: 3000 });
         return false;
       }
+      dtval.REVISI = dtval.REVISI.replace(/"/g, "“").replace(/'/g, "’");
 
       var params = Ext.encode({
         method: "process_data",

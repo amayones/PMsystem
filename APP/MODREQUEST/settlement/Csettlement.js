@@ -59,7 +59,7 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
 
       popup.query("button[pid=btsearch_pr]")[0].on("click", this.btsearch_pr_click, this);
       popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this);
-      popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_click_click, this);
+      // popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_click_click, this);
       popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
       popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this);
       popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
@@ -150,7 +150,7 @@ Ext.define("TDK.MODREQUEST.settlement.Csettlement", {
       // COMP.run.getmodulepopup("FRMsettlement", "TDK.MODREQUEST.settlement.FRMsettlement", mainpanel);
       // popup.query("button[pid=btsearch_pr]")[0].on("click", this.btsearch_pr_click, this);
       popup.query("button[pid=btadditem]")[0].on("click", this.btadditem_click, this);
-      popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_click_click, this);
+      // popup.query("button[pid=btnew_input]")[0].on("click", this.btnew_click_click, this);
       popup.query("button[pid=btsavepr]")[0].on("click", this.btsavepr_click, this);
       popup.query("button[pid=btposting]")[0].on("click", this.btsaveposting_click, this);
       popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);

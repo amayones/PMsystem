@@ -120,7 +120,7 @@ Ext.define("TDK.MODREQUEST.approval_pr.FRMapproval_pr", {
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
                         COMP.run.getviewpdf("Attachment Document", link_lampiran);
                       } else {
-                        COMP.TipToast.msgbox("Error", "Document not founf", { cls: "danger", delay: 2000 });
+                        COMP.TipToast.msgbox("Error", "Document not found", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });

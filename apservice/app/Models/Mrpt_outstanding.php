@@ -141,7 +141,7 @@ class Mrpt_outstanding extends Model
                 $query->orderBy($val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "asc");
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
         $rows = $query->get();
