@@ -38,6 +38,9 @@ Ext.define("TDK.MODAPPROVE.mapp_st.GRIDmapp_st", {
             successProperty: "success",
           },
         },
+        viewConfig: {
+          enableTextSelection: true,
+        },
         listeners: {
           beforeload: function (store, operation, eOpts) {
             try {
@@ -58,43 +61,43 @@ Ext.define("TDK.MODAPPROVE.mapp_st.GRIDmapp_st", {
       columns: {
         defaults: {
           sortable: true,
-          filter: { xtype: "textfield" }
+          filter: { xtype: "textfield" },
         },
         items: [
           { xtype: "rownumberer", width: 40, filter: false },
-        {
-          xtype: "actioncolumn",
-          width: 35,
-          align: "center",
-          menuDisabled: true,
-          sortable: false,
-          filter: false,
-          items: [
-            {
-              icon: vconfig.getstyle + "icon/grid.png",
-              handler: "GRIDmapp_st_itemclick",
-              tooltip: "Document Details",
-            },
-          ],
-        },
-        { header: "INFORMATION", dataIndex: "SETLE_STATUS", width: 90 },
-        { header: "PR NO", dataIndex: "PRNUMBER", width: 90 },
-        { header: "PR DATE", dataIndex: "PRDATE", width: 80 },
-        { header: "SETTLE NO", dataIndex: "SETLE_NUMBER", width: 95 },
-        { header: "SETTLE DATE", dataIndex: "SETLE_DATE", width: 80 },
-        { header: "REMARK", dataIndex: "PRREMARK", width: 200 },
-        { header: "CURR", dataIndex: "PRCURR", width: 50 },
-        { header: "PR", dataIndex: "AMOUNT_PR", align: "right", renderer: "formatamount", width: 90 },
-        { header: "SETLE", dataIndex: "AMOUNT_SETLE", align: "right", renderer: "formatamount", width: 90 },
-        { header: "DIFF", dataIndex: "AMOUNT_DIFF", align: "right", renderer: "formatamount", width: 90 },
-        { header: "PO/INVOICE", dataIndex: "PRPOINVOICE", width: 90 },
-        { header: "STATUS", dataIndex: "PRSTATUS", width: 65 },
-        { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE", width: 95 },
-        { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", width: 190 },
-        { header: "NOTE REVISE", dataIndex: "NOTE_REVISE", width: 200 },
-        { header: "CREATED BY", dataIndex: "SYSCREATEUSER", width: 95 },
-        { header: "CREATED DATE", dataIndex: "SYSCREATEDATE", width: 150 },
-        ]
+          {
+            xtype: "actioncolumn",
+            width: 35,
+            align: "center",
+            menuDisabled: true,
+            sortable: false,
+            filter: false,
+            items: [
+              {
+                icon: vconfig.getstyle + "icon/grid.png",
+                handler: "GRIDmapp_st_itemclick",
+                tooltip: "Document Details",
+              },
+            ],
+          },
+          { header: "INFORMATION", dataIndex: "SETLE_STATUS", width: 90 },
+          { header: "PR NO", dataIndex: "PRNUMBER", width: 90 },
+          { header: "PR DATE", dataIndex: "PRDATE", width: 80 },
+          { header: "SETTLE NO", dataIndex: "SETLE_NUMBER", width: 95 },
+          { header: "SETTLE DATE", dataIndex: "SETLE_DATE", width: 80 },
+          { header: "REMARK", dataIndex: "PRREMARK", width: 200 },
+          { header: "CURR", dataIndex: "PRCURR", width: 50 },
+          { header: "PR", dataIndex: "AMOUNT_PR", align: "right", renderer: "formatamount", width: 90 },
+          { header: "SETLE", dataIndex: "AMOUNT_SETLE", align: "right", renderer: "formatamount", width: 90 },
+          { header: "DIFF", dataIndex: "AMOUNT_DIFF", align: "right", renderer: "formatamount", width: 90 },
+          { header: "PO/INVOICE", dataIndex: "PRPOINVOICE", width: 90 },
+          { header: "STATUS", dataIndex: "PRSTATUS", width: 65 },
+          { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE", width: 95 },
+          { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", width: 190 },
+          { header: "NOTE REVISE", dataIndex: "NOTE_REVISE", width: 200 },
+          { header: "CREATED BY", dataIndex: "SYSCREATEUSER", width: 95 },
+          { header: "CREATED DATE", dataIndex: "SYSCREATEDATE", width: 150 },
+        ],
       },
       bbar: {
         xtype: "pagingtoolbar",

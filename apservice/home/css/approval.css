@@ -1,0 +1,30 @@
+.container {
+    text-align: center;
+    margin-top: 50px;
+}
+
+.box {
+    width: 300px;
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1); /* Menambahkan shadow */
+    border-radius: 8px;
+    display: inline-block;
+    text-align: left; /* Agar teks dalam kotak berada di kiri */
+    margin-bottom: 20px;
+}
+
+.status {
+    font-size: 20px;
+    margin-bottom: 10px; /* Membuat jarak antara status dan keterangan */
+}
+
+.keterangan {
+    font-size: 16px;
+}
+
+.countdown {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 10px;
+}

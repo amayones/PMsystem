@@ -42,6 +42,9 @@ Ext.define("TDK.MODFINANCE.paid_shortage.GRIDpaid_shortage", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

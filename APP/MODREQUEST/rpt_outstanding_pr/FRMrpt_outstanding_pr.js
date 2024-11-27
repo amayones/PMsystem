@@ -117,9 +117,9 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.FRMrpt_outstanding_pr", {
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Attachment", link_lampiran);
+                        COMP.run.getviewpdf("Attachment Document", link_lampiran);
                       } else {
-                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan!", { cls: "danger", delay: 2000 });
+                        COMP.TipToast.msgbox("Error", "Document not found", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -155,7 +155,9 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.FRMrpt_outstanding_pr", {
           { name: "CURR_AMOUNT", type: "float" },
         ],
       },
-      viewConfig: {},
+      viewConfig: {
+        enableTextSelection: true,
+      },
       plugins: ["filterfield", "gridexporter"],
       columns: [
         { xtype: "rownumberer", width: 40 },
@@ -205,7 +207,7 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.FRMrpt_outstanding_pr", {
           xtype: "button",
           pid: "btdownload",
           text: "Download",
-          icon: vconfig.getstyle + "icon/Excel.ico",
+          icon: vconfig.getstyle + "icon/excel.ico",
           tooltip: "Download",
           handler: function (btn) {
             try {

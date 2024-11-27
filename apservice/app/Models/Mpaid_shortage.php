@@ -98,6 +98,8 @@ class Mpaid_shortage
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy("A.SYSCREATEDATE", "DESC");
         }
 
         $rows = $query->get()->toArray();

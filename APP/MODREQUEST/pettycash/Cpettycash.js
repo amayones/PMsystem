@@ -261,7 +261,7 @@ Ext.define("TDK.MODREQUEST.pettycash.Cpettycash", {
       }
       var GRIDitem = FRMmain.query("grid[pid=GRIDpettycash_item]")[0];
       GRIDitem.getStore().cmp = cmp;
-      GRIDitem.getStore().add({
+      GRIDitem.getStore().insert(0, {
         ITEM_DESCRIPTION: "",
       });
     } catch (ex) {

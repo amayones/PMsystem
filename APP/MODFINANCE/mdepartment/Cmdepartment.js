@@ -51,7 +51,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
             var GRIDmain = MODmain.query("grid[pid=GRIDmdepartment]")[0];
             GRIDmain.getStore().load();
           } catch (ex) {
-            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
           }
         },
         this
@@ -60,6 +60,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
       GRIDarea_approval.on(
         "itemdblclick",
         function (xgrid, rec) {
+          return COMP.TipToast.msgbox("Error", "Please save data before setting approval", { cls: "danger", delay: 2000 });
           var FRMmain = xgrid.up("window");
           var FRM = FRMmain.query("form")[0];
           var dtval = FRM.getValues(false, false, false, true);
@@ -102,7 +103,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
             var GRIDmain = MODmain.query("grid[pid=GRIDmdepartment]")[0];
             GRIDmain.getStore().load();
           } catch (ex) {
-            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
           }
         },
         this
@@ -231,7 +232,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
       var popup = Ext.create("TDK.MODFINANCE.mdepartment.FRMmdepartment", {
         title: "Edit Department",
       });
-      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click_reset, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
       popup.on(
@@ -243,7 +244,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
             var GRIDmain = MODmain.query("grid[pid=GRIDmdepartment]")[0];
             GRIDmain.getStore().load();
           } catch (ex) {
-            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+            COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
           }
         },
         this
@@ -320,14 +321,13 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
         function (button) {
           if (button === "yes") {
             var params = Ext.encode({
-              method: "process_data",
-              module: "delete",
-              vdata: Ext.encode(MAIN_dtval.DEFID),
+              method: "delete",
+              data: Ext.encode(MAIN_dtval.DEFID),
               VUSERNAME: Ext.decode(this.var_global.vprofile)[0].USERNAME,
             });
             var hasil = COMP.run.getservice(vconfig.service_api + "mdepartment/mdepartment", params, "POST", me.var_global.jwt);
             hasil.then(function (content) {
-              var val = Ext.decode(content, true)[0];
+              var val = Ext.decode(content, true);
               if (val.success === "true") {
                 COMP.TipToast.msgbox("Success", val.message, { cls: "success", delay: 3000 });
                 FRM.reset();
@@ -403,6 +403,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
                 method: "process_data",
                 module: GRIDsetting_approval.nvdata.MODULENAME,
                 vdata: Ext.encode(dtval),
+                VUSERLOGIN: Ext.decode(this.var_global.vprofile)[0].USERLOGIN,
               });
 
               var hasil = COMP.run.getservice(vconfig.service_api + "mdepartment/mdepartment", params, "POST", me.var_global.jwt);

@@ -114,7 +114,7 @@ class Mrpt_pr
                 $query->orderBy($val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "asc");
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
         $count = clone $query;

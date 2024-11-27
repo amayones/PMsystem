@@ -37,7 +37,35 @@ Ext.define("TDK.MODFINANCE.mvendor.Cmvendor", {
       var FRM = popup.query("form")[0];
       FRM.getForm().reset();
 
-      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_reset_click, this);
+      popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
+      popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
+      popup.on(
+        "close",
+        function () {
+          try {
+            var me = this;
+            var MODmain = me.getView();
+            var GRIDmain = MODmain.query("grid")[0];
+            GRIDmain.getStore().load();
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      popup.show();
+    } catch (ex) {
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
+    }
+  },
+  btnew_reset_click: function (cmp) {
+    try {
+      var popup = cmp.up("window");
+      var FRM = popup.query("form")[0];
+      FRM.getForm().reset();
+
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_reset_click, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
       popup.on(
@@ -157,7 +185,7 @@ Ext.define("TDK.MODFINANCE.mvendor.Cmvendor", {
       var me = this;
       var vdt = xgrid.getStore().getAt(rowIndex).data;
       var popup = Ext.create("TDK.MODFINANCE.mvendor.FRMmvendor", {});
-      popup.query("button[pid=btnew]")[0].on("click", this.btnew_click, this);
+      popup.query("button[pid=btnew]")[0].on("click", this.btnew_reset_click, this);
       popup.query("button[pid=btcreate]")[0].on("click", this.btcreate_click, this);
       popup.query("button[pid=btdelete]")[0].on("click", this.btdelete_click, this);
       popup.on(

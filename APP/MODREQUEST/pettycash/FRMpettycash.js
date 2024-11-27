@@ -210,9 +210,9 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
                       if (nlampiran !== "") {
                         var timestamp = new Date().getTime();
                         var link_lampiran = vconfig.lampiran + nlampiran + "?" + timestamp;
-                        COMP.run.getviewpdf("Dokumen Lampiran", link_lampiran);
+                        COMP.run.getviewpdf("Attachment Document", link_lampiran);
                       } else {
-                        COMP.TipToast.msgbox("Error", "Lampiran tidak ditemukan", { cls: "danger", delay: 2000 });
+                        COMP.TipToast.msgbox("Error", "Document not found", { cls: "danger", delay: 2000 });
                       }
                     } catch (ex) {
                       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -280,6 +280,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
       pid: "GRIDpettycash_item",
       emptyText: "No Matching Records",
       autoScroll: true,
+
       flex: 1,
       store: {
         fields: [
@@ -316,7 +317,9 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
           },
         },
       },
-      viewConfig: {},
+      viewConfig: {
+        enableTextSelection: true,
+      },
       plugins: [
         "filterfield",
         {

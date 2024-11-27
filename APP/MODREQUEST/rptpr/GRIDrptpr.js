@@ -42,6 +42,9 @@ Ext.define("TDK.MODREQUEST.rptpr.GRIDrptpr", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,

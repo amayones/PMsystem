@@ -42,6 +42,9 @@ Ext.define("TDK.MODFINANCE.paid_pr.GRIDpaid_pr", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,
@@ -98,4 +101,3 @@ Ext.define("TDK.MODFINANCE.paid_pr.GRIDpaid_pr", {
     },
   ],
 });
-  

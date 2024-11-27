@@ -58,6 +58,9 @@ Ext.define("TDK.MODREQUEST.approval_st.GRIDapproval_st", {
           },
         },
       },
+      viewConfig: {
+        enableTextSelection: true,
+      },
       columns: {
         defaults: {
           sortable: true,
@@ -95,8 +98,8 @@ Ext.define("TDK.MODREQUEST.approval_st.GRIDapproval_st", {
           { header: "STATUS", dataIndex: "PRSTATUS", width: 65 },
           { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE", width: 95 },
           { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", width: 190 },
-          { header: "CREATED BY", dataIndex: "SYSCREATEUSER", width: 95 },
-          { header: "CREATED DATE", dataIndex: "SYSCREATEDATER", width: 150 },
+          { header: "CREATE BY", dataIndex: "SYSCREATEUSER", width: 95 },
+          { header: "CREATE DATE", dataIndex: "SYSCREATEDATE", width: 150 },
         ],
       },
       bbar: {

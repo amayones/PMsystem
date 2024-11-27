@@ -93,15 +93,6 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.GRIDcp_userlogin", {
         { xtype: "tbspacer", width: 5 },
         { xtype: "button", text: "Refresh", pid: "btrefresh", icon: vconfig.getstyle + "icon/update.ico", tooltip: "Refresh Data", handler: "btrefresh_click" },
         { xtype: "button", pid: "btnew", text: "User Baru", icon: vconfig.getstyle + "icon/add.png", tooltip: "Create Term Baru", handler: "btnew_click" },
-        "-",
-        {
-          xtype: "button",
-          pid: "btgroup",
-          text: "Setting Group User",
-          icon: vconfig.getstyle + "icon/grid.png",
-          tooltip: "Setting Group User",
-          handler: "btsetting_group_click",
-        },
         "->",
         {
           xtype: "button_download",

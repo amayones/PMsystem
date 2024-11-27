@@ -19,9 +19,6 @@ Ext.define("TDK.MODFINANCE.rpt_outstanding.FRMrpt_outstanding_history", {
       emptyText: "No Matching Records",
       flex: 1,
       plugins: ["filterfield"],
-      viewConfig: {
-        enableTextSelection: true,
-      },
       store: {
         autoLoad: true,
         remoteSort: true,
@@ -41,6 +38,9 @@ Ext.define("TDK.MODFINANCE.rpt_outstanding.FRMrpt_outstanding_history", {
             successProperty: "success",
           },
         },
+      },
+      viewConfig: {
+        enableTextSelection: true,
       },
       columns: {
         defaults: {

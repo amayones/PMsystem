@@ -116,8 +116,8 @@ Ext.define("TDK.MODAPPROVE.doc_shortage.Cdoc_shortage", {
       xgrid.getSelectionModel().select(rowIndex);
       var vdt = rec.data;
       var me = this;
-      var popup = Ext.create("TDK.MODAPPROVE.doc_st.FRMdoc_st_history", {});
-      var GRIDdoc_st_history = popup.query("grid[pid=GRIDdoc_st_history]")[0];
+      var popup = Ext.create("TDK.MODAPPROVE.doc_shortage.FRMdoc_shortage_history", {});
+      var GRIDdoc_st_history = popup.query("grid[pid=GRIDdoc_shortage_history]")[0];
       GRIDdoc_st_history.getStore().on(
         "beforeload",
         function (store, operation, eOpts) {

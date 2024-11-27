@@ -130,7 +130,7 @@ class Mdoc_shortage extends Model
                 $query->orderBy($val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "asc");
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
         $tempdb = clone $query;
@@ -640,7 +640,7 @@ class Mdoc_shortage extends Model
                 $query->orderBy($val["property"], $val['direction']);
             }
         } else {
-            $query->orderBy("SYSCREATEDATE", "asc");
+            $query->orderBy("SYSCREATEDATE", "desc");
         }
 
         $dateTime = new \DateTime();
