@@ -22,6 +22,7 @@ class Mreject_pr extends Model
 
     public static function readData($param)
     {
+        $checkSettlement = DB::table('SETTLEMENT_HEADER')->pluck('PRNUMBER')->toArray();
         $query = DB::table('VW_PAYMENT_REQUEST AS A')
         ->selectRaw(
             "
@@ -66,7 +67,8 @@ class Mreject_pr extends Model
         ->where([
             ['A.PRSTATUS', '=', 'POSTING'],
             ['A.PRAPPROVAL5_USER', '!=', ' ']
-        ]);
+        ])
+        ->whereNotIn('A.PRNUMBER', $checkSettlement);
 
         if (array_key_exists('keywhere', $param)) {
             $keyWhere = json_decode($param['keywhere'], true);
