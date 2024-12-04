@@ -153,9 +153,18 @@ class Mmdepartment
     public static function delete($param)
     {
         $vdata = json_decode($param['data'], true);
-
-        $result = DB::table('CPMATRIX')->where('DEFID', $vdata)->delete();
-        DB::table('CPUSER_DEPARTMENT')->where('USERDEPT', $vdata)->delete();
+        $result = DB::table('CPMATRIX')->where(['DEFMODULE' => 'MDEPARTMENT', 'DEFID' => $vdata]);
+        $deptcode = $result->first()->DEFCODE;
+        $checkIfMadePR = DB::table('PAYMENT_REQUEST')->WHERE('PRDEPTCODE', $deptcode)->first();
+        if ($checkIfMadePR) {
+            return json_encode([
+                'success' => 'false',
+                'message' => 'Department has been used for Payment Request',
+            ]);
+        }
+        $result->delete();
+        DB::table('CPUSER_DEPARTMENT')->where('USERDEPT', $deptcode)->delete();
+        DB::table('CPMATRIX')->where(['DEFMODULE' => 'GROUP_APPROVE', 'DEFNAME' => $deptcode])->delete();
 
         return json_encode([
             'success' => $result ? 'true' : 'false',
