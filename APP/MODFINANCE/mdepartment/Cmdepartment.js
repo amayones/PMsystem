@@ -322,7 +322,7 @@ Ext.define("TDK.MODFINANCE.mdepartment.Cmdepartment", {
           if (button === "yes") {
             var params = Ext.encode({
               method: "delete",
-              data: Ext.encode(MAIN_dtval.DEFID),
+              data: MAIN_dtval.DEFID,
               VUSERNAME: Ext.decode(this.var_global.vprofile)[0].USERNAME,
             });
             var hasil = COMP.run.getservice(vconfig.service_api + "mdepartment/mdepartment", params, "POST", me.var_global.jwt);
