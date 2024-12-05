@@ -50,6 +50,9 @@ class Mcp_userlogin extends Model
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy('A.SYSCREATEDATE', 'desc');
+            $query->orderBy('A.SYSUPDATEDATE', 'desc');
         }
 
         $rows = $query->get();

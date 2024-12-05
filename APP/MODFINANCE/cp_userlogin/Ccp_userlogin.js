@@ -118,6 +118,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
       var FRM = popup.query("form")[0];
       FRM.getForm().reset();
       FRM.getForm().setValues(vdt);
+      FRM.getForm().setValues({ OLD_USERLOGIN: vdt.USERLOGIN });
       popup.show();
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -160,6 +161,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
       FRM.getForm().setValues({
         DTPROCESS: vdt.USERID === 0 ? "create_user" : "update_user",
       });
+
       return this.send_toserver("Save Data", "Confirm Save Data", FRM, FRMmain);
     } catch (ex) {
       COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
@@ -180,7 +182,9 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.Ccp_userlogin", {
         COMP.TipToast.msgbox("Error", "Pilih Department lebih dulu", { cls: "danger", delay: 2000 });
         return false;
       }
+
       vdt.USERDEPT = ndepartment[0].USERDEPT;
+
       Ext.MessageBox.confirm(
         title,
         titledesc,
