@@ -23,7 +23,7 @@ Ext.define("TDK.MODAPPROVE.doc_outstanding.GRIDdoc_outstanding", {
         autoLoad: true,
         remoteSort: true,
         remoteFilter: true,
-        pageSize: 0,
+        pageSize: 20,
         proxy: {
           type: "ajax",
           disableCaching: false,

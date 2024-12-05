@@ -23,7 +23,7 @@ Ext.define("TDK.MODREQUEST.rpt_outstanding_pr.GRIDrpt_outstanding_pr", {
         autoLoad: true,
         remoteSort: true,
         remoteFilter: true,
-        pageSize: 0,
+        pageSize: 20,
         proxy: {
           type: "ajax",
           disableCaching: false,
