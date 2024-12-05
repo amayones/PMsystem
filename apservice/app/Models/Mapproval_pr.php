@@ -92,6 +92,8 @@ class Mapproval_pr extends Model
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val["property"], $val['direction']);
             }
+        } else {
+            $query->orderBy('SYSCREATEDATE', 'DESC');
         }
 
         $tempdb = clone $query;
