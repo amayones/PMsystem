@@ -142,7 +142,7 @@ class Mcp_usergroup extends Model
     {
         $SQL = "
             declare @VGROUP varchar(20) = '" . $param['vdata'] . "';
-            SET @VGROUP = REPLACE(@VGROUP,' ','_');
+            SET @VGROUP = 'GROUP_' + REPLACE(@VGROUP, ' ', '_');
             IF NOT EXISTS (select top 1 * FROM VW_GROUPUSER WHERE GROUPNAME=@VGROUP)
             BEGIN
                 insert into VW_GROUPUSER(DEFMODULE,GROUPNAME)
