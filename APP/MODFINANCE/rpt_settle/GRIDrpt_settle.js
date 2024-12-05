@@ -23,7 +23,7 @@ Ext.define("TDK.MODFINANCE.rpt_settle.GRIDrpt_settle", {
         autoLoad: true,
         remoteSort: true,
         remoteFilter: true,
-        pageSize: 0,
+        pageSize: 20,
         proxy: {
           type: "ajax",
           disableCaching: false,
