@@ -14,7 +14,8 @@ class Mcp_userlogin extends Model
         switch ($param["method"]) {
             case "read_data":
                 return self::read_data($param);
-
+            case "read_groupuser":
+                return self::read_groupuser($param);
             default:
                 return false;
         }
@@ -24,12 +25,47 @@ class Mcp_userlogin extends Model
         $query = DB::table("CPUSER as A")
             ->select([
                 "A.*",
-            DB::raw("ISNULL(B.DEPTCODE, '-') as DEPTCODE"),
-            DB::raw("ISNULL(B.DEPTNAME, '-') as DEPTNAME")
+                DB::raw("ISNULL(B.DEPTCODE, '-') as DEPTCODE"),
+                DB::raw("ISNULL(B.DEPTNAME, '-') as DEPTNAME")
             ])
             ->leftJoin('VW_DEPARTMENT as B', function ($join) use ($param) {
                 $join->on('A.USERDEPT', '=', 'B.DEPTCODE');
             });
+
+        if (array_key_exists('filter', $param)) {
+            $keyval = json_decode($param['filter'], true);
+            foreach ($keyval as $key => $val) {
+                $query->whereRaw("{$val['property']} LIKE ?", ["%" . strtoupper($val['value']) . "%"]);
+            }
+        }
+        $tempdb = clone $query;
+        $count = $tempdb->count();
+
+        if (array_key_exists('limit', $param)) {
+            $query->limit($param['limit'])->offset($param['start']);
+        }
+
+        if (array_key_exists('sort', $param)) {
+            $keyval = json_decode($param['sort'], true);
+            foreach ($keyval as $key => $val) {
+                $query->orderBy($val['property'], $val['direction']);
+            }
+        }
+
+        $rows = $query->get();
+        $data = [
+            'TotalRows' => $count,
+            'Rows' => $rows
+        ];
+        return json_encode($data);
+    }
+    public static function read_groupuser($param)
+    {
+        $query = DB::table("VW_GROUPUSER")
+            ->select([
+                "*",
+            ]);
+
 
         if (array_key_exists('filter', $param)) {
             $keyval = json_decode($param['filter'], true);
