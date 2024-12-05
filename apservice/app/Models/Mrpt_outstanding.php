@@ -59,6 +59,7 @@ class Mrpt_outstanding extends Model
             A.SYSUPDATEUSER,
             FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE,
             CASE
+                WHEN A.PRSTATUS = 'REJECT' THEN '-'
                 WHEN A.PRAPPROVAL1_USER = '' THEN CONCAT('Waiting For Approval: ', (
                     SELECT TOP 1 B.USERNAME
                     FROM VW_APPROVAL

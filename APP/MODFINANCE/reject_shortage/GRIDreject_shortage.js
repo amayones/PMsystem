@@ -1,7 +1,7 @@
-Ext.define("TDK.MODFINANCE.reject_st.GRIDreject_st", {
+Ext.define("TDK.MODFINANCE.reject_shortage.GRIDreject_shortage", {
   extend: "Ext.form.Panel",
-  alias: "widget.GRIDreject_st",
-  reference: "GRIDreject_st",
+  alias: "widget.GRIDreject_shortage",
+  reference: "GRIDreject_shortage",
   frame: false,
   border: true,
   layout: { type: "vbox", pack: "start", align: "stretch" },
@@ -14,7 +14,7 @@ Ext.define("TDK.MODFINANCE.reject_st.GRIDreject_st", {
   items: [
     {
       xtype: "grid",
-      pid: "GRIDreject_st",
+      pid: "GRIDreject_shortage",
       emptyText: "No Matching Records",
       plugins: ["filterfield", "gridexporter"],
       autoScroll: true,
@@ -30,7 +30,7 @@ Ext.define("TDK.MODFINANCE.reject_st.GRIDreject_st", {
           noCache: false,
           headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
           actionMethods: { read: "POST" },
-          url: vconfig.service_api + "reject_st/reject_sts",
+          url: vconfig.service_api + "reject_shortage/reject_shortages",
           extraParams: {
             method: "read_data",
           },
@@ -62,17 +62,17 @@ Ext.define("TDK.MODFINANCE.reject_st.GRIDreject_st", {
             items: [
               {
                 icon: vconfig.getstyle + "icon/grid.png",
-                handler: "GRIDreject_st_itemclick",
+                handler: "GRIDreject_shortage_itemclick",
                 tooltip: "Document Details",
               },
             ],
           },
-
-          { header: "INFORMATION", dataIndex: "SETLE_STATUS", width: 90 },
-          { header: "PRNUMBER", dataIndex: "PRNUMBER", width: 90 },
+          { header: "INFO", dataIndex: "SETLE_STATUS", width: 70 },
+          { header: "PR NO", dataIndex: "PRNUMBER", width: 90 },
           { header: "PR DATE", dataIndex: "PRDATE", width: 70 },
-          { header: "SETTLE NUMBER", dataIndex: "SETLE_NUMBER", width: 95 },
+          { header: "SETTLE NO", dataIndex: "SETLE_NUMBER", width: 95 },
           { header: "SETTLE DATE", dataIndex: "SETLE_DATE", width: 80 },
+          { header: "SHORTAGE NO", dataIndex: "SHORTAGE_NUMBER", width: 95 },
           { header: "REMARK", dataIndex: "PRREMARK", width: 200 },
           { header: "CURR", dataIndex: "PRCURR", width: 50 },
           { header: "PR", dataIndex: "AMOUNT_PR", align: "right", renderer: "formatamount", width: 90 },
@@ -82,10 +82,8 @@ Ext.define("TDK.MODFINANCE.reject_st.GRIDreject_st", {
           { header: "STATUS", dataIndex: "PRSTATUS", width: 65 },
           { header: "SUPPLIER CODE", dataIndex: "PRSUPCODE", width: 95 },
           { header: "SUPPLIER NAME", dataIndex: "PRSUPNAME", width: 190 },
-          { header: "APPROVAL STATUS", dataIndex: "STDOKUMEN", width: 200 },
-          { header: "NOTE REVISE", dataIndex: "NOTE_REVISE", width: 200 },
           { header: "CREATED BY", dataIndex: "SYSCREATEUSER", width: 95 },
-          { header: "CREATED DATE", dataIndex: "SYSCREATEDATE", width: 150 },
+          { header: "CREATED DATE", dataIndex: "SYSCREATEDATER", width: 150 },
         ],
       },
       bbar: {

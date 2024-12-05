@@ -1,5 +1,5 @@
 var mainpanel = Ext.ComponentQuery.query("mainpage")[0];
-Ext.define("TDK.MODFINANCE.reject_st.FRMpopup_revise", {
+Ext.define("TDK.MODFINANCE.reject_shortage.FRMpopup_revise", {
   extend: "Ext.window.Window",
   alias: "widget.FRMpopup_revise",
   reference: "FRMpopup_revise",

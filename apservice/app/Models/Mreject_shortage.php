@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use DateTime;
 
-class Mreject_st extends Model
+class Mreject_shortage extends Model
 {
     public static function read($param)
     {
@@ -24,7 +24,7 @@ class Mreject_st extends Model
     {
         $query = DB::table("VW_SETTLEMENT as A")
             ->selectRaw(
-            "
+                "
             A.PRNUMBER,
             A.PRDEPTCODE,
             A.PRDEPTNAME,
@@ -63,9 +63,9 @@ class Mreject_st extends Model
             A.SYSUPDATEUSER,
             FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE
         "
-        )->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
+            )->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
             ->where('C.PRAPPROVAL5_USER', '!=', '')
-        ->where('A.PRSTATUS', '=', 'POSTING');
+            ->where('A.PRSTATUS', '=', 'POSTING');
 
         // Apply filters
         if (array_key_exists('keywhere', $param)) {
@@ -115,6 +115,21 @@ class Mreject_st extends Model
     public static function process_data($param)
     {
         $SQL_CALLSP = "EXEC SP_PROCESS_APPROVAL_FINANCE
+        @VUSERLOGIN = ?, @VMODULE = ?, @VDATA = ?, @VITEM = ?";
+
+        $result = DB::select($SQL_CALLSP, [
+            $param['VUSERLOGIN'],
+            $param['module'],
+            $param['vdata'],
+            $param['vitem']
+        ]);
+
+        return json_encode($result);
+    }
+
+    public static function process_approval($param)
+    {
+        $SQL_CALLSP = "EXEC SP_PROCESS_APPROVAL
         @VUSERLOGIN = ?, @VMODULE = ?, @VDATA = ?, @VITEM = ?";
 
         $result = DB::select($SQL_CALLSP, [

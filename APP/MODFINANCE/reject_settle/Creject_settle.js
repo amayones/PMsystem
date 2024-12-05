@@ -26,7 +26,7 @@ Ext.define("TDK.MODFINANCE.reject_settle.Creject_settle", {
   renderpage: function () {
     try {
     } catch (ex) {
-      COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
   btrefresh_click: function () {
@@ -49,57 +49,65 @@ Ext.define("TDK.MODFINANCE.reject_settle.Creject_settle", {
       popup.query("button[pid=btunposting]")[0].on("click", this.FRMreject_settle_popup_btunposting_click, this);
       popup.query("button[pid=btviewpdf]")[0].on("click", this.btpdf_click, this);
 
-      var GRIDitem = popup.query("grid[pid=GRIDreject_settle_item]")[0];
-      GRIDitem.getStore().removeAll();
-      GRIDitem.getStore().commitChanges();
-      var PR_TERBILANG = popup.query("[name=PR_TERBILANG]")[0];
-      PR_TERBILANG.setValue("");
-
-      var FRM = popup.query("form")[0];
-      FRM.getForm().reset();
-
-      var params = Ext.encode({
-        method: "process_data",
-        module: "show_data",
-        vdata: Ext.encode(vdt),
-        vitem: "{}",
+      var FRMreject_settle = popup.query("form")[0];
+      FRMreject_settle.getForm().reset();
+      FRMreject_settle.getForm().setValues(vdt);
+      FRMreject_settle.getForm().setValues({
+        PRAMOUNT: vdt.AMOUNT_PR,
+        PRAMOUNT_SETL: vdt.AMOUNT_SETLE,
+        PRAMOUNT_DIFF: vdt.AMOUNT_DIFF,
+        LAMPIRAN: vdt.LAMPIRAN,
       });
-      var hasil = COMP.run.getservice(vconfig.service_api + "pettycash/pettycash", params, "POST", me.var_global.jwt);
-      hasil.then(function (content) {
-        var val = Ext.decode(content, true)[0];
-        if (val.success === "true") {
-          var vheader = Ext.decode(val.vheader, true)[0];
 
-          FRM.getForm().setValues({
-            PRNUMBER: vheader.PRNUMBER,
-            PRID: vheader.PRID,
-            PRDEPTNAME: vheader.PRDEPTNAME,
-            PRDEPTCODE: vheader.PRDEPTCODE,
-            PRSTATUS: vheader.PRSTATUS,
-            PRSUPCODE: vheader.PRSUPCODE,
-            PRSUPNAME: vheader.PRSUPNAME,
-            PRDATE: vheader.PRDATE,
-            PRSUPDUEDATE: vheader.PRSUPDUEDATE,
-            PRCURR: vheader.PRCURR,
-            PRAMOUNT: vheader.PRAMOUNT,
-            PRPOINVOICE: vheader.PRPOINVOICE,
-            PRREMARK: vheader.PRREMARK,
-            LAMPIRAN: vheader.LAMPIRAN,
-          });
-          if (val.vdetail) {
-            var vdetail = Ext.decode(val.vdetail, true);
-            GRIDitem.getStore().add(vdetail);
+      var tabpanel_FRMreject_settle = popup.query("tabpanel[pid=tabpanel_FRMreject_settle]")[0];
+      tabpanel_FRMreject_settle.setActiveItem(0);
+
+      var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
+      field_terbilang.setValue(vdt.TERBILANG);
+
+      var field_terbilang_diff = popup.query("field[name=PR_TERBILANG_DIF]")[0];
+      field_terbilang_diff.setValue(vdt.TERBILANG_DIF);
+
+      var GRIDitem = popup.query("grid[pid=GRIDreject_settle_item]")[0];
+      GRIDitem.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMreject_settle.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+              DEPTCODE: this.var_global.vprofile.USERDEPT,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
           }
+        },
+        this
+      );
+      GRIDitem.getStore().load();
 
-          PR_TERBILANG.setValue(vheader.TERBILANG);
+      var GRIDreject_settle_pr = popup.query("grid[pid=GRIDreject_settle_pr]")[0];
+      GRIDreject_settle_pr.getStore().on(
+        "beforeload",
+        function (store, operation, eOpts) {
+          try {
+            var dtval = FRMreject_settle.getValues(false, false, false, true);
+            operation.setParams({
+              method: "read_item",
+              PRNUMBER: dtval.PRNUMBER,
+            });
+          } catch (ex) {
+            COMP.TipToast.toast("Error", ex.message, { cls: "danger", delay: 2000 });
+          }
+        },
+        this
+      );
+      GRIDreject_settle_pr.getStore().load();
 
-          popup.show();
-        } else {
-          COMP.TipToast.msgbox("Error", val.message, { cls: "danger", delay: 3000 });
-        }
-      }, this);
+      popup.show();
     } catch (ex) {
-      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
+      COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 2000 });
     }
   },
   FRMreject_settle_popup_btunposting_click: function (btn) {
@@ -124,6 +132,8 @@ Ext.define("TDK.MODFINANCE.reject_settle.Creject_settle", {
       var FRM = popup_revise.query("form")[0];
 
       var dtval = FRM.getValues(false, false, false, true);
+      console.log(vdt);
+      
       dtval.PRNUMBER = vdt.PRNUMBER;
       if (dtval.PRNUMBER === "" || dtval.PRNUMBER === null) {
         return false;
@@ -185,7 +195,7 @@ Ext.define("TDK.MODFINANCE.reject_settle.Creject_settle", {
         module: "pdf",
         vdata: Ext.encode(dtval),
       });
-      var hasil = COMP.run.getservice(vconfig.service_api + "pettycash/pettycash", params, "POST", me.var_global.jwt);
+      var hasil = COMP.run.getservice(vconfig.service_api + "settlement/settlement", params, "POST", me.var_global.jwt);
       hasil.then(function (content) {
         var val = Ext.decode(content, true);
         try {
@@ -212,7 +222,7 @@ Ext.define("TDK.MODFINANCE.reject_settle.Creject_settle", {
           // Buat URL objek untuk blob PDF
           var url = URL.createObjectURL(blob);
 
-          COMP.run.getviewpdf("Document " + dtval.PRNUMBER, url);
+          COMP.run.getviewpdf("Document" + dtval.PRNUMBER, url);
         } catch (ex) {
           COMP.TipToast.msgbox("Error", ex.message, { cls: "danger", delay: 3000 });
         }
