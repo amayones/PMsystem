@@ -81,7 +81,7 @@ class Mmdepartment
     {
         $vdata = json_decode($param['vdata'], true);
         $query = DB::table("VW_DEPARTMENT as A")
-            ->select(["A.*", "B.USERLOGIN", "B.USERDEPT"])
+            ->select(["A.*", "B.USERLOGIN", "B.USERDEPT", "B.UDEPID"])
             ->leftJoin('CPUSER_DEPARTMENT as B', 'A.DEPTCODE', '=', 'B.USERDEPT')
             ->where("B.USERLOGIN", $vdata['USERLOGIN']);
 

@@ -47,6 +47,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", {
                   layout: "hbox",
                   margin: "5 5 5 0",
                   items: [
+                    { xtype: "textfield", name: "OLD_USERLOGIN", fieldLabel: "Userlogin", width: 200, readOnly: false, hidden: true },
                     { xtype: "textfield", name: "USERLOGIN", fieldLabel: "Userlogin", width: 200, readOnly: false },
                     { xtype: "textfield", name: "USERNAME", fieldLabel: "Username", width: 400, readOnly: false },
                   ],
@@ -192,6 +193,7 @@ Ext.define("TDK.MODFINANCE.cp_userlogin.FRMcp_userlogin", {
           },
           columnLines: true,
           columns: [
+            { text: "UDEPID", dataIndex: "UDEPID", width: 70, filter: { xtype: "textfield" } },
             { text: "KODE", dataIndex: "DEPTCODE", width: 70, filter: { xtype: "textfield" } },
             { text: "DEPARTMENT", dataIndex: "DEPTNAME", flex: 1, filter: { xtype: "textfield" } },
           ],
