@@ -79,6 +79,7 @@ class Mrpt_settle extends Model
            CASE
                 WHEN A.PRSTATUS='OPEN' THEN '-'
                 WHEN A.PRSTATUS='REVISE' THEN '-'
+                WHEN A.PRSTATUS='REJECT' THEN '-'
                 WHEN A.SETLE_STATUS!='SHORTAGE' AND A.PRAPPROVAL1_USER ='' THEN CONCAT('Waiting For Approval: ',(
                     SELECT TOP 1 B.USERNAME FROM VW_APPROVAL
                     INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
@@ -129,6 +130,7 @@ class Mrpt_settle extends Model
             FROM VW_SETTLEMENT as A
             LEFT JOIN VW_SHORTAGE_PAYMENT as C ON A.PRNUMBER = C.PRNUMBER
             WHERE A.PRSTATUS = 'POSTING'
+            OR A.PRSTATUS = 'REJECT'
             ) as temp_table"
         ))
             ->select("*")

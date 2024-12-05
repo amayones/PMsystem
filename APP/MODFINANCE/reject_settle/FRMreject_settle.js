@@ -33,36 +33,39 @@ Ext.define("TDK.MODFINANCE.reject_settle.FRMreject_settle", {
               xtype: "container",
               layout: "hbox",
               items: [
-                { xtype: "textfield", fieldLabel: "PR NUMBER", name: "PRNUMBER", width: 300, fieldCls: "fieldlock", readOnly: true },
-                { xtype: "textfield", name: "PRSTATUS", width: 100, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "textfield", fieldLabel: "SETTLE NO", name: "SETLE_NUMBER", width: 300, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "textfield", name: "PRSTATUS", width: 80, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "numberfield", name: "PRID", width: 50, fieldCls: "fieldlock", readOnly: true, value: 0, hidden: true },
                 { xtype: "textfield", name: "POSTING_INFO", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true },
               ],
             },
-            {
-              xtype: "container",
-              layout: "hbox",
-              items: [
-                //{ xtype: "textfield", fieldLabel: "DEPARTMENT", name: "PRDEPTCODE", width: 150, fieldCls: "fieldlock", readOnly: true },
-                { xtype: "textfield", fieldLabel: "DEPARTMENT", width: 300, name: "PRDEPTNAME", fieldCls: "fieldlock", readOnly: true },
-                { xtype: "textfield", name: "PRDEPTCODE", width: 100, fieldCls: "fieldlock", readOnly: true, value: "" },
-              ],
-            },
+
             {
               xtype: "container",
               layout: "hbox",
               items: [
                 { xtype: "datefield", fieldLabel: "REQUEST DATE", name: "PRDATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "Y-m-d" },
-                { xtype: "datefield", fieldLabel: "DUE DATE", name: "PRSUPDUEDATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "Y-m-d" },
-                { xtype: "textfield", name: "LAMPIRAN", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
+                { xtype: "tbspacer", width: 10 },
+                { xtype: "datefield", fieldLabel: "SETTLE DATE", name: "SETLE_DATE", width: 200, fieldCls: "fieldlock", readOnly: true, format: "Y-m-d" },
               ],
             },
             {
               xtype: "container",
               layout: "hbox",
               items: [
-                { xtype: "textfield", fieldLabel: "CURRENCY", name: "PRCURR", width: 170, fieldCls: "fieldlock", readOnly: true },
-                { xtype: "currencyfield", name: "PRAMOUNT", width: 230, fieldCls: "fieldlock", readOnly: true },
+                //
+                { xtype: "textfield", fieldLabel: "CURRENCY", name: "PRCURR", width: 150, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "tbspacer", width: 40 },
+                { xtype: "currencyfield", fieldLabel: "PR", name: "PRAMOUNT", width: 220, fieldCls: "fieldlock", readOnly: true },
+              ],
+            },
+            {
+              xtype: "container",
+              layout: "hbox",
+              items: [
+                //
+                { xtype: "currencyfield", fieldLabel: "SETTLEMENT", name: "PRAMOUNT_SETL", width: 220, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "currencyfield", fieldLabel: "DIFFERENT", labelWidth: 70, name: "PRAMOUNT_DIFF", width: 190, fieldCls: "fieldlock", readOnly: true },
               ],
             },
           ],
@@ -76,7 +79,23 @@ Ext.define("TDK.MODFINANCE.reject_settle.FRMreject_settle", {
               xtype: "container",
               layout: "hbox",
               items: [
-                { xtype: "textfield", fieldLabel: "VENDOR/SUPPLIER", labelWidth: 130, name: "PRSUPCODE", width: 230, fieldCls: "fieldlock", readOnly: true },
+                //
+                { xtype: "textfield", fieldLabel: "PR NUMBER", name: "PRNUMBER", width: 300, fieldCls: "fieldlock", readOnly: true },
+              ],
+            },
+            {
+              xtype: "container",
+              layout: "hbox",
+              items: [
+                { xtype: "textfield", fieldLabel: "DEPARTMENT", name: "PRDEPTCODE", width: 150, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "textfield", name: "PRDEPTNAME", width: 250, fieldCls: "fieldlock", readOnly: true },
+              ],
+            },
+            {
+              xtype: "container",
+              layout: "hbox",
+              items: [
+                { xtype: "textfield", fieldLabel: "VENDOR/SUPPLIER", name: "PRSUPCODE", width: 230, fieldCls: "fieldlock", readOnly: true },
                 { xtype: "textfield", name: "PRSUPNAME", width: 250, fieldCls: "fieldlock", readOnly: true },
               ],
             },
@@ -85,10 +104,11 @@ Ext.define("TDK.MODFINANCE.reject_settle.FRMreject_settle", {
               layout: "hbox",
               items: [
                 //
-                { xtype: "textfield", fieldLabel: "PO/INVOICE", labelWidth: 130, name: "PRPOINVOICE", width: 400, fieldCls: "fieldlock", readOnly: true },
+                { xtype: "textfield", fieldLabel: "PO/INVOICE", name: "PRPOINVOICE", width: 400, fieldCls: "fieldlock", readOnly: true },
               ],
             },
-            { xtype: "textfield", name: "PRREMARK", fieldLabel: "REMARK", labelWidth: 130, width: 500, fieldCls: "fieldlock", readOnly: true },
+            { xtype: "textfield", name: "PRREMARK", fieldLabel: "REMARK", width: 500, fieldCls: "fieldlock", readOnly: true },
+            { xtype: "textfield", name: "LAMPIRAN", fieldLabel: "LAMPIRAN", width: 500, fieldCls: "fieldlock", readOnly: true, hidden: true },
           ],
         },
         {
@@ -141,63 +161,188 @@ Ext.define("TDK.MODFINANCE.reject_settle.FRMreject_settle", {
     },
     { xtype: "tbspacer", height: 5 },
     {
-      xtype: "grid",
-      pid: "GRIDreject_settle_item",
-      emptyText: "No Matching Records",
-      autoScroll: true,
+      xtype: "tabpanel",
+      pid: "tabpanel_FRMreject_settle",
       flex: 1,
-      store: {
-        fields: [
-          { name: "GL_ACCOUNT", type: "string" },
-          { name: "GL_DESCRIPTION", type: "string" },
-          { name: "CC_NO", type: "string" },
-          { name: "CC_DESCRIPTION", type: "string" },
-          { name: "ITEM_DESCRIPTION", type: "string" },
-          { name: "CURR_AMOUNT", type: "float" },
-        ],
-      },
-      viewConfig: {
-        enableTextSelection: true,
-      },
-      plugins: ["filterfield"],
-      columns: {
-        defaults: {
-          sortable: true,
-          filter: { xtype: "textfield" },
+      border: false,
+      plain: true,
+      items: [
+        {
+          title: "Settlement Details",
+          layout: { type: "vbox", pack: "start", align: "stretch" },
+          flex: 1,
+          border: false,
+          items: [
+            {
+              xtype: "grid",
+              pid: "GRIDreject_settle_item",
+              emptyText: "No Matching Records",
+              autoScroll: true,
+              flex: 1,
+              store: {
+                fields: [
+                  { name: "GL_ACCOUNT", type: "string" },
+                  { name: "GL_DESCRIPTION", type: "string" },
+                  { name: "CC_NO", type: "string" },
+                  { name: "CC_DESCRIPTION", type: "string" },
+                  { name: "ITEM_DESCRIPTION", type: "string" },
+                  { name: "CURR_AMOUNT", type: "float" },
+                ],
+                autoLoad: false,
+                remoteSort: false,
+                remoteFilter: false,
+                pageSize: 0,
+                proxy: {
+                  type: "ajax",
+                  disableCaching: false,
+                  noCache: false,
+                  headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
+                  actionMethods: { read: "POST" },
+                  url: vconfig.service_api + "settlement/settlements",
+                  reader: {
+                    type: "json",
+                    rootProperty: "Rows",
+                    totalProperty: "TotalRows",
+                    successProperty: "success",
+                  },
+                },
+              },
+              viewConfig: {
+                enableTextSelection: true,
+              },
+              features: [
+                {
+                  ftype: "summary",
+                  dock: "bottom",
+                },
+              ],
+              plugins: ["filterfield"],
+              columns: {
+                defaults: {
+                  sortable: true,
+                  filter: { xtype: "textfield" },
+                },
+                items: [
+                  { xtype: "rownumberer", width: 40, filter: false },
+                  { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", width: 100 },
+                  { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", width: 250 },
+                  { header: "COST CENTER", dataIndex: "CC_NO", width: 400 },
+                  { header: "COST CENTER NAME", dataIndex: "CTNAME", width: 250, hidden: true },
+                  { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", flex: 1 },
+                  {
+                    header: "AMOUNT",
+                    dataIndex: "CURR_AMOUNT",
+                    align: "right",
+                    width: 150,
+                    summaryType: "sum",
+                    filter: false,
+                    renderer: function (value) {
+                      var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                      return text;
+                    },
+                    summaryRenderer: function (value, summaryData, dataIndex) {
+                      var val = Ext.util.Format.number(value, "0,000.00/i");
+                      return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
+                    },
+                  },
+                ],
+              },
+              listeners: {
+                //
+              },
+              tbar: [
+                //
+              ],
+            },
+          ],
         },
-        items: [
-          { xtype: "rownumberer", width: 40, filter: false },
-          { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", width: 100 },
-          { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", width: 250 },
-          { header: "COST CENTER", dataIndex: "CC_NO", width: 120 },
-          { header: "COST CENTER NAME", dataIndex: "CTNAME", width: 250, hidden: true },
-          { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", flex: 1 },
-          {
-            header: "AMOUNT",
-            dataIndex: "CURR_AMOUNT",
-            align: "right",
-            width: 150,
-            summaryType: "sum",
-            filter: false,
-            renderer: function (value) {
-              var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
-              return text;
+        {
+          title: "Payment Request",
+          layout: { type: "vbox", pack: "start", align: "stretch" },
+          flex: 1,
+          border: false,
+          items: [
+            {
+              xtype: "grid",
+              pid: "GRIDreject_settle_pr",
+              emptyText: "No Matching Records",
+              autoScroll: true,
+              flex: 1,
+              store: {
+                fields: [
+                  { name: "GL_ACCOUNT", type: "string" },
+                  { name: "GL_DESCRIPTION", type: "string" },
+                  { name: "CC_NO", type: "string" },
+                  { name: "CC_DESCRIPTION", type: "string" },
+                  { name: "ITEM_DESCRIPTION", type: "string" },
+                  { name: "CURR_AMOUNT", type: "float" },
+                ],
+                autoLoad: false,
+                remoteSort: false,
+                remoteFilter: false,
+                pageSize: 0,
+                proxy: {
+                  type: "ajax",
+                  disableCaching: false,
+                  noCache: false,
+                  headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
+                  actionMethods: { read: "POST" },
+                  url: vconfig.service_api + "pettycash/pettycashs",
+                  reader: {
+                    type: "json",
+                    rootProperty: "Rows",
+                    totalProperty: "TotalRows",
+                    successProperty: "success",
+                  },
+                },
+              },
+              viewConfig: {
+                enableTextSelection: true,
+              },
+              features: [
+                {
+                  ftype: "summary",
+                  dock: "bottom",
+                },
+              ],
+              plugins: ["filterfield"],
+
+              columns: {
+                defaults: {
+                  sortable: true,
+                  filter: { xtype: "textfield" },
+                },
+                items: [
+                  { xtype: "rownumberer", width: 40, filter: false },
+                  { header: "G/L ACCOUNT", dataIndex: "GL_ACCOUNT", width: 100 },
+                  { header: "G/L DESCRIPTION", dataIndex: "GL_DESCRIPTION", width: 250 },
+                  { header: "COST CENTER", dataIndex: "CC_NO", width: 120 },
+                  { header: "COST CENTER NAME", dataIndex: "CTNAME", width: 250, hidden: true },
+                  { header: "DESCRIPTION", dataIndex: "ITEM_DESCRIPTION", flex: 1 },
+                  {
+                    header: "AMOUNT",
+                    dataIndex: "CURR_AMOUNT",
+                    align: "right",
+                    width: 150,
+                    summaryType: "sum",
+                    filter: false,
+                    renderer: function (value) {
+                      var text = value === null ? 0 : Ext.util.Format.number(value, "0,000.00/i");
+                      return text;
+                    },
+                    summaryRenderer: function (value, summaryData, dataIndex) {
+                      var val = Ext.util.Format.number(value, "0,000.00/i");
+                      return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
+                    },
+                  },
+                ],
+              },
+              tbar: [
+                //
+              ],
             },
-            summaryRenderer: function (value, summaryData, dataIndex) {
-              var val = Ext.util.Format.number(value, "0,000.00/i");
-              return "<span style='font-weight:bold;font-size:11px;'>" + val + "</span>";
-            },
-          },
-        ],
-      },
-      bbar: [
-        { xtype: "textfield", name: "PR_TERBILANG", flex: 1, fieldLabel: "TOTAL", labelWidth: 75, fieldCls: "fieldlock", readOnly: true },
-        "->",
-        //
-        { xtype: "tbspacer", width: 10 },
-      ],
-      tbar: [
-        //
+          ],
+        },
       ],
     },
   ],
@@ -216,6 +361,16 @@ Ext.define("TDK.MODFINANCE.reject_settle.FRMreject_settle", {
         { xtype: "button", text: "Preview", pid: "btviewpdf", icon: vconfig.getstyle + "icon/pdf.png", tooltip: "Show by PDF" },
       ],
       // other options....
+    },
+    {
+      xtype: "toolbar",
+      height: 30,
+      dock: "bottom",
+      items: [
+        //
+        { xtype: "textfield", name: "PR_TERBILANG", flex: 1, fieldLabel: "TOTAL", labelWidth: 75, fieldCls: "fieldlock", readOnly: true },
+        { xtype: "textfield", name: "PR_TERBILANG_DIF", flex: 1, fieldLabel: "TOTAL DIF", labelWidth: 75, fieldCls: "fieldlock", readOnly: true, hidden: true },
+      ],
     },
   ],
 });

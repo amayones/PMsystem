@@ -111,6 +111,8 @@ class Msettlement extends Model
             foreach ($keyval as $key => $val) {
                 $query->orderBy($val['property'], $val['direction']);
             }
+        } else {
+            $query->orderBy('SYSCREATEDATE', 'ASC');
         }
 
         $rows = $query->get();
@@ -194,7 +196,7 @@ class Msettlement extends Model
             A.PRAPPROVAL3_USER IS NOT NULL AND
             A.PRAPPROVAL4_USER IS NOT NULL AND
             A.PRAPPROVAL5_USER IS NOT NULL AND
-            D.CATEGORY = 'Paid' 
+            D.CATEGORY = 'Paid'
             "
         );
 

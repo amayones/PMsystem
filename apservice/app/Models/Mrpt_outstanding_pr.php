@@ -69,6 +69,38 @@ class Mrpt_outstanding_pr extends Model
                     AND VW_APPROVAL.MODULNAME = 'PR'
                     AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL1'
                 ))
+                    WHEN A.PRAPPROVAL2_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                    AND VW_APPROVAL.MODULNAME = 'PR'
+                    AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL2'
+                ))
+                WHEN A.PRAPPROVAL3_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                    AND VW_APPROVAL.MODULNAME = 'PR'
+                    AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL3'
+                ))
+                WHEN A.PRAPPROVAL4_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                    AND VW_APPROVAL.MODULNAME = 'PR'
+                    AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL4'
+                ))
+                WHEN A.PRAPPROVAL5_USER = '' THEN CONCAT('Waiting For Approval: ', (
+                    SELECT TOP 1 B.USERNAME
+                    FROM VW_APPROVAL
+                    INNER JOIN CPUSER B ON VW_APPROVAL.USERLOGIN = B.USERLOGIN
+                    WHERE VW_APPROVAL.DEPTCODE = A.PRDEPTCODE
+                    AND VW_APPROVAL.MODULNAME = 'PR'
+                    AND VW_APPROVAL.APPROVAL1 = 'PR_APPROVAL5'
+                ))
                 ELSE 'Approved'
             END AS STDOKUMEN
         FROM VW_PAYMENT_REQUEST AS A

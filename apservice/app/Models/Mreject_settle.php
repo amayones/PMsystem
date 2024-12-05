@@ -133,6 +133,21 @@ class Mreject_settle extends Model
         return json_encode($result);
     }
 
+    public static function process_approval($param)
+    {
+        $SQL_CALLSP = "EXEC SP_PROCESS_APPROVAL
+        @VUSERLOGIN = ?, @VMODULE = ?, @VDATA = ?, @VITEM = ?";
+
+        $result = DB::select($SQL_CALLSP, [
+            $param['VUSERLOGIN'],
+            $param['module'],
+            $param['vdata'],
+            $param['vitem']
+        ]);
+
+        return json_encode($result);
+    }
+
     public static function view_pdf($param)
     {
         $vrequest = [
