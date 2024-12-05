@@ -30,7 +30,7 @@ Ext.define("TDK.MODFINANCE.rpt_shortage.FRMrpt_shortage_history", {
           noCache: false,
           headers: { Authorization: "Bearer " + localStorage.getItem("TDK_JWT") },
           actionMethods: { read: "POST" },
-          url: vconfig.service_api + "rpt_settle/rpt_settles",
+          url: vconfig.service_api + "rpt_shortage/rpt_shortages",
           reader: {
             type: "json",
             rootProperty: "Rows",
