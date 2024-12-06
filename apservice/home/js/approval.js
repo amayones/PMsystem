@@ -17,8 +17,7 @@ document.addEventListener("DOMContentLoaded", function () {
             window.close("", "_parent", "");
             window.close();
             top.window.close();
-            countdownElement.textContent =
-                "Failed to automatically close tab. But you can close this tab";
+            countdownElement.textContent = "You may close this page now";
         } else {
             // Jika belum mencapai 0, lanjutkan hitung mundur setiap detik
             setTimeout(countdownAndClose, 1000); // 1000 milidetik = 1 detik
