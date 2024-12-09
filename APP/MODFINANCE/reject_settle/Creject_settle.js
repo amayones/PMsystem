@@ -152,7 +152,7 @@ Ext.define("TDK.MODFINANCE.reject_settle.Creject_settle", {
       });
       Ext.MessageBox.confirm(
         "Confirmation",
-        "Confirm Revise Document No: " + vdt.PRNUMBER,
+        "Confirm Revise Document No: " + vdt.SETLE_NUMBER,
         function (button) {
           if (button === "yes") {
             var hasil = COMP.run.getservice(vconfig.service_api + "reject_settle/reject_settle", params, "POST", me.var_global.jwt);
