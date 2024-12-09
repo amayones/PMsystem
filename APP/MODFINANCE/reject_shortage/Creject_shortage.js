@@ -61,7 +61,8 @@ Ext.define("TDK.MODFINANCE.reject_shortage.Creject_shortage", {
 
       var tabpanel_FRMreject_shortage = popup.query("tabpanel[pid=tabpanel_FRMreject_shortage]")[0];
       tabpanel_FRMreject_shortage.setActiveItem(0);
-
+      console.log(vdt);
+      
       var field_terbilang = popup.query("field[name=PR_TERBILANG]")[0];
       field_terbilang.setValue(vdt.TERBILANG);
 
@@ -150,7 +151,7 @@ Ext.define("TDK.MODFINANCE.reject_shortage.Creject_shortage", {
       });
       Ext.MessageBox.confirm(
         "Confirmation",
-        "Confirm Revise Document No: " + vdt.PRNUMBER,
+        "Confirm Revise Document No: " + vdt.SETLE_NUMBER,
         function (button) {
           if (button === "yes") {
             var hasil = COMP.run.getservice(vconfig.service_api + "reject_shortage/reject_shortage", params, "POST", me.var_global.jwt);

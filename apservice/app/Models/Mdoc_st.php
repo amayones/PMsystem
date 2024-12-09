@@ -126,9 +126,9 @@ class Mdoc_st extends Model
                 ELSE 'Approved'
             END as STDOKUMEN
         FROM VW_SETTLEMENT AS A
-        LEFT JOIN VW_SHORTAGE_PAYMENT AS C ON A.PRNUMBER = C.PRNUMBER
         INNER JOIN (SELECT DISTINCT USERLOGIN, DEPTCODE FROM VW_APPROVAL WHERE USERLOGIN = '" . $param['VUSERLOGIN'] . "') AS B
             ON A.PRDEPTCODE = B.DEPTCODE
+        LEFT JOIN VW_SHORTAGE_PAYMENT AS C ON A.PRNUMBER = C.PRNUMBER
         WHERE A.PRSTATUS = 'POSTING'
     ) AS temp_table
 "
@@ -147,7 +147,7 @@ class Mdoc_st extends Model
         if (array_key_exists('sort', $param)) {
             $keyval = json_decode($param['sort'], true);
             foreach ($keyval as $key => $val) {
-                $query->orderBy("A." . $val["property"], $val['direction']);
+                $query->orderBy($val["property"], $val['direction']);
             }
         } else {
             $query->orderBy("SYSCREATEDATE", "desc");

@@ -277,7 +277,7 @@ class C_home extends Controller
             if ($dtEmail[0]['MODULNAME'] === 'CLOSING') {
                 $mail->Subject = 'PAYMENT REQUEST RELEASE NO: ' . $dtHeader['PRNUMBER'];
             } elseif ($dtEmail[0]['MODULNAME'] === 'REVISE') {
-                $mail->Subject = 'PETTY CASH REVISE NO: ' . $dtHeader['PRNUMBER'];
+                $mail->Subject = isset($dtHeader['SETLE_NUMBER']) ?  'PETTY CASH REVISE SETTLEMENT NO: ' . $dtHeader['SETLE_NUMBER'] :  'PETTY CASH REVISE NO: ' . $dtHeader['PRNUMBER'];
             } else {
                 $mail->Subject = 'APPROVAL PETTY CASH ' . $dtEmail[0]['MODULNAME'] . ' NO: ' . $dtHeader['PRNUMBER'];
             }
@@ -801,7 +801,7 @@ class C_home extends Controller
 
 
         $temp_html .=
-        '
+            '
                 </table>
             </div>
 
@@ -815,7 +815,7 @@ class C_home extends Controller
                 </td>
                 <td align="left" bgcolor="#E81C1C"  width="100px" style="padding: 10px 20px; text-align: center;">
                     <a href="' . url('home/revise?' . $vlink) .
-            '"  style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Revise</a>
+                '"  style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: white; ">Revise</a>
                 </td>
                 <td align="left" bgcolor="#b8adad"  width="100px" style="padding: 10px 20px; text-align: center;">
                     <a href="' . url("../") . '" style="text-decoration: none; font-family: Arial, Tahoma; font-size: 12pt; color: black; ">See Details</a>
@@ -828,7 +828,7 @@ class C_home extends Controller
                 </td>';
         }
         $temp_html .=
-        '
+            '
             </tr>
             </table> ';
         return $temp_html;
@@ -995,7 +995,7 @@ class C_home extends Controller
                             <td style="padding: 3.5px;">Dear Bapak/Ibu ' . $DT_EMAIL[0]['USERNAME'] . ',</td>
                         </tr>
                         <tr>
-                            <td style="padding: 3.5px;">Please Revise your Request document. </td>
+                            <td style="padding: 3.5px;">' . isset($DT_HEADER['SETLE_NUM']) ? 'Please Revise your Settlement document. ' : 'Please Revise your Request document. ' . '</td>
                         </tr>
                         <tr>
                             <td style="padding: 3.5px;">Following is the request summary</td>

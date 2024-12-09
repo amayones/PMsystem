@@ -22,52 +22,60 @@ class Mreject_shortage extends Model
 
     public static function readData($param)
     {
-        $query = DB::table("VW_SETTLEMENT as A")
-            ->selectRaw(
-                "
-            A.PRNUMBER,
-            A.PRDEPTCODE,
-            A.PRDEPTNAME,
-            A.PRDATE,
-            A.PRSUPDUEDATE,
-            A.PRSUPCODE,
-            A.PRSUPNAME,
-            A.PRPOINVOICE,
-            A.PRPOINVOICE_DATE,
-            A.AMOUNT_PR,
-            A.AMOUNT_SETLE,
-            A.AMOUNT_DIFF,
-            A.SETLE_STATUS,
-            A.SETLE_DATE,
-            A.SETLE_NUMBER,
-            A.PRCURR,
-            A.PRREMARK,
-            A.PRSTATUS,
-            A.LAMPIRAN,
-            A.PRPOSTING_USER,
-            A.PRPOSTING_DATE,
-            A.PRCANCEL_USER,
-            A.PRCANCEL_DATE,
-            A.PRAPPROVAL1_USER,
-            A.PRAPPROVAL1_DATE,
-            A.PRAPPROVAL2_USER,
-            A.PRAPPROVAL2_DATE,
-            A.PRAPPROVAL3_USER,
-            A.PRAPPROVAL3_DATE,
-            A.PRAPPROVAL4_USER,
-            A.PRAPPROVAL4_DATE,
-            C.PRAPPROVAL5_USER,
-            C.PRAPPROVAL5_DATE,
-            A.SYSCREATEUSER,
-            FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSCREATEDATE,
-            A.SYSUPDATEUSER,
-            FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') as SYSUPDATEDATE
-        "
-            )->leftJoin("VW_SHORTAGE_PAYMENT as C", "A.PRNUMBER", "=", "C.PRNUMBER")
-            ->where('C.PRAPPROVAL5_USER', '!=', '')
-            ->where('A.PRSTATUS', '=', 'POSTING');
+        $query = DB::table('VW_SHORTAGE_PAYMENT AS A')
+        ->leftJoin('VW_SETTLEMENT AS C', 'A.PRNUMBER', '=', 'C.PRNUMBER')
+        ->selectRaw(
+            "
+                A.PRID,
+                A.PRNUMBER,
+                A.PRDEPTCODE,
+                A.PRDEPTNAME,
+                A.PRDATE,
+                A.PRSUPDUEDATE,
+                A.PRSUPCODE,
+                A.PRSUPNAME,
+                A.PRPOINVOICE,
+                A.PRPOINVOICE_DATE,
+                A.AMOUNT_PR,
+                A.AMOUNT_SETLE,
+                A.AMOUNT_DIFF,
+                A.SETLE_STATUS,
+                A.SETLE_DATE,
+                A.SETLE_NUMBER,
+                A.SHORTAGE_NUMBER,
+                A.TERBILANG AS TERBILANG_DIF,
+                C.TERBILANG,
+                A.LAMPIRAN,
+                A.PRCURR,
+                A.PRREMARK,
+                A.PRSTATUS,
+                A.PRPOSTING_USER,
+                A.PRPOSTING_DATE,
+                A.PRCANCEL_USER,
+                A.PRCANCEL_DATE,
+                A.PRAPPROVAL1_USER,
+                A.PRAPPROVAL1_DATE,
+                A.PRAPPROVAL2_USER,
+                A.PRAPPROVAL2_DATE,
+                A.PRAPPROVAL3_USER,
+                A.PRAPPROVAL3_DATE,
+                A.PRAPPROVAL4_USER,
+                A.PRAPPROVAL4_DATE,
+                A.PRAPPROVAL5_USER,
+                A.PRAPPROVAL5_DATE,
+                A.PAID_STATUS,
+                A.PAID_DATE,
+                A.SYSCREATEUSER,
+                FORMAT(A.SYSCREATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSCREATEDATE,
+                A.SYSUPDATEUSER,
+                FORMAT(A.SYSUPDATEDATE, 'yyyy-MM-dd HH:mm:ss') AS SYSCREATEDATE
+            "
+        )
+        ->where([
+            ['A.PRSTATUS', '=', 'POSTING'],
+            ['A.PRAPPROVAL5_USER', '!=', ' '],
+        ]);
 
-        // Apply filters
         if (array_key_exists('keywhere', $param)) {
             $keyWhere = json_decode($param['keywhere'], true);
             foreach ($keyWhere as $key => $val) {
@@ -82,7 +90,6 @@ class Mreject_shortage extends Model
             }
         }
 
-        // Apply sorting
         if (array_key_exists('sort', $param)) {
             $sort = json_decode($param['sort'], true);
             foreach ($sort as $key => $val) {
@@ -93,17 +100,14 @@ class Mreject_shortage extends Model
         }
 
 
-        // Get total count before applying limit
         $totalRows = $query->count();
 
-        // Apply limit and offset
         if (array_key_exists('limit', $param)) {
             $query->limit($param['limit'])->offset($param['start']);
         }
 
         $rows = $query->get()->toArray();
 
-        // Response
         $data = [
             'TotalRows' => $totalRows,
             'Rows' => $rows
