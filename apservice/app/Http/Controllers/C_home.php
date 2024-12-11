@@ -995,7 +995,7 @@ class C_home extends Controller
                             <td style="padding: 3.5px;">Dear Bapak/Ibu ' . $DT_EMAIL[0]['USERNAME'] . ',</td>
                         </tr>
                         <tr>
-                            <td style="padding: 3.5px;">' . isset($DT_HEADER['SETLE_NUM']) ? 'Please Revise your Settlement document. ' : 'Please Revise your Request document. ' . '</td>
+                            <td style="padding: 3.5px;">' . isset($DT_HEADER['SETLE_NUMBER']) ? 'Please Revise your Settlement document. ' : 'Please Revise your Request document. ' . '</td>
                         </tr>
                         <tr>
                             <td style="padding: 3.5px;">Following is the request summary</td>
