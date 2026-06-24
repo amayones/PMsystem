@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
 use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
-use Box\Spout\Common\Entity\Style\StyleBuilder;
+use Box\Spout\Common\Entity\Style\StyleBuixlder;
 
 class Mrptpr extends Model
 {

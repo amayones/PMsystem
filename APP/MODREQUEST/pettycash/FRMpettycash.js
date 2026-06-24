@@ -16,7 +16,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
   bodyBorder: false,
   items: [
     {
-      xtype: "form",
+      xtype: "form",    
       layout: { type: "hbox", pack: "start", align: "stretch" },
       border: false,
       frame: false,
@@ -35,7 +35,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
               layout: "hbox",
               items: [
                 { xtype: "textfield", fieldLabel: "PR NUMBER", name: "PRNUMBER", width: 300, fieldCls: "fieldlock", readOnly: true },
-                { xtype: "textfield", name: "PRSTATUS", width: 100, fieldCls: "fieldlock", readOnly: true, value: "OPEN" },
+                // { xtype: "textfield", name: "PRSTATUS", width: 100, fieldCls: "fieldlock", readOnly: true, value: "OPEN" },
                 { xtype: "numberfield", name: "PRID", width: 50, fieldCls: "fieldlock", readOnly: true, value: 0, hidden: true },
                 { xtype: "textfield", name: "POSTING_INFO", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: 0 },
                 { xtype: "textfield", name: "LAMPIRAN", width: 50, fieldCls: "fieldlock", readOnly: true, hidden: true, value: "" },
@@ -604,7 +604,7 @@ Ext.define("TDK.MODREQUEST.pettycash.FRMpettycash", {
         "->",
         //
         { xtype: "tbspacer", width: 10 },
-      ],
+      ],    
       tbar: [
         //
         { xtype: "button", text: "Add Part", pid: "btadditem", icon: vconfig.getstyle + "icon/add.png", tooltip: "Add Part" },

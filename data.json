@@ -1,0 +1,18 @@
+{
+  "Rows": [
+    {
+      "dokstatus": "Menunggu Verifikasi HR",
+      "dokumen_id": "MED-260616-001",
+      "nik": "2508361R",
+      "nama": "AAM AMELIA MARJUKI"
+    },
+    {
+      "dokstatus": "Dokumen sudah diverifikasi",
+      "dokumen_id": "MED-260602-001",
+      "nik": "1205V194",
+      "nama": "DESRIYANTI"
+    }
+  ],
+  "TotalRows": 2,
+  "success": true
+}
