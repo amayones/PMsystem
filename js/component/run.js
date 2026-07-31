@@ -156,6 +156,41 @@ Ext.define("COMP.run", {
       COMP.TipToast.msgbox("Error", e.statusText, { cls: "danger", delay: 2000 });
     }
   },
+  refreshToken: function() {
+    var deferred = new Ext.Deferred();
+    try {
+      var refreshToken = localStorage.getItem("TDK_REFRESH_TOKEN");
+      if (!refreshToken) {
+        deferred.reject("No refresh token");
+        return deferred.promise;
+      }
+
+      Ext.Ajax.request({
+        url: vconfig.service_api + "auth/refresh",
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + refreshToken,
+        },
+        success: function(response) {
+          var data = Ext.decode(response.responseText);
+          if (data.success === "true" && data.token) {
+            localStorage.setItem("TDK_JWT", data.token);
+            localStorage.setItem("TDK_REFRESH_TOKEN", data.refresh_token || refreshToken);
+            deferred.resolve(true);
+          } else {
+            deferred.reject(data.message || "Refresh failed");
+          }
+        },
+        failure: function(response) {
+          deferred.reject(response.status);
+        },
+      });
+
+      return deferred.promise;
+    } catch (e) {
+      deferred.reject(e.message);
+    }
+  },
   getservice: function (url, param, vmethod, vauth) {
     var deferred = new Ext.Deferred();
     try {
@@ -194,7 +229,7 @@ Ext.define("COMP.run", {
       return deferred.promise;
     } catch (e) {
       Ext.MessageBox.hide();
-      COMP.TipToast.msgbox("Error", e.statusText, { cls: "danger", delay: 2000 });
+      COMP.TipToast.msgbox("Error", e.statusText + " " + e.status, { cls: "danger", delay: 2000 });
     }
   },
   getnothing: function (url, param) {

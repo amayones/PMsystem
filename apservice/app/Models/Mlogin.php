@@ -19,6 +19,8 @@ class Mlogin extends Model
                 return self::login($params);
             case 'reload':
                 return self::reload($params);
+            case 'refresh':
+                return self::refresh_token($params);
             default:
                 return ['error' => 'Action not recognized'];
         }
@@ -133,6 +135,61 @@ class Mlogin extends Model
                 'message' => 'User atau Password salah..'
             );
         }
+        return json_encode($hasil);
+    }
+
+    public static function refresh_token($params)
+    {
+        try {
+            $refreshToken = $params['refresh_token'] ?? '';
+            
+            if (empty($refreshToken)) {
+                return json_encode([
+                    'success' => 'false',
+                    'message' => 'Refresh token is required'
+                ]);
+            }
+
+            // Parse and validate the refresh token
+            try {
+                $payload = JWTAuth::setToken($refreshToken)->getPayload();
+                $userLogin = $payload->get('sub');
+            } catch (\Exception $e) {
+                return json_encode([
+                    'success' => 'false',
+                    'message' => 'Invalid refresh token'
+                ]);
+            }
+
+            // Get user data
+            $SQL_CALLSP = "EXEC SP_USER_RELOAD ?";
+            $data = [$userLogin];
+            $result = DB::select($SQL_CALLSP, $data);
+            
+            if ($result[0]->success === 'true') {
+                // Create new JWT token
+                $cpUserJWT = new userJWT($userLogin, '');
+                $newToken = JWTAuth::fromUser($cpUserJWT);
+                
+                $hasil = array(
+                    'success' => 'true',
+                    'message' => 'Token refreshed successfully',
+                    'token' => $newToken,
+                    'refresh_token' => $refreshToken // Keep same refresh token
+                );
+            } else {
+                $hasil = array(
+                    'success' => 'false',
+                    'message' => 'User not found'
+                );
+            }
+        } catch (\Exception $e) {
+            $hasil = array(
+                'success' => 'false',
+                'message' => 'Error: ' . $e->getMessage()
+            );
+        }
+        
         return json_encode($hasil);
     }
 }

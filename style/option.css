@@ -278,3 +278,112 @@
     background: url(/static/lib/silk/user.png) no-repeat 2px 1px; 
     padding-left: 16px; 
 }
+
+/* ===== PINK THEME OVERRIDE - hapus GIF gradient orange ===== */
+/* Tab panel frame */
+.x-tab-default-top-mc,
+.x-tab-default-bottom-mc,
+.x-tab-default-left-mc,
+.x-tab-default-right-mc { background-image: none !important; background-color: #f48fb1 !important; }
+
+.x-tab.x-tab-active .x-tab-default-top-mc,
+.x-tab.x-tab-active .x-tab-default-bottom-mc,
+.x-tab.x-tab-active .x-tab-default-left-mc,
+.x-tab.x-tab-active .x-tab-default-right-mc { background-image: none !important; background-color: #f48fb1 !important; }
+
+.x-tab-over .x-tab-default-top-mc,
+.x-tab-over .x-tab-default-bottom-mc,
+.x-tab-over .x-tab-default-left-mc,
+.x-tab-over .x-tab-default-right-mc { background-image: none !important; background-color: #f06292 !important; }
+
+.x-tab-focus .x-tab-default-top-mc,
+.x-tab-focus .x-tab-default-bottom-mc,
+.x-tab-focus .x-tab-default-left-mc,
+.x-tab-focus .x-tab-default-right-mc { background-image: none !important; background-color: #f48fb1 !important; }
+
+.x-tab.x-tab-disabled .x-tab-default-top-mc,
+.x-tab.x-tab-disabled .x-tab-default-bottom-mc,
+.x-tab.x-tab-disabled .x-tab-default-left-mc,
+.x-tab.x-tab-disabled .x-tab-default-right-mc { background-image: none !important; background-color: #f8bbd0 !important; }
+
+/* Tab corners & sides GIF override */
+.x-tab-default-top-tl, .x-tab-default-top-tr,
+.x-tab-default-top-bl, .x-tab-default-top-br,
+.x-tab-default-top-tc, .x-tab-default-top-bc,
+.x-tab-default-top-ml, .x-tab-default-top-mr,
+.x-tab-default-bottom-tl, .x-tab-default-bottom-tr,
+.x-tab-default-bottom-bl, .x-tab-default-bottom-br,
+.x-tab-default-bottom-tc, .x-tab-default-bottom-bc,
+.x-tab-default-bottom-ml, .x-tab-default-bottom-mr,
+.x-tab-default-left-tl, .x-tab-default-left-tr,
+.x-tab-default-left-bl, .x-tab-default-left-br,
+.x-tab-default-left-tc, .x-tab-default-left-bc,
+.x-tab-default-left-ml, .x-tab-default-left-mr,
+.x-tab-default-right-tl, .x-tab-default-right-tr,
+.x-tab-default-right-bl, .x-tab-default-right-br,
+.x-tab-default-right-tc, .x-tab-default-right-bc,
+.x-tab-default-right-ml, .x-tab-default-right-mr { background-image: none !important; }
+
+/* Panel header GIF override */
+.x-panel-header-default { background-image: none !important; background-color: #f06292 !important; }
+.x-panel-header-default-framed-top-mc,
+.x-panel-header-default-framed-bottom-mc,
+.x-panel-header-default-framed-left-mc,
+.x-panel-header-default-framed-right-mc { background-image: none !important; background-color: #f06292 !important; }
+
+/* Window header GIF override */
+.x-window-header-default { background-image: none !important; background-color: #e91e8c !important; }
+
+/* Mask msg GIF override */
+.x-mask-msg { background-image: none !important; background-color: #f8bbd0 !important; }
+
+/* Toolbar GIF override */
+.x-toolbar-default { background-image: none !important; background-color: #f2f2f2 !important; }
+
+/* Tab bar GIF override */
+.x-tab-bar-default-top,
+.x-tab-bar-default-bottom,
+.x-tab-bar-default-left,
+.x-tab-bar-default-right { background-image: none !important; background-color: #f06292 !important; }
+
+/* Button GIF override */
+.x-btn-over .x-btn-default-small-mc,
+.x-btn-over .x-btn-default-medium-mc,
+.x-btn-over .x-btn-default-large-mc { background-image: none !important; background-color: #f06292 !important; }
+
+.x-btn.x-btn-menu-active .x-btn-default-small-mc,
+.x-btn.x-btn-pressed .x-btn-default-small-mc,
+.x-btn.x-btn-menu-active .x-btn-default-medium-mc,
+.x-btn.x-btn-pressed .x-btn-default-medium-mc,
+.x-btn.x-btn-menu-active .x-btn-default-large-mc,
+.x-btn.x-btn-pressed .x-btn-default-large-mc { background-image: none !important; background-color: #d81b60 !important; }
+
+.x-btn.x-btn-disabled .x-btn-default-small-mc,
+.x-btn.x-btn-disabled .x-btn-default-medium-mc,
+.x-btn.x-btn-disabled .x-btn-default-large-mc { background-image: none !important; background-color: #f8bbd0 !important; }
+
+/* Toolbar button GIF override */
+.x-btn-over .x-btn-default-toolbar-small-mc,
+.x-btn-over .x-btn-default-toolbar-medium-mc,
+.x-btn-over .x-btn-default-toolbar-large-mc { background-image: none !important; background-color: #f06292 !important; }
+
+.x-btn.x-btn-menu-active .x-btn-default-toolbar-small-mc,
+.x-btn.x-btn-pressed .x-btn-default-toolbar-small-mc,
+.x-btn.x-btn-menu-active .x-btn-default-toolbar-medium-mc,
+.x-btn.x-btn-pressed .x-btn-default-toolbar-medium-mc,
+.x-btn.x-btn-menu-active .x-btn-default-toolbar-large-mc,
+.x-btn.x-btn-pressed .x-btn-default-toolbar-large-mc { background-image: none !important; background-color: #d81b60 !important; }
+
+/* Accordion header */
+.x-accordion-item .x-accordion-hd { background-image: none !important; background-color: #f48fb1 !important; }
+
+/* Menu item active */
+.x-menu-item-default.x-menu-item-focus,
+.x-menu-item-default.x-menu-item-active { background-image: none !important; background-color: #f06292 !important; }
+
+
+/* ===== PROJECT PROGRESS - highlight kolom progress ===== */
+.col-highlight-progress {
+    background-color: #fffbe6 !important;
+    font-weight: bold;
+}

@@ -17,6 +17,7 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class C_home extends Controller
 {
+
     public function index()
     {
         return response()->json(["message" => "haloo"]);
@@ -146,6 +147,7 @@ class C_home extends Controller
 
     public function reload(Request $request)
     {
+        // dd(request()->header('Authorization'));
         $payload = JWTAuth::parseToken()->getPayload()->toArray();
         $method = 'reload';
         $data = array(
@@ -160,6 +162,9 @@ class C_home extends Controller
     {
         $jwt_data = JWTAuth::parseToken()->getPayload()->toArray();
         $payload = $request->all();
+        if (empty($payload)) {
+            $payload = json_decode($request->getContent(), true) ?? [];
+        }
         $payload['VUSERLOGIN'] = $jwt_data['sub'];
         $modelClass = "\\App\\Models\\" . ucfirst('M' . $A);
         // check Class Model
@@ -187,6 +192,8 @@ class C_home extends Controller
         try {
             $result = $modelClass::$method($payload);
             print($result);
+            // $result = $modelClass::$method($payload);
+            // return response()->json(json_decode($result));
         } catch (\Exception $e) {
             return response()->json([
                 'success' => 'false',

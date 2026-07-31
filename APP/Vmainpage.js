@@ -24,10 +24,8 @@ Ext.define("TDK.Vmainpage", {
               layout: "vbox",
               items: [
                 {
-                  xtype: "image",
-                  src: vconfig.basepath + "style/logo/avi.jpg",
-                  height: 50,
-                  width: 140,
+                  xtype: "component",
+                  html: '<img src="' + vconfig.basepath + 'style/logo/pm-system-v1.png" style="width:140px;height:53px;object-fit:contain;display:block;">',
                 },
               ],
             },
@@ -41,12 +39,12 @@ Ext.define("TDK.Vmainpage", {
             {
               xtype: "container",
               layout: "hbox",
-              items: [{ xtype: "component", html: "<b>AVI - Petty Cash</b>" }],
+              items: [{ xtype: "component", html: "<b>Project Management System (PM System)</b>" }],
             },
             {
               xtype: "container",
               layout: "hbox",
-              items: [{ xtype: "component", html: "<b>Version 2.0.0</b>" }],
+              items: [{ xtype: "component", html: "<b>Version 1.0.0</b>" }],
             },
           ],
         },

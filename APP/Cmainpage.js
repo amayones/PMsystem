@@ -34,6 +34,7 @@ Ext.define("TDK.Cmainpage", {
         this.SetActivepanel(0);
       } else {
         var TDK_JWT = localStorage.getItem("TDK_JWT");
+        // console.log("JWT:", TDK_JWT);
         var hasil = COMP.run.gethide(vconfig.service_main + "reload", "", "POST", TDK_JWT);
         hasil.then(function (content) {
           var val = Ext.decode(content, true);
@@ -205,6 +206,7 @@ Ext.define("TDK.Cmainpage", {
           COMP.TipToast.msgbox("success", val.message, { cls: "success", delay: 3000 });
 
           localStorage.setItem("TDK_JWT", val.token);
+          localStorage.setItem("TDK_REFRESH_TOKEN", val.refresh_token || "");
           localStorage.setItem("TDK_PROFILE", val.profile);
           location.reload();
         } else {
@@ -217,8 +219,8 @@ Ext.define("TDK.Cmainpage", {
   },
   configuration_menu: function (dtmenu) {
     try {
-      var headers = Ext.decode(dtmenu.header);
-      var sub1 = Ext.decode(dtmenu.sub1);
+      var headers = Ext.decode(dtmenu.header) || [];
+      var sub1 = Ext.decode(dtmenu.sub1) || [];
       var me = this;
       var mainpage = me.getView();
       var Vmainpage = mainpage.query("Vmainpage")[0];
@@ -319,7 +321,7 @@ Ext.define("TDK.Cmainpage", {
               frame: false,
               border: false,
               title: recdt.mtooltip,
-            })
+            }),
           );
         } catch (err) {
           COMP.TipToast.msgbox("Error Create Menu", err.message, { cls: "danger", delay: 2000 });
